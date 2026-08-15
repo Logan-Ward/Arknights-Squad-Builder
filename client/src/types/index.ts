@@ -1,0 +1,92 @@
+export type OperatorClass =
+  | 'Vanguard'
+  | 'Guard'
+  | 'Defender'
+  | 'Sniper'
+  | 'Caster'
+  | 'Medic'
+  | 'Supporter'
+  | 'Specialist';
+
+export interface Operator {
+  _id: string;
+  gameId: string;
+  name: string;
+  operatorClass: OperatorClass;
+  subclass: string;
+  rarity: 1 | 2 | 3 | 4 | 5 | 6;
+  imageUrl: string;
+  tags: string[];
+  factions: string[];
+  artists: string[];
+}
+
+export interface Squad {
+  _id: string;
+  name: string;
+  operators: string[];
+  userId: string;
+  stage?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  ownedOperators: string[];
+}
+
+export interface AuthResponse {
+  token: string;
+  user: User;
+}
+
+export interface Stage {
+  code: string;
+  name: string;
+  apCost: number;
+  dangerLevel: string;
+  stageId: string;
+  zoneId: string;
+}
+
+export interface OperatorFilters {
+  operatorClass?: OperatorClass | '';
+  rarity?: number | '';
+  faction?: string;
+  artist?: string;
+  search?: string;
+  ownedOnly?: boolean;
+}
+
+export interface ChallengeSlot {
+  operatorClass?: string;
+  subclass?: string;
+  rarity?: number;
+  rarityMode?: 'exact' | 'atMost';
+  requiredGameId?: string;
+}
+
+export interface ChallengeConstraints {
+  starLimit?: number;
+  teamSize?: number;
+  faction?: string;
+  artist?: string;
+  // Named teamRarity (not rarity) to stay unambiguous next to ChallengeSlot's
+  // own per-slot rarity/rarityMode fields.
+  teamRarity?: number;
+  teamRarityMode?: 'exact' | 'atMost';
+  slots: ChallengeSlot[];
+}
+
+export interface Challenge {
+  _id: string;
+  shareId: string;
+  name: string;
+  stage?: string;
+  constraints: ChallengeConstraints;
+  createdAt: string;
+}
