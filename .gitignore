@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+*.env.local
+.DS_Store
+
+# Local Claude Code config/session data — not project source
+.claude/
+CLAUDE.md
+
+# Scratch/reference artifacts from exploring the HellaAPI, not app code
+operator_sample.json
+stage_test/
+HellaApiReadMe.md
