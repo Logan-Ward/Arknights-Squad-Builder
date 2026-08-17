@@ -1,8 +1,9 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* Reserve scrollbar space always, so filtered result lists that cross the
-   viewport-height threshold don't shift page width when the bar appears. */
-html { scrollbar-gutter: stable; }
+/* The page itself never scrolls — only main-content does. This keeps the
+   navbar's full-width panel background from ever bordering a reserved
+   scrollbar gutter painted in body's background color. */
+html, body { height: 100%; overflow: hidden; }
 
 :root {
   /* Surfaces — flat, no gradients */
@@ -56,8 +57,9 @@ body {
   background: var(--void);
   color: var(--ink);
   font-family: var(--font-body);
-  min-height: 100vh;
 }
+
+#root { height: 100%; display: flex; flex-direction: column; }
 
 /* Display role: headings, nav, labels — always uppercase, tracked */
 h1, h2, h3 {
@@ -80,6 +82,7 @@ h1, h2, h3 {
   justify-content: space-between;
   padding: 0 24px;
   height: 56px;
+  flex-shrink: 0;
   background: var(--panel);
   border-bottom: 1px solid var(--raised);
 }
@@ -246,8 +249,11 @@ button.btn::-moz-focus-inner {
 .btn-stable > * { grid-area: 1 / 1; }
 .btn-stable-ghost { visibility: hidden; }
 
-/* Main layout */
-.main-content { padding: 24px; max-width: 1400px; margin: 0 auto; }
+/* Main layout — this is the sole scroll container; the page itself doesn't
+   scroll (see html, body above), so its scrollbar sits flush against the
+   true viewport edge instead of inset next to a centered max-width column. */
+.main-content { flex: 1; overflow-y: auto; scrollbar-gutter: stable; }
+.main-content-inner { padding: 24px; max-width: 1400px; margin: 0 auto; }
 
 /* Home page */
 .home-page { text-align: center; padding: 64px 24px; }
@@ -883,7 +889,6 @@ button.btn::-moz-focus-inner {
 .modal-body { display: flex; flex-direction: column; gap: 12px; }
 
 /* Challenge received page */
-.challenge-received-page { max-width: 1400px; margin: 0 auto; }
 .stage-panel .shared-stage-map { width: 100%; max-width: 100%; margin-bottom: 8px; }
 .challenge-constraints-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .challenge-constraint-pill {

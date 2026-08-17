@@ -21,21 +21,23 @@ export default function App() {
       <BrowserRouter>
         <Navbar />
         <main className="main-content">
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/builder" element={<SquadBuilderPage />} />
-            <Route path="/my-squads" element={<MySquadsPage />} />
-            <Route path="/my-squads/:id" element={<LocalSquadViewPage />} />
-            <Route path="/share" element={<SharedSquadPage />} />
-            <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
-            <Route path="/challenge/view" element={<ChallengeReceivedPage />} />
-            <Route path="/challenge/:shareId" element={<ChallengeReceivedPage />} />
-            <Route path="/challenges/my" element={<MyChallengesPage />} />
-            <Route path="/challenges/solutions" element={<MySolutionsPage />} />
-            <Route path="/dev/seed" element={<DevSeedPage />} />
-          </Routes>
+          <div className="main-content-inner">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/builder" element={<SquadBuilderPage />} />
+              <Route path="/my-squads" element={<MySquadsPage />} />
+              <Route path="/my-squads/:id" element={<LocalSquadViewPage />} />
+              <Route path="/share" element={<SharedSquadPage />} />
+              <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
+              <Route path="/challenge/view" element={<ChallengeReceivedPage />} />
+              <Route path="/challenge/:shareId" element={<ChallengeReceivedPage />} />
+              <Route path="/challenges/my" element={<MyChallengesPage />} />
+              <Route path="/challenges/solutions" element={<MySolutionsPage />} />
+              <Route path="/dev/seed" element={<DevSeedPage />} />
+            </Routes>
+          </div>
         </main>
       </BrowserRouter>
     </AuthProvider>
