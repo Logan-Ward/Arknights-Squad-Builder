@@ -37,10 +37,16 @@ export function subclassToSlug(subclass: string): string {
   return SLUG_OVERRIDES[raw] ?? raw;
 }
 
-export function slotIconSlug(slot: ChallengeSlot): string {
+// `null` means "no branch icon applies" (an unconstrained slot, or an
+// operatorClass with no CLASS_ICONS entry) — callers fall back to the
+// generic man_3 icon rather than guessing a slug. Never default to a real
+// icon slug like 'pioneer' here: Pioneer is an actual Vanguard subclass with
+// its own icon, so using it as a fallback would misrepresent an unconstrained
+// slot as requiring that specific subclass.
+export function slotIconSlug(slot: ChallengeSlot): string | null {
   if (slot.subclass) return subclassToSlug(slot.subclass);
-  if (slot.operatorClass) return CLASS_ICONS[slot.operatorClass] ?? 'pioneer';
-  return 'pioneer';
+  if (slot.operatorClass) return CLASS_ICONS[slot.operatorClass] ?? null;
+  return null;
 }
 
 export function rarityLabel(slot: ChallengeSlot): string {
@@ -54,6 +60,7 @@ interface SlotCardProps {
 
 export default function SlotCard({ slot }: SlotCardProps) {
   const rarity = rarityLabel(slot);
+  const iconSlug = slotIconSlug(slot);
 
   if (slot.requiredGameId) {
     return (
@@ -76,8 +83,8 @@ export default function SlotCard({ slot }: SlotCardProps) {
   return (
     <div className="slot-avatar-wrap">
       <div className="slot-avatar-icon">
-        {slot.operatorClass || slot.subclass ? (
-          <span className={`ak ak-regular ak-${slotIconSlug(slot)}`}></span>
+        {iconSlug ? (
+          <span className={`ak ak-regular ak-${iconSlug}`}></span>
         ) : (
           // Any Operator — same generic icon the solution builder uses for an
           // unfilled/unconstrained slot.

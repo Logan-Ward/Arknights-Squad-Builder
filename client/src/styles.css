@@ -306,7 +306,7 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-16);
 }
-.auth-form input:focus { outline: 2px solid var(--amber); outline-offset: 2px; }
+.auth-form input:focus { outline: none; border-color: var(--amber); }
 .error-msg { color: var(--alert); margin-bottom: 8px; font-size: var(--text-13); }
 .auth-card p { color: var(--ink-dim); font-size: var(--text-13); }
 .auth-card a { color: var(--ink); }
@@ -348,18 +348,23 @@ button.btn::-moz-focus-inner {
 
 /* Squad slot overrides (uses operator-card as base) */
 .operator-card.squad-slot { cursor: default; }
-.squad-slot-empty { opacity: 0.4; }
+/* Only a disabled (beyond-team-size) slot dims — an empty/constrained/active
+   slot otherwise reads at full opacity everywhere a squad grid appears. */
 .squad-slot-disabled { opacity: 0.25; pointer-events: none; }
 .operator-avatar-placeholder .material-symbols-sharp { font-size: var(--text-28); color: var(--ink-faint); }
-/* Squad Builder's open-slot icon reads a step brighter than the shared
-   default (which stays ink-faint for the challenge/solution builders' own
-   placeholder icons). */
-.squad-builder-page .operator-avatar-placeholder .material-symbols-sharp { color: var(--ink-dim); }
-/* Solution editor's disabled (beyond-team-size) slot icon gets the same step up. */
+/* Solution editor's disabled (beyond-team-size) slot icon reads a step
+   brighter than the shared default. */
 .challenge-received-page .squad-slot-disabled .operator-avatar-placeholder .material-symbols-sharp { color: var(--ink-dim); }
-.squad-slot-constrained { opacity: 0.9; }
-.squad-slot-active { opacity: 1; }
 .squad-slot.squad-slot-clickable { cursor: pointer; }
+/* Selecting/deselecting these cards by clicking is the normal way to use
+   the Solution and Challenge builders — text highlighting is just an
+   unwanted side effect of that many clicks, not a feature anyone needs
+   here (unlike the Squad Builder, whose cards aren't click-toggled). */
+.challenge-received-page .squad-slot,
+.challenge-builder-page .squad-slot {
+  user-select: none;
+  -webkit-user-select: none;
+}
 .slot-remove {
   position: absolute;
   top: 0px;
@@ -395,6 +400,10 @@ button.btn::-moz-focus-inner {
 .slot-warning .info-tooltip-trigger:focus { color: var(--alert); }
 .slot-warning .info-tooltip-trigger .material-symbols-sharp { font-size: 28px; }
 .slot-locked { background: var(--raised); color: var(--ink-dim); cursor: default; font-size: var(--text-11); }
+/* Pinned badge sits opposite the remove button, in the same corner as
+   .slot-warning — safe to share since a pinned slot never carries a
+   feasibility warning (pinned slots are exempt from constraint checks). */
+.slot-remove.slot-locked { top: 0px; left: 0px; right: auto; }
 
 /* Stage section */
 .stage-display {
@@ -420,7 +429,11 @@ button.btn::-moz-focus-inner {
 .stage-display-code { font-weight: 700; color: var(--amber); font-size: var(--text-16); }
 .stage-display-name { color: var(--ink); font-size: var(--text-13); }
 .stage-display-meta { color: rgba(255,255,255,0.7); font-size: var(--text-13); }
-.stage-display .slot-remove { background: radial-gradient(circle, rgba(0,0,0,0.82) 0%, transparent 70%); }
+/* Dark vignette behind the remove icon so it stays legible sitting on top of
+   a photo (stage map or operator avatar) instead of a flat surface. */
+.stage-display .slot-remove, .operator-card .slot-remove {
+  background: radial-gradient(circle, rgba(0,0,0,0.82) 0%, transparent 70%);
+}
 .stage-search-wrap { position: relative; display: flex; }
 .stage-search-input {
   flex: 1;
@@ -433,11 +446,13 @@ button.btn::-moz-focus-inner {
   font-size: var(--text-13);
 }
 .stage-search-input:disabled { opacity: 0.5; }
+.stage-search-input:focus { outline: none; border-color: var(--amber); }
 
 /* Operator panel */
 .operator-panel { min-width: 0; }
 .operator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--gap); margin-top: 12px; }
 .no-results { color: var(--ink-dim); grid-column: 1/-1; }
+.select-slot-tip { text-align: center; }
 
 /* Operator card */
 .operator-card {
@@ -471,6 +486,20 @@ button.btn::-moz-focus-inner {
 .operator-name { font-size: var(--text-13); font-weight: 600; line-height: 1.2; height: 3.6em; overflow: hidden; }
 .operator-class { font-size: var(--text-13); color: var(--ink-dim); }
 .operator-rarity { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: var(--text-13); color: var(--amber); }
+/* OperatorCard's rarity stars specifically (SquadSlot's plain-text "N*" is
+   untouched) — filled, not outline, since a value indicator reads better
+   solid at this size; color comes from .operator-rarity's amber via
+   currentColor. Sized at 70% of the default 16px icon step (11.2px). */
+.operator-rarity .material-symbols-sharp {
+  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  font-size: 14px;
+  transform: rotate(15deg);
+}
+/* The glyph's own side-bearing already reads as a gap with zero explicit
+   spacing — pull consecutive stars closer with a negative margin (scoped via
+   the adjacent-sibling combinator, so it only ever matches star-to-star, not
+   SquadSlot's unrelated icons elsewhere). */
+.operator-rarity .material-symbols-sharp + .material-symbols-sharp { margin-left: -4px; }
 .selected-badge {
   position: absolute;
   top: 4px;
@@ -487,9 +516,17 @@ button.btn::-moz-focus-inner {
 }
 
 /* Filter */
-.operator-filter { display: flex; flex-wrap: wrap; gap: 8px; }
-.filter-search, .filter-select {
+.operator-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   background: var(--panel);
+  padding: 16px;
+  border-radius: 0;
+  clip-path: var(--chamfer-14);
+}
+.filter-search, .filter-select {
+  background: var(--void);
   border: 1px solid var(--raised);
   color: var(--ink);
   padding: 4px 8px;
@@ -500,6 +537,7 @@ button.btn::-moz-focus-inner {
 }
 .filter-select { flex-shrink: 0; }
 .filter-select:disabled { opacity: 0.5; cursor: not-allowed; }
+.filter-search:focus, .filter-select:focus { outline: none; border-color: var(--amber); }
 .filter-search-wrap { position: relative; flex: 1; min-width: 160px; display: flex; }
 .filter-search { flex: 1; min-width: 0; padding-right: 24px; }
 .filter-search-clear {
@@ -788,6 +826,7 @@ button.btn::-moz-focus-inner {
   box-sizing: border-box;
 }
 .slot-select:disabled, .slot-text-input:disabled, .slot-number-input:disabled { opacity: 0.5; cursor: not-allowed; }
+.slot-select:focus, .slot-text-input:focus, .slot-number-input:focus { outline: none; border-color: var(--amber); }
 .slot-number-input { max-width: 100%; }
 /* Read-only counterpart to .slot-number-input/.slot-select — same .slot-field
    label-above-value pairing, but plain text instead of a boxed control: a
@@ -918,6 +957,7 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-13);
 }
+.squad-name-input:focus { outline: none; border-color: var(--amber); }
 @media (max-width: 768px) {
   .builder-top { flex-direction: column; }
   .stage-panel { width: 100%; }

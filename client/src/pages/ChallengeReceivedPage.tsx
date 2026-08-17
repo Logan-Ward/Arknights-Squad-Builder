@@ -9,17 +9,9 @@ import OperatorCard from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import SquadSlot from '../components/SquadSlot';
 import StageSelector from '../components/StageSelector';
+import { SUBCLASS_DISPLAY_NAMES, slotIconSlug } from '../components/SlotCard';
 
 const MAX_SQUAD_SIZE = 12;
-
-const SUBCLASS_DISPLAY_NAMES: Record<string, string> = {
-  'Blast Caster': 'Blast', 'Chain Caster': 'Chain', 'Core Caster': 'Core',
-  'Mech-accord Caster': 'Mech-accord', 'Mystic Caster': 'Mystic', 'Phalanx Caster': 'Phalanx',
-  'Primal Caster': 'Primal', 'Shaper Caster': 'Shaper', 'Splash Caster': 'Splash',
-  'Medic': 'Single-target', 'Chain Medic': 'Chain', 'Incantation Medic': 'Incantation',
-  'Multi-target Medic': 'Multi-target', 'Wandering Medic': 'Wandering',
-  'Primal Guard': 'Primal',
-};
 
 // A slot's own rarity constraint always wins; the squad-wide Team Rarity only
 // fills in when the slot itself doesn't specify one. `fallbackRarity`/`fallbackRarityMode`
@@ -35,7 +27,7 @@ function slotName(slot: ChallengeSlot): string {
     return slot.operatorClass ? `${subclassName} ${slot.operatorClass}` : subclassName;
   }
   if (slot.operatorClass) return slot.operatorClass;
-  return 'Free';
+  return 'Any Operator';
 }
 
 // Rarity is displayed separately from the name — in the card's usual rarity
@@ -50,7 +42,7 @@ function slotRarityText(slot: ChallengeSlot, fallbackRarity?: number, fallbackRa
 function slotLabel(slot: ChallengeSlot, fallbackRarity?: number, fallbackRarityMode?: 'exact' | 'atMost'): string {
   const name = slotName(slot);
   const rarity = slotRarityText(slot, fallbackRarity, fallbackRarityMode);
-  return rarity ? `${name === 'Free' ? 'Any Operator' : name} · ${rarity}` : name;
+  return rarity ? `${name} · ${rarity}` : name;
 }
 
 function matchesSlot(op: Operator, slot: ChallengeSlot, fallbackRarity?: number, fallbackRarityMode?: 'exact' | 'atMost'): boolean {
@@ -122,7 +114,7 @@ export default function ChallengeReceivedPage() {
 
   // Legacy challenges saved before the maxRarity/minRarity → rarity/rarityMode
   // rename can come back from the API with those slots cast to `null` — treat
-  // them as unconstrained ("Free") slots rather than crashing, and keep them
+  // them as unconstrained ("Any Operator") slots rather than crashing, and keep them
   // in place so later slots don't shift position.
   const requiredSlots = (challenge?.constraints.slots ?? []).map((s) => s ?? {});
   const globalFaction = challenge?.constraints.faction;
@@ -143,17 +135,6 @@ export default function ChallengeReceivedPage() {
     if (firstEmpty >= 0) return firstEmpty;
     const firstUnpinned = fillsArr.findIndex((_, i) => !requiredSlots[i]?.requiredGameId);
     return firstUnpinned >= 0 ? firstUnpinned : 0;
-  };
-
-  // Once the squad is full, every fill is a swap: step to the next
-  // non-pinned slot instead of jumping back to the first, wrapping around
-  // after the last slot.
-  const advanceToNextSlot = (current: number): number => {
-    for (let step = 1; step <= totalSlots; step++) {
-      const idx = (current + step) % totalSlots;
-      if (!requiredSlots[idx]?.requiredGameId) return idx;
-    }
-    return current;
   };
 
   useEffect(() => {
@@ -204,8 +185,16 @@ export default function ChallengeReceivedPage() {
   const starBudget = starLimit !== undefined ? starLimit - usedStars : Infinity;
   const starLimitExceeded = starLimit !== undefined && usedStars > starLimit;
 
+  // Replacing the active slot's own operator shouldn't count that operator
+  // against the budget — it's leaving, not staying on top of whatever gets
+  // picked — otherwise swapping a slot's operator for an equally-costed one
+  // while already at the limit would look unaffordable when the net change
+  // is actually zero.
+  const activeSlotRarity = activeSlot !== null ? (filledOps[activeSlot]?.rarity ?? 0) : 0;
+  const effectiveStarBudget = starBudget + activeSlotRarity;
+
   // Shared by the squad-grid render and the save validation below, so the two
-  // never disagree about which slots are pinned/constrained/"Free". Name and
+  // never disagree about which slots are pinned/constrained/"Any Operator". Name and
   // rarity are kept separate (rather than one composed label) so the render
   // loop can place the rarity in the card's usual rarity position instead of
   // folding it into the name line.
@@ -216,23 +205,34 @@ export default function ChallengeReceivedPage() {
       const isPinned = !!slot.requiredGameId;
       const displayName = slotName(slot);
       const rarityText = slotRarityText(slot, globalRarity, globalRarityMode);
-      const isConstrained = !isPinned && (displayName !== 'Free' || !!rarityText);
-      return { reqSlot, isPinned, displayName, rarityText, isConstrained };
+      const isConstrained = !isPinned && (displayName !== 'Any Operator' || !!rarityText);
+      const iconSlug = slotIconSlug(slot);
+      return { reqSlot, isPinned, displayName, rarityText, isConstrained, iconSlug };
     }),
     [totalSlots, requiredSlots, globalRarity, globalRarityMode]
   );
 
   // No slot is required to be filled — an empty slot isn't a broken rule,
-  // just an unfinished squad. The only thing worth flagging here is an
-  // operator that's actually sitting somewhere it doesn't belong (e.g. after
-  // restoring a saved solution whose challenge changed since). Pinned slots
-  // are always the required operator by construction, so they can't be wrong.
-  // Index → reason, read by both the per-slot warning icon and the save gate.
+  // just an unfinished squad. Two things are worth flagging here: the same
+  // operator sitting in more than one slot (checked first, and checked even
+  // for pinned slots — a challenge that pins the same operator twice is
+  // unsolvable no matter what the solver does), and an operator that doesn't
+  // belong in its own slot's requirement (e.g. after restoring a saved
+  // solution whose challenge changed since; skipped for pinned slots, which
+  // are always the required operator by construction). Index → reason, read
+  // by both the per-slot warning icon and the save gate.
   const slotWarnings = useMemo(() => {
     const warnings = new Map<number, string>();
     slotMeta.forEach((meta, i) => {
-      if (meta.isPinned) return;
       const op = filledOps[i];
+      if (op) {
+        const duplicateIndex = filledOps.findIndex((other, j) => j !== i && other?.gameId === op.gameId);
+        if (duplicateIndex !== -1) {
+          warnings.set(i, `${op.name} is already placed in slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+          return;
+        }
+      }
+      if (meta.isPinned) return;
       if (op && !matchesSlot(op, meta.reqSlot ?? {}, globalRarity, globalRarityMode)) {
         const requirement = slotLabel(meta.reqSlot ?? {}, globalRarity, globalRarityMode);
         warnings.set(i, `${op.name} doesn't satisfy this slot's ${requirement} requirement.`);
@@ -246,9 +246,12 @@ export default function ChallengeReceivedPage() {
     [allOperators]
   );
 
-  const filteredOperators = useMemo(() => {
+  // Split out from the star-budget check below so the empty-picker hint can
+  // tell "budget's the only problem" apart from "nothing matches regardless
+  // of budget" — see noMatchReason.
+  const filteredOperatorsBeforeBudget = useMemo(() => {
     // An unconstrained slot (class/subclass-free, and beyond requiredSlots for
-    // overflow "Free" slots) falls back to `{}` so the squad-wide rarity below
+    // overflow "Any Operator" slots) falls back to `{}` so the squad-wide rarity below
     // still applies to it — only a slot with its own rarity set overrides it.
     const activeReqSlot =
       activeSlot !== null && activeSlot < requiredSlots.length && !requiredSlots[activeSlot].requiredGameId
@@ -266,16 +269,34 @@ export default function ChallengeReceivedPage() {
       }
       if (activeSlot !== null && !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode)) return false;
       if (fills.includes(op.gameId)) return false;
-      if (starBudget < op.rarity) return false;
       if (globalFaction && !op.factions.includes(globalFaction)) return false;
       if (globalArtist && !op.artists.includes(globalArtist)) return false;
       return true;
     });
-  }, [allOperators, filters, activeSlot, requiredSlots, fills, starBudget, globalFaction, globalArtist, globalRarity, globalRarityMode]);
+  }, [allOperators, filters, activeSlot, requiredSlots, fills, globalFaction, globalArtist, globalRarity, globalRarityMode]);
+
+  const filteredOperators = useMemo(
+    () => filteredOperatorsBeforeBudget.filter((op) => effectiveStarBudget >= op.rarity),
+    [filteredOperatorsBeforeBudget, effectiveStarBudget]
+  );
+
+  // Explains an empty picker instead of leaving the user to guess: budget is
+  // checked first since it's the one constraint that can block a slot even
+  // when every other filter/requirement is already satisfied.
+  const noMatchReason = useMemo(() => {
+    if (activeSlot === null || filteredOperators.length > 0) return '';
+    if (filteredOperatorsBeforeBudget.length > 0) {
+      return `You've used ${usedStars} of your ${starLimit} stars — remove an operator to free up budget before filling this slot.`;
+    }
+    if (filters.search || filters.operatorClass || filters.rarity || filters.faction || filters.artist) {
+      return 'No operators match your search filters — clear a filter to see more options.';
+    }
+    return "No operators satisfy this slot's requirements.";
+  }, [activeSlot, filteredOperators, filteredOperatorsBeforeBudget, filters, usedStars, starLimit]);
 
   const handleSlotClick = (i: number) => {
     if (requiredSlots[i]?.requiredGameId) return;
-    setActiveSlot(i);
+    setActiveSlot((prev) => (prev === i ? null : i));
   };
 
   const handleOperatorClick = (op: Operator) => {
@@ -285,7 +306,18 @@ export default function ChallengeReceivedPage() {
     if (existing >= 0) newFills[existing] = null;
     newFills[activeSlot] = op.gameId;
     setFills(newFills);
-    setActiveSlot(newFills.includes(null) ? getDefaultActiveSlot(newFills) : advanceToNextSlot(activeSlot));
+    // The slot stays selected after a pick, same as the challenge builder's
+    // slots do after their constraint changes — a click on a different slot
+    // (or the same one again, to deselect) is what moves selection, not
+    // filling one automatically advancing to the next. The one exception:
+    // stepping to the immediate next slot when it's still empty, a small
+    // convenience for filling several in a row without extra clicks — but
+    // only that one specific slot, not a hunt for the next open one anywhere
+    // in the squad (that's the wrap-around behavior this replaced).
+    const nextIndex = activeSlot + 1;
+    if (nextIndex < totalSlots && newFills[nextIndex] === null) {
+      setActiveSlot(nextIndex);
+    }
     setSaved(false);
   };
 
@@ -360,7 +392,7 @@ export default function ChallengeReceivedPage() {
                 return <SquadSlot key={i} index={i} disabled />;
               }
 
-              const { isPinned, isConstrained, displayName, rarityText } = slotMeta[i];
+              const { isPinned, isConstrained, displayName, rarityText, iconSlug } = slotMeta[i];
               const filledOp = filledOps[i];
               const isActive = i === activeSlot;
 
@@ -374,6 +406,7 @@ export default function ChallengeReceivedPage() {
                   constrained={isConstrained}
                   requirementLabel={displayName}
                   requirementRarity={rarityText}
+                  requirementIconSlug={iconSlug ?? undefined}
                   warning={slotWarnings.get(i)}
                   onClick={() => handleSlotClick(i)}
                   onRemove={filledOp && !isPinned ? () => {
@@ -444,14 +477,18 @@ export default function ChallengeReceivedPage() {
       <div className="operator-panel">
         <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} />
         <div className="operator-grid">
-          {filteredOperators.map((op) => (
-            <OperatorCard
-              key={op.gameId}
-              operator={op}
-              onClick={activeSlot !== null ? () => handleOperatorClick(op) : undefined}
-            />
-          ))}
-          {filteredOperators.length === 0 && <p className="no-results">No operators match.</p>}
+          {activeSlot === null ? (
+            <p className="no-results select-slot-tip">
+              {fills.includes(null) ? 'Select a slot to see matching operators.' : 'Every slot is filled — select one to change it.'}
+            </p>
+          ) : (
+            <>
+              {filteredOperators.map((op) => (
+                <OperatorCard key={op.gameId} operator={op} onClick={() => handleOperatorClick(op)} />
+              ))}
+              {filteredOperators.length === 0 && <p className="no-results">{noMatchReason}</p>}
+            </>
+          )}
         </div>
       </div>
     </div>

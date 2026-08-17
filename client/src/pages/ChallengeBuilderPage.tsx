@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import type { ChallengeConstraints, ChallengeSlot, Operator, OperatorClass, OperatorFilters } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
-import OperatorCard from '../components/OperatorCard';
+import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import StageSelector from '../components/StageSelector';
 import { CLASS_ICONS, SUBCLASS_DISPLAY_NAMES, subclassToSlug, slotIconSlug, rarityLabel } from '../components/SlotCard';
@@ -26,12 +26,11 @@ function hasConstraint(slot: ChallengeSlot): boolean {
 interface ConstraintCardProps {
   iconSlug: string;
   name: string;
-  subline: string;
   selected: boolean;
   onClick: () => void;
 }
 
-function ConstraintCard({ iconSlug, name, subline, selected, onClick }: ConstraintCardProps) {
+function ConstraintCard({ iconSlug, name, selected, onClick }: ConstraintCardProps) {
   return (
     <div
       className={`operator-card${selected ? ' selected' : ''}`}
@@ -45,7 +44,10 @@ function ConstraintCard({ iconSlug, name, subline, selected, onClick }: Constrai
       </div>
       <div className="operator-info">
         <span className="operator-name">{name}</span>
-        <span className="operator-class">{subline}</span>
+        {/* No subline text — class/subclass is already the card's identity,
+            not a separate attribute — but the line stays reserved so card
+            heights match the operator cards alongside them in the grid. */}
+        <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
         <span className="operator-rarity">—</span>
       </div>
       {selected && <div className="selected-badge">✓</div>}
@@ -153,13 +155,16 @@ export default function ChallengeBuilderPage() {
   // Shared by the feasibility check and the class/subclass picker below. Pinned
   // operators are deliberately exempt from these — see infeasibleSlots.
 
-  const matchesTeamConstraints = (op: Operator) => {
+  // `rarityOverride` is a slot's own rarity/rarityMode, when one is set — it
+  // always wins over the squad-wide Team Rarity, same override order used
+  // everywhere else a slot's rarity is resolved.
+  const matchesTeamConstraints = (op: Operator, rarityOverride?: Pick<ChallengeSlot, 'rarity' | 'rarityMode'>) => {
     if (teamFaction && !op.factions.includes(teamFaction)) return false;
     if (teamArtist && !op.artists.includes(teamArtist)) return false;
-    if (teamRarity !== '') {
-      return teamRarityMode === 'atMost' ? op.rarity <= teamRarity : op.rarity === teamRarity;
-    }
-    return true;
+    const rarity = rarityOverride?.rarity ?? (teamRarity !== '' ? teamRarity : undefined);
+    const rarityMode = rarityOverride?.rarity !== undefined ? rarityOverride.rarityMode : teamRarityMode;
+    if (rarity === undefined) return true;
+    return rarityMode === 'atMost' ? op.rarity <= rarity : op.rarity === rarity;
   };
 
   // ── squad-wide feasibility check ────────────────────────────────────────────
@@ -212,7 +217,16 @@ export default function ChallengeBuilderPage() {
     const pinnedElsewhere = new Set(slots.map((s) => s.requiredGameId).filter((id): id is string => !!id));
 
     slots.forEach((slot, i) => {
-      if (slot.requiredGameId) return;
+      if (slot.requiredGameId) {
+        // Same operator pinned to more than one slot — that's unsolvable,
+        // since only one of the pins could ever actually be filled.
+        const duplicateIndex = slots.findIndex((s, j) => j !== i && s.requiredGameId === slot.requiredGameId);
+        if (duplicateIndex !== -1) {
+          const opName = opById[slot.requiredGameId]?.name ?? 'This operator';
+          reasons.set(i, `${opName} is already pinned to slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+        }
+        return;
+      }
       // A slot's own rarity constraint overrides the squad-wide Team Rarity —
       // it only falls back to the team-wide value when the slot itself has
       // no rarity set, matching how the solution builder resolves it.
@@ -243,7 +257,7 @@ export default function ChallengeBuilderPage() {
     });
 
     return reasons;
-  }, [slots, allOperators, teamFaction, teamArtist, teamRarity, teamRarityMode, allFactions]);
+  }, [slots, allOperators, teamFaction, teamArtist, teamRarity, teamRarityMode, allFactions, opById]);
 
   // ── selection queries ───────────────────────────────────────────────────────
 
@@ -273,15 +287,27 @@ export default function ChallengeBuilderPage() {
     resetLink();
   };
 
+  // When nothing is selected, a pick fills the earliest slot that's still
+  // completely open — including a gap left behind by a removed constraint —
+  // rather than always tacking on at the end. Otherwise constraining slot 1
+  // and slot 3, then deselecting and picking again, would land in slot 4
+  // instead of the open slot 2.
+  const findOpenSlotIndex = (): number | null => {
+    for (let i = 0; i < slotCap; i++) {
+      if (i >= slots.length || !hasConstraint(slots[i])) return i;
+    }
+    return null;
+  };
+
   const toggleClass = (cls: string) => {
     if (selectedSlotIndex !== null) {
       const existing = slots[selectedSlotIndex];
       setSlotAt(selectedSlotIndex, { operatorClass: cls as OperatorClass, rarity: existing?.rarity, rarityMode: existing?.rarityMode });
       return;
     }
-    if (slots.length >= slotCap) return;
-    setSlots((prev) => [...prev, { operatorClass: cls as OperatorClass }]);
-    resetLink();
+    const openIndex = findOpenSlotIndex();
+    if (openIndex === null) return;
+    setSlotAt(openIndex, { operatorClass: cls as OperatorClass });
   };
 
   const toggleSubclass = (cls: string, sub: string) => {
@@ -290,9 +316,9 @@ export default function ChallengeBuilderPage() {
       setSlotAt(selectedSlotIndex, { operatorClass: cls as OperatorClass, subclass: sub, rarity: existing?.rarity, rarityMode: existing?.rarityMode });
       return;
     }
-    if (slots.length >= slotCap) return;
-    setSlots((prev) => [...prev, { operatorClass: cls as OperatorClass, subclass: sub }]);
-    resetLink();
+    const openIndex = findOpenSlotIndex();
+    if (openIndex === null) return;
+    setSlotAt(openIndex, { operatorClass: cls as OperatorClass, subclass: sub });
   };
 
   const toggleOperator = (op: Operator) => {
@@ -305,9 +331,9 @@ export default function ChallengeBuilderPage() {
       setSlotAt(selectedSlotIndex, { requiredGameId: op.gameId });
       return;
     }
-    if (slots.length >= slotCap) return;
-    setSlots((prev) => [...prev, { requiredGameId: op.gameId }]);
-    resetLink();
+    const openIndex = findOpenSlotIndex();
+    if (openIndex === null) return;
+    setSlotAt(openIndex, { requiredGameId: op.gameId });
   };
 
   const removeSlot = (index: number) => {
@@ -406,22 +432,38 @@ export default function ChallengeBuilderPage() {
 
   const q = (filters.search ?? '').toLowerCase();
 
+  // Only an explicitly selected slot's own rarity pre-filters the picker (an
+  // auto-targeted-but-unselected open slot never has one set anyway, since
+  // it's still completely unconstrained).
+  const selectedSlot = selectedSlotIndex !== null ? slots[selectedSlotIndex] : undefined;
+
+  // Nothing selected and no open slot left for a pick to auto-target — every
+  // slot up to the cap already has a constraint, so clicking anything in the
+  // picker would have nowhere to go. Same idle state as the solution
+  // builder's "select a slot" tip, just for a different reason.
+  const noSlotToFill = selectedSlotIndex === null && findOpenSlotIndex() === null;
+
   // Class/subclass cards represent a whole category of operators, so — unlike
   // the individual operator cards below — they're worth pre-filtering against
   // the squad-level constraints: a category with zero operators that could
   // ever satisfy them would just create an infeasible slot the user has to
-  // notice and undo.
+  // notice and undo. A slot's own rarity constraint (if set) overrides the
+  // squad-wide one here too, same as it would once actually applied.
   const filteredClasses = CLASSES.filter((cls) => {
     if (filters.operatorClass && filters.operatorClass !== cls) return false;
     if (q && !cls.toLowerCase().includes(q)) return false;
-    if (!allOperators.some((op) => op.operatorClass === cls && matchesTeamConstraints(op))) return false;
+    // Re-picking the exact class this slot already has (with no subclass)
+    // would just reassign the same value — not a real change.
+    if (selectedSlot && selectedSlot.operatorClass === cls && !selectedSlot.subclass) return false;
+    if (!allOperators.some((op) => op.operatorClass === cls && matchesTeamConstraints(op, selectedSlot))) return false;
     return true;
   });
 
   const filteredSubclasses = allSubclasses.filter(({ operatorClass, subclass }) => {
     if (filters.operatorClass && filters.operatorClass !== operatorClass) return false;
     if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q)) return false;
-    if (!allOperators.some((op) => op.operatorClass === operatorClass && op.subclass === subclass && matchesTeamConstraints(op))) return false;
+    if (selectedSlot && selectedSlot.operatorClass === operatorClass && selectedSlot.subclass === subclass) return false;
+    if (!allOperators.some((op) => op.operatorClass === operatorClass && op.subclass === subclass && matchesTeamConstraints(op, selectedSlot))) return false;
     return true;
   });
 
@@ -460,7 +502,7 @@ export default function ChallengeBuilderPage() {
   const editingSlot = editingSlotIndex !== null ? (slots[editingSlotIndex] ?? {}) : null;
 
   return (
-    <div className="builder-page">
+    <div className="builder-page challenge-builder-page">
       {/* ── top: slot grid + stage/constraints ── */}
       <div className="builder-top">
         <div className="builder-panel">
@@ -495,9 +537,9 @@ export default function ChallengeBuilderPage() {
                   return (
                     <div
                       key={i}
-                      className="operator-card squad-slot"
+                      className="operator-card squad-slot squad-slot-clickable"
                       style={{
-                        borderColor: infeasible ? 'var(--alert)' : 'var(--amber)',
+                        borderColor: infeasible ? 'var(--alert)' : op ? (RARITY_COLORS[op.rarity] ?? 'var(--edge)') : 'var(--amber)',
                         borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
                       }}
                       onClick={() => setSelectedSlotIndex((prev) => (prev === i ? null : i))}
@@ -512,9 +554,21 @@ export default function ChallengeBuilderPage() {
                       />
                       <div className="operator-info">
                         <span className="operator-name">{displayName}</span>
-                        <span className="operator-class">{op?.operatorClass ?? 'Required'}</span>
-                        <span className="operator-rarity" style={op ? undefined : { visibility: 'hidden' }}>{op ? `${op.rarity}*` : '6*'}</span>
+                        <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
+                        <span
+                          className="operator-rarity"
+                          style={op ? undefined : { visibility: 'hidden' }}
+                          aria-label={op ? `${op.rarity}-star rarity` : undefined}
+                        >
+                          {op ? <RarityStars rarity={op.rarity} /> : '6*'}
+                        </span>
                       </div>
+                      {/* Pinned indicator (top-left) and remove action (top-right) are
+                          independent badges — a pin here is still removable, unlike the
+                          solution builder's locked pin, so both show at once. */}
+                      <span className="slot-remove slot-locked" role="img" aria-label="Pinned operator — not subject to this challenge's team-wide constraints" title="Pinned operator — not subject to this challenge's team-wide constraints">
+                        <span className="material-symbols-sharp" aria-hidden="true">lock</span>
+                      </span>
                       <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
                         <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
                       </button>
@@ -547,9 +601,9 @@ export default function ChallengeBuilderPage() {
                 // is actually set on it (see updateSlot).
                 const effectiveSlot = slot ?? {};
                 const label = SUBCLASS_DISPLAY_NAMES[effectiveSlot.subclass ?? ''] ?? effectiveSlot.subclass ?? effectiveSlot.operatorClass ?? 'Any Operator';
-                const subline = effectiveSlot.subclass ? (effectiveSlot.operatorClass ?? '') : effectiveSlot.operatorClass ? 'Class' : '';
                 const infeasibleConstraint = infeasibleSlots.get(i);
                 const rarity = rarityLabel(effectiveSlot);
+                const iconSlug = slotIconSlug(effectiveSlot);
                 // A slot can be materialized as an empty `{}` just by padding past it
                 // to reach a later slot (see setSlotAt/updateSlot) — that's an
                 // implementation detail, not something the user set, so it must stay
@@ -560,7 +614,7 @@ export default function ChallengeBuilderPage() {
                 return (
                   <div
                     key={i}
-                    className="operator-card squad-slot"
+                    className="operator-card squad-slot squad-slot-clickable"
                     style={{
                       borderColor: infeasibleConstraint ? 'var(--alert)' : 'var(--ink-dim)',
                       borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
@@ -569,8 +623,8 @@ export default function ChallengeBuilderPage() {
                   >
                     {infeasibleConstraint && <InfoTooltip className="slot-warning" icon="warning" label={infeasibleConstraint} />}
                     <div className="constraint-icon">
-                      {effectiveSlot.operatorClass || effectiveSlot.subclass ? (
-                        <span className={`ak ak-regular ak-${slotIconSlug(effectiveSlot)}`}></span>
+                      {iconSlug ? (
+                        <span className={`ak ak-regular ak-${iconSlug}`}></span>
                       ) : (
                         // Any Operator — same generic icon the solution builder uses
                         // for an unfilled/unconstrained slot.
@@ -579,10 +633,11 @@ export default function ChallengeBuilderPage() {
                     </div>
                     <div className="operator-info">
                       <span className="operator-name">{label}</span>
-                      {/* An empty <span> collapses to 0 height (unlike visibility:hidden with
-                          text), which shrank the whole grid row once every slot in it had no
-                          subline/rarity set — always render placeholder text to reserve the line. */}
-                      <span className="operator-class" style={subline ? undefined : { visibility: 'hidden' }}>{subline || 'x'}</span>
+                      {/* No subline text — class/subclass is already the card's name, not a
+                          separate attribute. An empty <span> would collapse to 0 height
+                          (unlike visibility:hidden with text), shrinking the whole grid row,
+                          so a hidden placeholder still reserves the line. */}
+                      <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
                       <span className="operator-rarity" style={rarity ? undefined : { visibility: 'hidden' }}>{rarity || '6*'}</span>
                     </div>
                     {slotHasConstraint && (
@@ -722,35 +777,40 @@ export default function ChallengeBuilderPage() {
       <div className="operator-panel">
         <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} />
         <div className="operator-grid">
-          {filteredClasses.map((cls) => (
-            <ConstraintCard
-              key={`class-${cls}`}
-              iconSlug={CLASS_ICONS[cls] ?? 'pioneer'}
-              name={cls}
-              subline={`Any ${cls}`}
-              selected={false}
-              onClick={() => toggleClass(cls)}
-            />
-          ))}
-          {filteredSubclasses.map(({ operatorClass, subclass }) => (
-            <ConstraintCard
-              key={`sub-${operatorClass}-${subclass}`}
-              iconSlug={subclassToSlug(subclass)}
-              name={SUBCLASS_DISPLAY_NAMES[subclass] ?? subclass}
-              subline={operatorClass}
-              selected={false}
-              onClick={() => toggleSubclass(operatorClass, subclass)}
-            />
-          ))}
-          {filteredOperators.map((op) => (
-            <OperatorCard
-              key={op.gameId}
-              operator={op}
-              onClick={() => toggleOperator(op)}
-            />
-          ))}
-          {filteredClasses.length === 0 && filteredSubclasses.length === 0 && filteredOperators.length === 0 && (
-            <p className="no-results">No results.</p>
+          {noSlotToFill ? (
+            <p className="no-results select-slot-tip">Every slot is constrained — select one to change it.</p>
+          ) : (
+            <>
+              {filteredClasses.map((cls) => (
+                <ConstraintCard
+                  key={`class-${cls}`}
+                  iconSlug={CLASS_ICONS[cls]}
+                  name={cls}
+                  selected={false}
+                  onClick={() => toggleClass(cls)}
+                />
+              ))}
+              {filteredSubclasses.map(({ operatorClass, subclass }) => (
+                <ConstraintCard
+                  key={`sub-${operatorClass}-${subclass}`}
+                  iconSlug={subclassToSlug(subclass)}
+                  name={SUBCLASS_DISPLAY_NAMES[subclass] ?? subclass}
+                  selected={false}
+                  onClick={() => toggleSubclass(operatorClass, subclass)}
+                />
+              ))}
+              {filteredOperators.map((op) => (
+                <OperatorCard
+                  key={op.gameId}
+                  operator={op}
+                  onClick={() => toggleOperator(op)}
+                  hideClass
+                />
+              ))}
+              {filteredClasses.length === 0 && filteredSubclasses.length === 0 && filteredOperators.length === 0 && (
+                <p className="no-results">No results.</p>
+              )}
+            </>
           )}
         </div>
       </div>

@@ -81,6 +81,13 @@ export default function SquadBuilderPage() {
     .map((id) => allOperators.find((op) => op.gameId === id))
     .filter(Boolean) as Operator[];
 
+  // Clicking an operator toggles it, so duplicates can't happen through normal
+  // use — this only catches a squad loaded with one already baked in (e.g. an
+  // edited local record from before this check existed).
+  const duplicateError = new Set(squadIds).size !== squadIds.length
+    ? 'This squad has the same operator more than once — remove the duplicate before saving.'
+    : '';
+
   const resetStatus = () => { setSaved(false); setCopied(false); };
 
   const toggleOperator = (op: Operator) => {
@@ -130,7 +137,7 @@ export default function SquadBuilderPage() {
             saveLabel={saved ? 'Saved!' : 'Save'}
             saveGhostLabel="Saved!"
             onSave={handleSave}
-            saveDisabled={!squadIds.length}
+            saveDisabled={!squadIds.length || !!duplicateError}
             copyLabel={copied ? 'Copied!' : 'Copy Link'}
             copyGhostLabel="Copy Link"
             onCopyLink={handleCopyLink}
@@ -149,6 +156,7 @@ export default function SquadBuilderPage() {
           </div>
 
           {error && <p className="error-msg">{error}</p>}
+          {duplicateError && <p className="error-msg">{duplicateError}</p>}
         </div>
 
         <div className="stage-panel">

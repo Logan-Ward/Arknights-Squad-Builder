@@ -6,11 +6,17 @@ interface Props {
   selected?: boolean;
   owned?: boolean;
   onClick?: () => void;
+  // Hides the operator-class line's text while keeping the line's height
+  // reserved, for contexts (the challenge builder's constraint picker) where
+  // class/subclass is picked via a separate card rather than shown as a label.
+  hideClass?: boolean;
 }
 
 // Rarity is a value step, not a decoration: amber is reserved for the single
 // 6★ spotlight tier; 1-5★ step down through the neutral greyscale tokens.
-const RARITY_COLORS: Record<number, string> = {
+// Shared with SquadSlot and ChallengeBuilderPage so a rarity maps to the same
+// border color everywhere it's shown, whether on a picker card or a slot.
+export const RARITY_COLORS: Record<number, string> = {
   6: 'var(--amber)',
   5: 'var(--ink)',
   4: 'var(--ink-dim)',
@@ -19,7 +25,20 @@ const RARITY_COLORS: Record<number, string> = {
   1: 'var(--hairline)',
 };
 
-export default function OperatorCard({ operator, selected, owned, onClick }: Props) {
+// Shared with SquadSlot and ChallengeBuilderPage's own squad-grid rendering,
+// so a filled slot's rarity reads the same way everywhere an actual
+// operator (not a slot requirement) is shown.
+export function RarityStars({ rarity }: { rarity: number }) {
+  return (
+    <>
+      {Array.from({ length: rarity }, (_, i) => (
+        <span key={i} className="material-symbols-sharp" aria-hidden="true">star</span>
+      ))}
+    </>
+  );
+}
+
+export default function OperatorCard({ operator, selected, owned, onClick, hideClass }: Props) {
   const borderColor = RARITY_COLORS[operator.rarity] ?? 'var(--edge)';
   const [imgFailed, setImgFailed] = useState(false);
 
@@ -45,8 +64,10 @@ export default function OperatorCard({ operator, selected, owned, onClick }: Pro
       )}
       <div className="operator-info">
         <span className="operator-name">{operator.name}</span>
-        <span className="operator-class">{operator.operatorClass}</span>
-        <span className="operator-rarity">{operator.rarity}*</span>
+        <span className="operator-class" style={hideClass ? { visibility: 'hidden' } : undefined}>{hideClass ? 'x' : operator.operatorClass}</span>
+        <span className="operator-rarity" aria-label={`${operator.rarity}-star rarity`}>
+          <RarityStars rarity={operator.rarity} />
+        </span>
       </div>
       {selected && <div className="selected-badge">✓</div>}
     </div>

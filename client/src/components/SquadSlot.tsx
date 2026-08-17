@@ -1,5 +1,6 @@
 import type { Operator } from '../types';
 import InfoTooltip from './InfoTooltip';
+import { RarityStars, RARITY_COLORS } from './OperatorCard';
 
 interface Props {
   index: number;
@@ -11,22 +12,16 @@ interface Props {
   constrained?: boolean;
   requirementLabel?: string;
   requirementRarity?: string;
+  // Branch icon font slug (see slotIconSlug in SlotCard.tsx) for a
+  // class/subclass-constrained slot's placeholder icon — ignored once the
+  // slot is filled, or when it's unconstrained (falls back to the generic
+  // "any operator" icon), matching the challenge builder's own slot icons.
+  requirementIconSlug?: string;
   disabled?: boolean;
   warning?: string;
 }
 
-// Rarity is a value step, not a decoration: amber is reserved for the single
-// 6★ spotlight tier; 1-5★ step down through the neutral greyscale tokens.
-const RARITY_COLORS: Record<number, string> = {
-  6: 'var(--amber)',
-  5: 'var(--ink)',
-  4: 'var(--ink-dim)',
-  3: 'var(--ink-faint)',
-  2: 'var(--edge)',
-  1: 'var(--hairline)',
-};
-
-export default function SquadSlot({ index, operator, onRemove, onClick, active, pinned, constrained, requirementLabel, requirementRarity, disabled, warning }: Props) {
+export default function SquadSlot({ index, operator, onRemove, onClick, active, pinned, constrained, requirementLabel, requirementRarity, requirementIconSlug, disabled, warning }: Props) {
   // Beyond the max team size, a slot can never be filled while solving — show
   // it as disabled rather than hiding it, so the grid stays a stable
   // reference point regardless of the team size constraint (matches the
@@ -53,10 +48,12 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
   let borderStyle: 'solid' | 'dashed';
   if (interactive) {
     // Solution builder: every slot defaults to a dashed border colored by
-    // rarity (neutral if not yet filled); only the selected slot goes solid.
-    // A warning (unmet challenge requirement) overrides the rarity color,
-    // matching the challenge builder's infeasible-slot treatment.
-    borderColor = warning ? 'var(--alert)' : operator ? (RARITY_COLORS[operator.rarity] ?? 'var(--edge)') : 'var(--edge)';
+    // rarity once filled; only the selected slot goes solid. An unfilled slot
+    // stays ink-dim (matching the challenge builder's own constrained/"Any
+    // Operator" slots) until an operator gives it a real rarity color. A
+    // warning (unmet challenge requirement) overrides both, matching the
+    // challenge builder's infeasible-slot treatment.
+    borderColor = warning ? 'var(--alert)' : operator ? (RARITY_COLORS[operator.rarity] ?? 'var(--edge)') : 'var(--ink-dim)';
     borderStyle = active ? 'solid' : 'dashed';
   } else {
     // Plain display (e.g. Squad Builder grid): solid rarity border, no
@@ -84,11 +81,21 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
       onKeyDown={clickable ? (e) => e.key === 'Enter' && onClick!() : undefined}
     >
       {warning && <InfoTooltip className="slot-warning" icon="warning" label={warning} />}
-      {operator?.imageUrl ? (
-        <img src={operator.imageUrl} alt={operator.name} className="operator-avatar" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+      {operator ? (
+        operator.imageUrl ? (
+          <img src={operator.imageUrl} alt={operator.name} className="operator-avatar" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+        ) : (
+          <div className="operator-avatar-placeholder">{operator.name[0]}</div>
+        )
       ) : (
-        <div className="operator-avatar-placeholder">
-          {operator ? operator.name[0] : <span className="material-symbols-sharp" aria-hidden="true">man_3</span>}
+        <div className="constraint-icon">
+          {constrained && requirementIconSlug ? (
+            <span className={`ak ak-regular ak-${requirementIconSlug}`}></span>
+          ) : (
+            // Any Operator — same generic icon the challenge builder uses for
+            // an unconstrained slot.
+            <span className="material-symbols-sharp" aria-hidden="true">man_3</span>
+          )}
         </div>
       )}
       <div className="operator-info">
@@ -96,11 +103,28 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
         <span className="operator-class" style={operator ? undefined : { visibility: 'hidden' }}>
           {operator?.operatorClass ?? 'x'}
         </span>
-        <span className="operator-rarity" style={operator || requirementRarity ? undefined : { visibility: 'hidden' }}>
-          {operator ? `${operator.rarity}*` : (requirementRarity || '6*')}
+        <span
+          className="operator-rarity"
+          style={operator || requirementRarity ? undefined : { visibility: 'hidden' }}
+          aria-label={operator ? `${operator.rarity}-star rarity` : undefined}
+        >
+          {operator ? <RarityStars rarity={operator.rarity} /> : (requirementRarity || '6*')}
         </span>
       </div>
-      {onRemove ? (
+      {/* Pinned indicator (top-left) and remove action (top-right) are
+          independent badges — see .slot-remove.slot-locked for the position
+          override — rather than one replacing the other. */}
+      {pinned && (
+        <span
+          className="slot-remove slot-locked"
+          role="img"
+          aria-label="Pinned — cannot be removed, and not subject to this challenge's team-wide constraints"
+          title="Pinned — cannot be removed, and not subject to this challenge's team-wide constraints"
+        >
+          <span className="material-symbols-sharp" aria-hidden="true">lock</span>
+        </span>
+      )}
+      {onRemove && (
         <button
           className="slot-remove"
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
@@ -108,16 +132,7 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
         >
           <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
         </button>
-      ) : pinned ? (
-        <span
-          className="slot-remove slot-locked"
-          role="img"
-          aria-label="Pinned — cannot be removed"
-          title="Pinned — cannot be removed"
-        >
-          <span className="material-symbols-sharp" aria-hidden="true">lock</span>
-        </span>
-      ) : null}
+      )}
     </div>
   );
 }
