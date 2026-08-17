@@ -56,6 +56,7 @@ export default function MySquadsPage() {
         stage: s.stage,
         notes: s.notes,
         createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
       }));
       saveLocalSquads(local);
       setSquads(local);

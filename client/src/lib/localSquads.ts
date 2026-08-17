@@ -9,6 +9,7 @@ export interface LocalSquad {
   stage?: string;
   notes?: string;
   createdAt: string;
+  updatedAt: string;
 }
 
 export interface LocalSolution {
@@ -18,6 +19,14 @@ export interface LocalSolution {
   operators: string[];
   stage?: string;
   createdAt: string;
+  updatedAt: string;
+}
+
+// Records saved before `updatedAt` existed won't have it once read back out of
+// localStorage — fall back to createdAt so old data still sorts sensibly
+// instead of floating to the bottom (or crashing on `undefined.localeCompare`).
+function sortByRecency<T extends { createdAt: string; updatedAt: string }>(records: T[]): T[] {
+  return [...records].sort((a, b) => (b.updatedAt ?? b.createdAt).localeCompare(a.updatedAt ?? a.createdAt));
 }
 
 function genId(): string {
@@ -26,7 +35,7 @@ function genId(): string {
 
 export function getLocalSquads(): LocalSquad[] {
   try {
-    return JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return sortByRecency(JSON.parse(localStorage.getItem(KEY) ?? '[]'));
   } catch {
     return [];
   }
@@ -36,14 +45,15 @@ export function saveLocalSquads(squads: LocalSquad[]): void {
   localStorage.setItem(KEY, JSON.stringify(squads));
 }
 
-export function addLocalSquad(data: Omit<LocalSquad, 'id' | 'createdAt'>): LocalSquad {
-  const squad: LocalSquad = { ...data, id: genId(), createdAt: new Date().toISOString() };
+export function addLocalSquad(data: Omit<LocalSquad, 'id' | 'createdAt' | 'updatedAt'>): LocalSquad {
+  const now = new Date().toISOString();
+  const squad: LocalSquad = { ...data, id: genId(), createdAt: now, updatedAt: now };
   saveLocalSquads([...getLocalSquads(), squad]);
   return squad;
 }
 
-export function updateLocalSquad(id: string, data: Omit<LocalSquad, 'id' | 'createdAt'>): void {
-  saveLocalSquads(getLocalSquads().map((s) => s.id === id ? { ...s, ...data } : s));
+export function updateLocalSquad(id: string, data: Omit<LocalSquad, 'id' | 'createdAt' | 'updatedAt'>): void {
+  saveLocalSquads(getLocalSquads().map((s) => s.id === id ? { ...s, ...data, updatedAt: new Date().toISOString() } : s));
 }
 
 export function deleteLocalSquad(id: string): void {
@@ -60,21 +70,22 @@ const SOLUTIONS_KEY = 'arknights-solutions';
 
 export function getLocalSolutions(): LocalSolution[] {
   try {
-    return JSON.parse(localStorage.getItem(SOLUTIONS_KEY) ?? '[]');
+    return sortByRecency(JSON.parse(localStorage.getItem(SOLUTIONS_KEY) ?? '[]'));
   } catch {
     return [];
   }
 }
 
-export function addLocalSolution(data: Omit<LocalSolution, 'id' | 'createdAt'>): LocalSolution {
-  const solution: LocalSolution = { ...data, id: genId(), createdAt: new Date().toISOString() };
+export function addLocalSolution(data: Omit<LocalSolution, 'id' | 'createdAt' | 'updatedAt'>): LocalSolution {
+  const now = new Date().toISOString();
+  const solution: LocalSolution = { ...data, id: genId(), createdAt: now, updatedAt: now };
   localStorage.setItem(SOLUTIONS_KEY, JSON.stringify([...getLocalSolutions(), solution]));
   return solution;
 }
 
-export function updateLocalSolution(id: string, data: Omit<LocalSolution, 'id' | 'createdAt'>): void {
+export function updateLocalSolution(id: string, data: Omit<LocalSolution, 'id' | 'createdAt' | 'updatedAt'>): void {
   localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(
-    getLocalSolutions().map((r) => r.id === id ? { ...r, ...data } : r)
+    getLocalSolutions().map((r) => r.id === id ? { ...r, ...data, updatedAt: new Date().toISOString() } : r)
   ));
 }
 
@@ -93,26 +104,33 @@ export interface LocalChallenge {
   slotCount: number;
   constraints: ChallengeConstraints;
   createdAt: string;
+  updatedAt: string;
 }
 
 export function getLocalChallenges(): LocalChallenge[] {
   try {
-    return JSON.parse(localStorage.getItem(CHALLENGES_KEY) ?? '[]');
+    return sortByRecency(JSON.parse(localStorage.getItem(CHALLENGES_KEY) ?? '[]'));
   } catch {
     return [];
   }
 }
 
-export function addLocalChallenge(data: Omit<LocalChallenge, 'createdAt'>): LocalChallenge {
-  const challenge: LocalChallenge = { ...data, createdAt: new Date().toISOString() };
+// Doubles as the edit path (ChallengeBuilderPage re-saves via this same
+// function for both a brand-new challenge and an existing one), so an
+// existing shareId's original createdAt is preserved rather than stamped
+// over — only updatedAt should move on an edit.
+export function addLocalChallenge(data: Omit<LocalChallenge, 'createdAt' | 'updatedAt'>): LocalChallenge {
+  const now = new Date().toISOString();
+  const existing = getLocalChallenges().find((c) => c.shareId === data.shareId);
+  const challenge: LocalChallenge = { ...data, createdAt: existing?.createdAt ?? now, updatedAt: now };
   const deduped = getLocalChallenges().filter((c) => c.shareId !== data.shareId);
   localStorage.setItem(CHALLENGES_KEY, JSON.stringify([challenge, ...deduped]));
   return challenge;
 }
 
-export function updateLocalChallenge(shareId: string, data: Omit<LocalChallenge, 'shareId' | 'createdAt'>): void {
+export function updateLocalChallenge(shareId: string, data: Omit<LocalChallenge, 'shareId' | 'createdAt' | 'updatedAt'>): void {
   localStorage.setItem(CHALLENGES_KEY, JSON.stringify(
-    getLocalChallenges().map((c) => c.shareId === shareId ? { ...c, ...data } : c)
+    getLocalChallenges().map((c) => c.shareId === shareId ? { ...c, ...data, updatedAt: new Date().toISOString() } : c)
   ));
 }
 
