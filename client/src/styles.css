@@ -564,6 +564,15 @@ button.btn::-moz-focus-inner {
 }
 .squad-count { color: var(--ink-dim); font-size: var(--text-13); }
 .squad-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Squads have no constraints row, so instead of a fixed ConstraintsRowSpacer
+   block pinning the avatars to the bottom (all reserved height sitting above
+   them), this region reserves roughly that same total height itself and
+   centers the avatars within it — splitting the slack evenly above/below.
+   109px is a computed estimate (top row ~32px + gap 12px + a constraint
+   pill's own ~32px, matching a typical Challenge/Solution card's total
+   height at 177px including padding) rather than a measured value — nudge it
+   if it doesn't land flush with those cards in the browser. */
+.squad-card-avatars-region { min-height: 109px; display: flex; flex-direction: column; justify-content: center; }
 .squad-card-avatars { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
 .squad-avatar-thumb {
   width: 48px;

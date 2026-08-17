@@ -127,25 +127,27 @@ export default function MySquadsPage() {
                   </button>
                 </div>
               </div>
-              <div className="squad-card-avatars">
-                {squad.operators.length > 0 ? (
-                  squad.operators.map((gameId) => (
-                    <div key={gameId} className="slot-avatar-wrap">
-                      <img
-                        src={`${AVATAR_BASE}/${gameId}.png`}
-                        alt={gameId}
-                        className="squad-avatar-thumb"
-                        onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
-                      />
-                      <span className="slot-rarity-label" style={{ visibility: 'hidden' }}>6*</span>
+              <div className="squad-card-avatars-region">
+                <div className="squad-card-avatars">
+                  {squad.operators.length > 0 ? (
+                    squad.operators.map((gameId) => (
+                      <div key={gameId} className="slot-avatar-wrap">
+                        <img
+                          src={`${AVATAR_BASE}/${gameId}.png`}
+                          alt={gameId}
+                          className="squad-avatar-thumb"
+                          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                        />
+                        <span className="slot-rarity-label" style={{ visibility: 'hidden' }}>6*</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="slot-avatar-wrap" style={{ visibility: 'hidden' }}>
+                      <div className="squad-avatar-thumb" />
+                      <span className="slot-rarity-label">6*</span>
                     </div>
-                  ))
-                ) : (
-                  <div className="slot-avatar-wrap" style={{ visibility: 'hidden' }}>
-                    <div className="squad-avatar-thumb" />
-                    <span className="slot-rarity-label">6*</span>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             </div>
           ))}
