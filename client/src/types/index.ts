@@ -44,6 +44,8 @@ export interface AuthResponse {
   user: User;
 }
 
+export type SessionDuration = '30d' | '90d' | 'forever';
+
 export interface Stage {
   code: string;
   name: string;

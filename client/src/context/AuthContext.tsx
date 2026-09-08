@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { auth } from '../api';
-import type { User } from '../types';
+import type { SessionDuration, User } from '../types';
 
 interface AuthContextValue {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string) => Promise<void>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
+  register: (username: string, email: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
   logout: () => void;
   loading: boolean;
 }
@@ -32,15 +32,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, [token]);
 
-  const login = async (email: string, password: string) => {
-    const data = await auth.login(email, password);
+  const login = async (email: string, password: string, sessionDuration: SessionDuration) => {
+    const data = await auth.login(email, password, sessionDuration);
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);
   };
 
-  const register = async (username: string, email: string, password: string) => {
-    const data = await auth.register(username, email, password);
+  const register = async (username: string, email: string, password: string, sessionDuration: SessionDuration) => {
+    const data = await auth.register(username, email, password, sessionDuration);
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);

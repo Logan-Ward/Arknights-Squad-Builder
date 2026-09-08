@@ -6,8 +6,23 @@ import { requireAuth, AuthRequest } from '../middleware/auth';
 
 const router = Router();
 
+// How long an issued JWT stays valid. 'forever' omits `expiresIn` entirely,
+// since jsonwebtoken only adds an `exp` claim when the option is present.
+const SESSION_EXPIRY: Record<string, string | undefined> = {
+  '30d': '30d',
+  '90d': '90d',
+  forever: undefined,
+};
+
+function signToken(userId: unknown, sessionDuration: unknown): string {
+  const key = typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY ? sessionDuration : '30d';
+  const expiresIn = SESSION_EXPIRY[key];
+  const options = expiresIn ? { expiresIn } : {};
+  return jwt.sign({ userId }, process.env.JWT_SECRET ?? '', options as jwt.SignOptions);
+}
+
 router.post('/register', async (req: Request, res: Response) => {
-  const { username, email, password } = req.body;
+  const { username, email, password, sessionDuration } = req.body;
   if (!username || !email || !password) {
     res.status(400).json({ error: 'Username, email, and password are required' });
     return;
@@ -23,7 +38,7 @@ router.post('/register', async (req: Request, res: Response) => {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({ username, email, passwordHash });
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET ?? '', { expiresIn: '7d' });
+    const token = signToken(user._id, sessionDuration);
     res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
@@ -31,7 +46,7 @@ router.post('/register', async (req: Request, res: Response) => {
 });
 
 router.post('/login', async (req: Request, res: Response) => {
-  const { email, password } = req.body;
+  const { email, password, sessionDuration } = req.body;
   if (!email || !password) {
     res.status(400).json({ error: 'Email and password are required' });
     return;
@@ -44,7 +59,7 @@ router.post('/login', async (req: Request, res: Response) => {
       return;
     }
 
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET ?? '', { expiresIn: '7d' });
+    const token = signToken(user._id, sessionDuration);
     res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import type { SessionDuration } from '../types';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -8,6 +9,7 @@ export default function RegisterPage() {
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [sessionDuration, setSessionDuration] = useState<SessionDuration>('30d');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -16,7 +18,7 @@ export default function RegisterPage() {
     setError('');
     setSubmitting(true);
     try {
-      await register(username, email, password);
+      await register(username, email, password, sessionDuration);
       navigate('/builder');
     } catch (err: unknown) {
       const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
@@ -44,6 +46,14 @@ export default function RegisterPage() {
           <label>
             Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+          </label>
+          <label>
+            Stay logged in
+            <select value={sessionDuration} onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}>
+              <option value="30d">30 days</option>
+              <option value="90d">90 days</option>
+              <option value="forever">Indefinitely</option>
+            </select>
           </label>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? 'Creating account...' : 'Register'}

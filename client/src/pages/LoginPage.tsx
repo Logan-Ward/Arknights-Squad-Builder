@@ -1,12 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import type { SessionDuration } from '../types';
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [sessionDuration, setSessionDuration] = useState<SessionDuration>('30d');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -15,7 +17,7 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(email, password);
+      await login(email, password, sessionDuration);
       navigate('/builder');
     } catch {
       setError('Invalid email or password.');
@@ -38,6 +40,14 @@ export default function LoginPage() {
           <label>
             Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </label>
+          <label>
+            Stay logged in
+            <select value={sessionDuration} onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}>
+              <option value="30d">30 days</option>
+              <option value="90d">90 days</option>
+              <option value="forever">Indefinitely</option>
+            </select>
           </label>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? 'Logging in...' : 'Log In'}

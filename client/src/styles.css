@@ -467,12 +467,12 @@ button.btn::-moz-focus-inner {
   font-size: var(--text-13);
   color: var(--ink-dim);
 }
-.auth-form label input {
+.auth-form label input, .auth-form label select {
   font-family: var(--font-body);
   text-transform: none;
   letter-spacing: normal;
 }
-.auth-form input {
+.auth-form input, .auth-form select {
   background: var(--void);
   border: 1px solid var(--raised);
   color: var(--ink);

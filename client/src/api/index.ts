@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AuthResponse, Challenge, ChallengeConstraints, Operator, OperatorFilters, Squad, Stage, User } from '../types';
+import type { AuthResponse, Challenge, ChallengeConstraints, Operator, OperatorFilters, SessionDuration, Squad, Stage, User } from '../types';
 
 const api = axios.create({ baseURL: '/api' });
 
@@ -10,11 +10,11 @@ api.interceptors.request.use((config) => {
 });
 
 export const auth = {
-  register: (username: string, email: string, password: string) =>
-    api.post<AuthResponse>('/auth/register', { username, email, password }).then((r) => r.data),
+  register: (username: string, email: string, password: string, sessionDuration: SessionDuration) =>
+    api.post<AuthResponse>('/auth/register', { username, email, password, sessionDuration }).then((r) => r.data),
 
-  login: (email: string, password: string) =>
-    api.post<AuthResponse>('/auth/login', { email, password }).then((r) => r.data),
+  login: (email: string, password: string, sessionDuration: SessionDuration) =>
+    api.post<AuthResponse>('/auth/login', { email, password, sessionDuration }).then((r) => r.data),
 
   me: () =>
     api.get<User>('/auth/me').then((r) => r.data),
