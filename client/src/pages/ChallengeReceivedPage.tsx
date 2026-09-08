@@ -228,7 +228,14 @@ export default function ChallengeReceivedPage() {
       if (op) {
         const duplicateIndex = filledOps.findIndex((other, j) => j !== i && other?.gameId === op.gameId);
         if (duplicateIndex !== -1) {
-          warnings.set(i, `${op.name} is already placed in slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+          // A pinned slot's corner already carries the lock badge — when the
+          // duplicate is pinned-vs-user-filled, only the user-filled slot
+          // shows the warning icon, so the two badges don't overlap. Both
+          // still show it when the duplicate is pinned-vs-pinned, since that
+          // means the challenge itself pins the same operator twice.
+          if (!(meta.isPinned && !slotMeta[duplicateIndex].isPinned)) {
+            warnings.set(i, `${op.name} is already placed in slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+          }
           return;
         }
       }
