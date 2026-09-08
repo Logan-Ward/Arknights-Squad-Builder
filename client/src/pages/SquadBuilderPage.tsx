@@ -151,6 +151,7 @@ export default function SquadBuilderPage() {
                 index={i}
                 operator={squadOperators[i]}
                 onRemove={squadOperators[i] ? () => removeFromSquad(squadOperators[i].gameId) : undefined}
+                hideClass
               />
             ))}
           </div>
@@ -179,16 +180,23 @@ export default function SquadBuilderPage() {
           }}
         />
         <div className="operator-grid">
-          {filteredOperators.map((op) => (
-            <OperatorCard
-              key={op.gameId}
-              operator={op}
-              owned={user ? user.ownedOperators.includes(op.gameId) : undefined}
-              onClick={() => toggleOperator(op)}
-            />
-          ))}
-          {filteredOperators.length === 0 && (
-            <p className="no-results">No operators match your filters.</p>
+          {squadIds.length >= MAX_SQUAD_SIZE ? (
+            <p className="no-results select-slot-tip">Squad is full — remove an operator to add another.</p>
+          ) : (
+            <>
+              {filteredOperators.map((op) => (
+                <OperatorCard
+                  key={op.gameId}
+                  operator={op}
+                  owned={user ? user.ownedOperators.includes(op.gameId) : undefined}
+                  onClick={() => toggleOperator(op)}
+                  hideClass
+                />
+              ))}
+              {filteredOperators.length === 0 && (
+                <p className="no-results">No operators match your filters.</p>
+              )}
+            </>
           )}
         </div>
       </div>

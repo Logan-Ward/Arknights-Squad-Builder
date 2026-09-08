@@ -19,9 +19,12 @@ interface Props {
   requirementIconSlug?: string;
   disabled?: boolean;
   warning?: string;
+  // Hides the operator-class line's text while keeping the line's height
+  // reserved, matching OperatorCard's own hideClass prop.
+  hideClass?: boolean;
 }
 
-export default function SquadSlot({ index, operator, onRemove, onClick, active, pinned, constrained, requirementLabel, requirementRarity, requirementIconSlug, disabled, warning }: Props) {
+export default function SquadSlot({ index, operator, onRemove, onClick, active, pinned, constrained, requirementLabel, requirementRarity, requirementIconSlug, disabled, warning, hideClass }: Props) {
   // Beyond the max team size, a slot can never be filled while solving — show
   // it as disabled rather than hiding it, so the grid stays a stable
   // reference point regardless of the team size constraint (matches the
@@ -119,8 +122,8 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
       )}
       <div className="operator-info">
         <span className="operator-name">{operator ? operator.name : (requirementLabel ?? `Slot ${index + 1}`)}</span>
-        <span className="operator-class" style={operator ? undefined : { visibility: 'hidden' }}>
-          {operator?.operatorClass ?? 'x'}
+        <span className="operator-class" style={operator && !hideClass ? undefined : { visibility: 'hidden' }}>
+          {operator && !hideClass ? operator.operatorClass : 'x'}
         </span>
         <span
           className="operator-rarity"
