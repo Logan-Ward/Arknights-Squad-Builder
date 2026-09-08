@@ -472,6 +472,18 @@ button.btn::-moz-focus-inner {
   text-transform: none;
   letter-spacing: normal;
 }
+/* A label with an InfoTooltip icon can't also wrap the input: a <label>'s
+   associated control is its first labelable descendant in tree order, and
+   <button> counts as labelable — so wrapping both would bind hover/click
+   activation to the icon instead of the field. This field-group div takes
+   over the flex-column layout .auth-form label otherwise provides, and the
+   label (text + icon only) is linked to its input via htmlFor/id instead. */
+.auth-form-field { display: flex; flex-direction: column; gap: 4px; }
+.auth-form label.label-with-info { display: inline-block; }
+/* Nudged above label-with-info's default vertical center — sitting on the
+   uppercase display-face text's exact midline reads as low relative to the
+   glyph's own visual weight. */
+.auth-form label.label-with-info .info-tooltip { top: 30%; }
 .auth-form input, .auth-form select {
   background: var(--void);
   border: 1px solid var(--raised);

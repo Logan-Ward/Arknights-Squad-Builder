@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import InfoTooltip from '../components/InfoTooltip';
 import type { SessionDuration } from '../types';
 
 export default function RegisterPage() {
@@ -57,9 +58,13 @@ export default function RegisterPage() {
               className={errorFields.includes('username') ? 'input-error' : undefined}
             />
           </label>
-          <label>
-            Email
+          <div className="auth-form-field">
+            <label htmlFor="register-email" className="label-with-info">
+              Email
+              <InfoTooltip label="Only used for account recovery if you forget your username or password." />
+            </label>
             <input
+              id="register-email"
               type="email"
               value={email}
               onChange={(e) => {
@@ -69,7 +74,7 @@ export default function RegisterPage() {
               required
               className={errorFields.includes('email') ? 'input-error' : undefined}
             />
-          </label>
+          </div>
           <label>
             Password
             <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
