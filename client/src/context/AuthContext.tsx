@@ -5,7 +5,7 @@ import type { SessionDuration, User } from '../types';
 interface AuthContextValue {
   user: User | null;
   token: string | null;
-  login: (email: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
+  login: (username: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
   register: (username: string, email: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
   logout: () => void;
   loading: boolean;
@@ -32,8 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false));
   }, [token]);
 
-  const login = async (email: string, password: string, sessionDuration: SessionDuration) => {
-    const data = await auth.login(email, password, sessionDuration);
+  const login = async (username: string, password: string, sessionDuration: SessionDuration) => {
+    const data = await auth.login(username, password, sessionDuration);
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);

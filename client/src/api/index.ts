@@ -13,8 +13,8 @@ export const auth = {
   register: (username: string, email: string, password: string, sessionDuration: SessionDuration) =>
     api.post<AuthResponse>('/auth/register', { username, email, password, sessionDuration }).then((r) => r.data),
 
-  login: (email: string, password: string, sessionDuration: SessionDuration) =>
-    api.post<AuthResponse>('/auth/login', { email, password, sessionDuration }).then((r) => r.data),
+  login: (username: string, password: string, sessionDuration: SessionDuration) =>
+    api.post<AuthResponse>('/auth/login', { username, password, sessionDuration }).then((r) => r.data),
 
   me: () =>
     api.get<User>('/auth/me').then((r) => r.data),

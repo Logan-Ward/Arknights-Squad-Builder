@@ -6,7 +6,7 @@ import type { SessionDuration } from '../types';
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [sessionDuration, setSessionDuration] = useState<SessionDuration>('30d');
   const [error, setError] = useState('');
@@ -17,10 +17,10 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login(email, password, sessionDuration);
+      await login(username, password, sessionDuration);
       navigate('/builder');
     } catch {
-      setError('Invalid email or password.');
+      setError('Invalid username or password.');
     } finally {
       setSubmitting(false);
     }
@@ -34,8 +34,8 @@ export default function LoginPage() {
         {error && <p className="error-msg">{error}</p>}
         <form onSubmit={handleSubmit} className="auth-form">
           <label>
-            Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            Username
+            <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required />
           </label>
           <label>
             Password

@@ -51,14 +51,14 @@ router.post('/register', async (req: Request, res: Response) => {
 });
 
 router.post('/login', async (req: Request, res: Response) => {
-  const { email, password, sessionDuration } = req.body;
-  if (!email || !password) {
-    res.status(400).json({ error: 'Email and password are required' });
+  const { username, password, sessionDuration } = req.body;
+  if (!username || !password) {
+    res.status(400).json({ error: 'Username and password are required' });
     return;
   }
 
   try {
-    const user = await User.findOne({ email });
+    const user = await User.findOne({ username });
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       res.status(401).json({ error: 'Invalid credentials' });
       return;
