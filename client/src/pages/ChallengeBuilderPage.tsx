@@ -75,6 +75,7 @@ export default function ChallengeBuilderPage() {
   const [teamRarityMode, setTeamRarityMode] = useState<'exact' | 'atMost'>('exact');
   const [slots, setSlots] = useState<ChallengeSlot[]>([]);
   const [filters, setFilters] = useState<OperatorFilters>({});
+  const [showClasses, setShowClasses] = useState(true);
   // Which slot is targeted for replacement by the next picker click — separate
   // from editingSlotIndex, which only controls the rarity modal. Mirrors the
   // solution builder's activeSlot, but here a pick replaces the slot's
@@ -491,13 +492,23 @@ export default function ChallengeBuilderPage() {
   // ever satisfy them would just create an infeasible slot the user has to
   // notice and undo. A slot's own rarity constraint (if set) overrides the
   // squad-wide one here too, same as it would once actually applied.
+  // A category card also has to hide once the operator search filters (rarity/
+  // faction/artist) rule out every member — same reasoning as matchesTeamConstraints
+  // above, just against the picker's own filter panel instead of the squad-wide one.
+  const matchesSearchFilters = (op: Operator) => {
+    if (filters.rarity && op.rarity !== filters.rarity) return false;
+    if (filters.faction && !op.factions.includes(filters.faction)) return false;
+    if (filters.artist && !op.artists.includes(filters.artist)) return false;
+    return true;
+  };
+
   const filteredClasses = CLASSES.filter((cls) => {
     if (filters.operatorClass && filters.operatorClass !== cls) return false;
     if (q && !cls.toLowerCase().includes(q)) return false;
     // Re-picking the exact class this slot already has (with no subclass)
     // would just reassign the same value — not a real change.
     if (selectedSlot && selectedSlot.operatorClass === cls && !selectedSlot.subclass) return false;
-    if (!allOperators.some((op) => op.operatorClass === cls && matchesTeamConstraints(op, selectedSlot))) return false;
+    if (!allOperators.some((op) => op.operatorClass === cls && matchesTeamConstraints(op, selectedSlot) && matchesSearchFilters(op))) return false;
     return true;
   });
 
@@ -505,7 +516,7 @@ export default function ChallengeBuilderPage() {
     if (filters.operatorClass && filters.operatorClass !== operatorClass) return false;
     if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q)) return false;
     if (selectedSlot && selectedSlot.operatorClass === operatorClass && selectedSlot.subclass === subclass) return false;
-    if (!allOperators.some((op) => op.operatorClass === operatorClass && op.subclass === subclass && matchesTeamConstraints(op, selectedSlot))) return false;
+    if (!allOperators.some((op) => op.operatorClass === operatorClass && op.subclass === subclass && matchesTeamConstraints(op, selectedSlot) && matchesSearchFilters(op))) return false;
     return true;
   });
 
@@ -846,13 +857,13 @@ export default function ChallengeBuilderPage() {
 
       {/* ── bottom: constraint picker ── */}
       <div className="operator-panel">
-        <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} />
+        <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} showClasses={showClasses} onShowClassesChange={setShowClasses} />
         <div className="operator-grid">
           {noSlotToFill ? (
-            <p className="no-results select-slot-tip">Every slot is constrained — select one to change it.</p>
+            <p className="no-results select-slot-tip">Every slot has a constraint — select one to change it.</p>
           ) : (
             <>
-              {filteredClasses.map((cls) => (
+              {showClasses && filteredClasses.map((cls) => (
                 <ConstraintCard
                   key={`class-${cls}`}
                   iconSlug={CLASS_ICONS[cls]}
@@ -861,7 +872,7 @@ export default function ChallengeBuilderPage() {
                   onClick={() => toggleClass(cls)}
                 />
               ))}
-              {filteredSubclasses.map(({ operatorClass, subclass }) => (
+              {showClasses && filteredSubclasses.map(({ operatorClass, subclass }) => (
                 <ConstraintCard
                   key={`sub-${operatorClass}-${subclass}`}
                   iconSlug={subclassToSlug(subclass)}
@@ -878,7 +889,7 @@ export default function ChallengeBuilderPage() {
                   hideClass
                 />
               ))}
-              {filteredClasses.length === 0 && filteredSubclasses.length === 0 && filteredOperators.length === 0 && (
+              {(!showClasses || (filteredClasses.length === 0 && filteredSubclasses.length === 0)) && filteredOperators.length === 0 && (
                 <p className="no-results">No results.</p>
               )}
             </>

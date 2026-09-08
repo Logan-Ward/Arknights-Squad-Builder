@@ -11,9 +11,14 @@ interface Props {
   showOwnedFilter?: boolean;
   factionOptions?: { id: string; name: string }[];
   artistOptions?: string[];
+  // The challenge builder's picker mixes class/subclass category cards in with
+  // individual operator cards — this lets it offer a toggle to hide the category
+  // cards. Other pickers (squad builder) don't have category cards, so they omit it.
+  showClasses?: boolean;
+  onShowClassesChange?: (show: boolean) => void;
 }
 
-export default function OperatorFilter({ filters, onChange, onEnter, showOwnedFilter, factionOptions, artistOptions }: Props) {
+export default function OperatorFilter({ filters, onChange, onEnter, showOwnedFilter, factionOptions, artistOptions, showClasses, onShowClassesChange }: Props) {
   return (
     <div className="operator-filter">
       <div className="filter-search-wrap">
@@ -92,6 +97,21 @@ export default function OperatorFilter({ filters, onChange, onEnter, showOwnedFi
           />
           Owned only
         </label>
+      )}
+
+      {onShowClassesChange && (
+        <button
+          type="button"
+          role="switch"
+          aria-checked={showClasses ?? true}
+          className="slide-toggle"
+          onClick={() => onShowClassesChange(!(showClasses ?? true))}
+        >
+          <span className="slide-toggle-track">
+            <span className="slide-toggle-knob" />
+          </span>
+          Show classes
+        </button>
       )}
     </div>
   );

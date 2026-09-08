@@ -769,6 +769,51 @@ button.btn::-moz-focus-inner {
   color: var(--ink-dim);
 }
 
+/* Slide toggle — angular alternative to a rounded switch, per the design
+   system's ban on pill/circle shapes. Track is a solid fill (clips cleanly
+   under clip-path with no border artifact); the knob is a plain rectangle
+   that steps between two positions rather than easing or bouncing. */
+.slide-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: var(--text-13);
+  color: var(--ink-dim);
+}
+.slide-toggle:focus { outline: none; border-color: var(--amber); }
+.slide-toggle-track {
+  position: relative;
+  width: 42px;
+  height: 22px;
+  flex-shrink: 0;
+  padding: 3px;
+  box-sizing: border-box;
+  background: var(--raised);
+  clip-path: var(--chamfer-8);
+  transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.slide-toggle[aria-checked="true"] .slide-toggle-track { background: var(--amber); }
+.slide-toggle-knob {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--ink-dim);
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  transform: translateX(0);
+  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), background-color 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+.slide-toggle[aria-checked="true"] .slide-toggle-knob { background: var(--on-amber); transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) {
+  .slide-toggle-track, .slide-toggle-knob { transition: none; }
+}
+
 /* My squads */
 .my-squads-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .my-squads-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
