@@ -35,10 +35,24 @@ export default function SquadBuilderPage() {
   }, []);
 
   useEffect(() => {
+    // Navigating here (e.g. the navbar's plain "Builder" link) while already
+    // editing a squad keeps this component mounted — the URL changes but
+    // nothing unmounts it, so without an explicit reset the previous squad's
+    // state would just sit there under a now-squad-less URL. Covers an
+    // invalid/deleted squad id the same way as no id at all.
+    setSaved(false);
+    setCopied(false);
+    setError('');
+
     const squadId = searchParams.get('squad');
-    if (!squadId) return;
-    const existing = getLocalSquads().find((s) => s.id === squadId);
-    if (!existing) return;
+    const existing = squadId ? getLocalSquads().find((s) => s.id === squadId) : undefined;
+    if (!existing) {
+      setEditingId(null);
+      setSquadIds([]);
+      setSquadName(DEFAULT_SQUAD_NAME);
+      setStage('');
+      return;
+    }
     setEditingId(squadId);
     setSquadIds(existing.operators);
     setSquadName(existing.name);

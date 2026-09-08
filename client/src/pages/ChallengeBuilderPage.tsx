@@ -134,7 +134,28 @@ export default function ChallengeBuilderPage() {
   }, []);
 
   useEffect(() => {
-    if (!editShareId) return;
+    // Both the "create" and "edit" routes share this one mounted component
+    // instance (only the `edit` query param differs), so leftover state from
+    // whichever challenge was open before must be cleared on every navigation
+    // here, not just populated over when there's a challenge to load.
+    setSaved(false);
+    setCopied(false);
+    setError('');
+    setSelectedSlotIndex(null);
+    setEditingSlotIndex(null);
+
+    if (!editShareId) {
+      setChallengeName('');
+      setStage('');
+      setStarLimit('');
+      setTeamSize('');
+      setTeamFaction('');
+      setTeamArtist('');
+      setTeamRarity('');
+      setTeamRarityMode('exact');
+      setSlots([]);
+      return;
+    }
     const populate = (c: { name: string; stage?: string; constraints: ChallengeConstraints }) => {
       setChallengeName(c.name);
       setStage(c.stage ?? '');
