@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { squads as squadsApi } from '../api';
 import {
   getLocalSquads, saveLocalSquads, deleteLocalSquad, buildShareUrl,
@@ -91,7 +91,7 @@ export default function MySquadsPage() {
       {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {squads.length === 0 ? (
-        <p>No squads yet. <Link to="/builder">Build one!</Link></p>
+        <p>No squads saved.</p>
       ) : (
         <div className="squads-list">
           {squads.map((squad) => (

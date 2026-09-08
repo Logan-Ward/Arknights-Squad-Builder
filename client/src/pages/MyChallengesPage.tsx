@@ -36,7 +36,7 @@ export default function MyChallengesPage() {
       </div>
 
       {challenges.length === 0 ? (
-        <p>No challenges yet. <Link to="/challenge/create">Create one!</Link></p>
+        <p>No challenges saved.</p>
       ) : (
         <div className="squads-list">
           {challenges.map((c) => (

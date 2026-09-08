@@ -54,7 +54,7 @@ export default function MySolutionsPage() {
       </div>
 
       {solutions.length === 0 ? (
-        <p>No solutions yet. Open a challenge link to submit one.</p>
+        <p>No solutions saved.</p>
       ) : (
         <div className="squads-list">
           {solutions.map((solution) => (

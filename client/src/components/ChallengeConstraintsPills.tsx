@@ -26,10 +26,10 @@ export default function ChallengeConstraintsPills({ constraints, factionNames }:
   return (
     <div className="challenge-constraints-row">
       {constraints.teamSize && (
-        <span className="challenge-constraint-pill">Max team: <span className="data-value">{constraints.teamSize}</span></span>
+        <span className="challenge-constraint-pill">Squad Limit: <span className="data-value">{constraints.teamSize}</span></span>
       )}
       {constraints.starLimit !== undefined && (
-        <span className="challenge-constraint-pill">Star limit: <span className="data-value">{constraints.starLimit}</span></span>
+        <span className="challenge-constraint-pill">Star Limit: <span className="data-value">{constraints.starLimit}</span></span>
       )}
       {constraints.faction && (
         <span className="challenge-constraint-pill">
@@ -43,7 +43,7 @@ export default function ChallengeConstraintsPills({ constraints, factionNames }:
       )}
       {constraints.teamRarity !== undefined && (
         <span className="challenge-constraint-pill">
-          Rarity: <span className="data-value">{constraints.teamRarityMode === 'atMost' ? `≤${constraints.teamRarity}` : constraints.teamRarity}*</span>
+          Team Rarity: <span className="data-value">{constraints.teamRarityMode === 'atMost' ? `≤${constraints.teamRarity}` : constraints.teamRarity}*</span>
         </span>
       )}
     </div>
