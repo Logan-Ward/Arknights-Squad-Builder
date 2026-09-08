@@ -11,18 +11,21 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [sessionDuration, setSessionDuration] = useState<SessionDuration>('30d');
   const [error, setError] = useState('');
+  const [errorFields, setErrorFields] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError('');
+    setErrorFields([]);
     setSubmitting(true);
     try {
       await register(username, email, password, sessionDuration);
       navigate('/builder');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error;
-      setError(msg ?? 'Registration failed.');
+      const data = (err as { response?: { data?: { error?: string; fields?: string[] } } })?.response?.data;
+      setError(data?.error ?? 'Registration failed.');
+      setErrorFields(data?.fields ?? []);
     } finally {
       setSubmitting(false);
     }
@@ -33,15 +36,39 @@ export default function RegisterPage() {
       <div className="auth-card">
         <p className="eyebrow">Account</p>
         <h2>Create Account</h2>
-        {error && <p className="error-msg">{error}</p>}
+        {error && (
+          <p className="error-msg">
+            <span className="material-symbols-sharp" aria-hidden="true">warning</span>
+            {error}
+          </p>
+        )}
         <form onSubmit={handleSubmit} className="auth-form">
           <label>
             Username
-            <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required minLength={2} />
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setErrorFields((f) => f.filter((field) => field !== 'username'));
+              }}
+              required
+              minLength={2}
+              className={errorFields.includes('username') ? 'input-error' : undefined}
+            />
           </label>
           <label>
             Email
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setErrorFields((f) => f.filter((field) => field !== 'email'));
+              }}
+              required
+              className={errorFields.includes('email') ? 'input-error' : undefined}
+            />
           </label>
           <label>
             Password

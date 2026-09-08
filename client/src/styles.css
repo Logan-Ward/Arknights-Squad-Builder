@@ -480,10 +480,15 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-16);
 }
-.auth-form input:focus { outline: none; border-color: var(--amber); }
-.error-msg { color: var(--alert); margin-bottom: 8px; font-size: var(--text-13); }
-.auth-card p { color: var(--ink-dim); font-size: var(--text-13); }
-.auth-card a { color: var(--ink); }
+.auth-form input:focus, .auth-form select:focus { outline: none; border-color: var(--amber); }
+.auth-form input.input-error, .auth-form input.input-error:focus { border-color: var(--alert); }
+.error-msg { display: flex; align-items: center; gap: 6px; color: var(--alert); margin-bottom: 8px; font-size: var(--text-13); }
+.error-msg .material-symbols-sharp { font-size: var(--text-20); flex-shrink: 0; }
+.auth-card p:not(.error-msg) { color: var(--ink-dim); font-size: var(--text-13); }
+/* A little extra breathing room past the single space the JSX text already
+   has before these links — without it, the focus ring's 2px offset crowds
+   right up against the preceding "?" character. */
+.auth-card a { color: var(--ink); margin-left: 4px; }
 .auth-card a:hover { text-decoration-color: var(--amber); }
 
 /* Builder layout */

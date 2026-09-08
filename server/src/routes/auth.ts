@@ -29,9 +29,14 @@ router.post('/register', async (req: Request, res: Response) => {
   }
 
   try {
-    const existing = await User.findOne({ $or: [{ email }, { username }] });
-    if (existing) {
-      res.status(409).json({ error: 'Username or email already in use' });
+    const [emailTaken, usernameTaken] = await Promise.all([
+      User.exists({ email }),
+      User.exists({ username }),
+    ]);
+    if (emailTaken || usernameTaken) {
+      const which = emailTaken && usernameTaken ? 'Username and email' : emailTaken ? 'Email' : 'Username';
+      const fields = [...(usernameTaken ? ['username'] : []), ...(emailTaken ? ['email'] : [])];
+      res.status(409).json({ error: `${which} already in use`, fields });
       return;
     }
 
