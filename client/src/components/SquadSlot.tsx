@@ -46,7 +46,17 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
 
   let borderColor: string;
   let borderStyle: 'solid' | 'dashed';
-  if (interactive) {
+  let borderWidth: number | undefined;
+  if (pinned) {
+    // A pinned slot can't be selected or edited, so it shouldn't speak in the
+    // same border language (dashed rarity color / solid-when-active) used to
+    // signal that — that channel is reserved for editable slots. It gets the
+    // plain hairline instead; the lock badge is what actually communicates
+    // "fixed".
+    borderColor = 'var(--hairline)';
+    borderStyle = 'solid';
+    borderWidth = 1;
+  } else if (interactive) {
     // Solution builder: every slot defaults to a dashed border colored by
     // rarity once filled; only the selected slot goes solid. An unfilled slot
     // stays ink-dim (matching the challenge builder's own constrained/"Any
@@ -74,11 +84,20 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
   return (
     <div
       className={className}
-      style={{ borderColor, borderStyle }}
+      style={{ borderColor, borderStyle, borderWidth }}
       onClick={clickable ? onClick : undefined}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
-      onKeyDown={clickable ? (e) => e.key === 'Enter' && onClick!() : undefined}
+      onKeyDown={clickable ? (e) => {
+        // Enter/Space on a nested control (remove button, etc.) bubbles up
+        // here too — only treat it as "select this slot" when it originated
+        // on the container itself, so the nested control's own action wins.
+        if (e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick!();
+        }
+      } : undefined}
     >
       {warning && <InfoTooltip className="slot-warning" icon="warning" label={warning} />}
       {operator ? (
