@@ -50,6 +50,87 @@ html, body { height: 100%; overflow: hidden; }
   --chamfer-14: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
   --chamfer-24: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
 
+  /* Enlarging (or shrinking) a chamfered box uniformly in x and y — what
+     `inset: -Npx` does, and what every polygon below does internally to
+     build a second, offset loop — moves a STRAIGHT edge by exactly N, but
+     moves the 45° DIAGONAL cut by N in x and N in y simultaneously, which is
+     a true perpendicular shift of N×√2, not N. Reusing the same "8px" cut
+     amount at an offset box therefore makes the diagonal gap ~41% wider than
+     the straight-edge gap — visible as an uneven-looking gap or ring
+     thickness between the diagonal and straight portions. Every "cut" value
+     below that isn't a plain `8` has been solved for algebraically so the
+     TRUE perpendicular offset matches the straight-edge offset exactly:
+     given a reference chamfer (cut C0, at box-enlargement s0) and a target
+     box enlarged/shrunk by Δs from it, the cut amount that puts the new
+     diagonal exactly |Δs| true-perpendicular pixels from the reference is
+     `C0 + 2·Δs − sign(Δs)·|Δs|·√2` (derived from the perpendicular-distance
+     formula between two parallel 45° lines; the sign flips because
+     enlarging shifts the corner "outward" along the same direction as the
+     perpendicular itself, while shrinking shifts it inward). Reference is
+     always the real element's own edge: C0=8, s0=0. */
+
+  /* A chamfered focus ring for an element whose chamfer lives on a ::before
+     pseudo (see the "Chamfered focus ring" comments in this file) — a single
+     compound polygon with a hole, so the ring needs no opaque layer behind
+     it to mask its center. Outer loop: Δs=+4 (this pseudo's own box is
+     enlarged 4px past the real element via inset:-4px), so its cut is
+     8 + 2(4) − 4√2 ≈ 10.343px — a true 4px outside the element's own edge,
+     all the way around. Inner loop: Δs=+2 (2px further in from the outer
+     loop, i.e. 2px out from the real element), cut = 8 + 2(2) − 2√2 ≈
+     9.172px — a true 2px gap outside the element, matching the site's
+     standard 2px offset, and (combined with the outer loop's correction) a
+     true, uniform 2px ring width. Inner loop wound in the OPPOSITE direction
+     from the outer, which is what makes it read as a hole rather than a
+     second filled shape; the two "bridge" points (repeated back-to-back)
+     are a zero-width seam joining the two loops into one continuous path —
+     that's the standard way to punch a hole with a single `polygon()` (no
+     `evenodd` fill-rule support here), not a mistake if you're eyeballing
+     the point list. */
+  --chamfer-8-ring: polygon(
+    0 0, calc(100% - 10.343px) 0, 100% 10.343px, 100% 100%, 10.343px 100%, 0 calc(100% - 10.343px), 0 0,
+    2px 2px, 2px calc(100% - 11.172px), 11.172px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 11.172px, calc(100% - 11.172px) 2px, 2px 2px, 0 0
+  );
+
+  /* Same hollow-polygon idea as --chamfer-8-ring, flush against the edge
+     (outer loop = the plain --chamfer-8 reference itself, Δs=0) instead of
+     enlarged outward — a chamfered "frame" to fill with a solid color,
+     replacing a real `border` + the separate diagonal-tick fix for that
+     border's own two cut corners. A real `border` and a `clip-path`/gradient
+     tick are two independently rasterized systems that don't always agree
+     on sub-pixel edges — most visible as the straight and diagonal segments
+     not quite meeting, or the diagonal looking faintly dotted, and worse at
+     some device pixel ratios than others. One filled polygon has no seam
+     between systems to disagree across, so use this instead of `border`
+     wherever an element needs a chamfered outline (fill with `background`,
+     not `border-color`, since there's no real `border` anymore).
+
+     Nominal thickness is 1.5px, not the 1px an actual `1px solid` border
+     would be — deliberately oversized. The outer loop is exact (it's
+     coincident with the element's own edge, nothing to round), but the
+     inner loop is `calc(100% - Npx)`, and that 100% is the element's own
+     *rendered* width — not guaranteed to land on a whole device pixel,
+     since it depends on that element's own content (e.g. a button's text).
+     Two elements with the identical CSS rule can render at different
+     fractional widths and therefore round differently, and at exactly 1px
+     nominal thickness that rounding can occasionally collapse the visible
+     border to nothing on one element while a sibling with different text
+     renders fine — this happened on My Squads' "View" button and not its
+     "Edit" button, both using this exact rule. The extra 0.5px doesn't
+     prevent that in every possible case, but it's headroom against sub-pixel
+     rounding for the widths buttons in this app actually land on, so it's
+     the practical fix — see min-width on .squad-row-actions buttons in this
+     file for the other half of that fix (making sibling action buttons
+     round identically to each other, rather than trying to make any single
+     width immune to the problem).
+
+     Inner loop: Δs=−1.5 (shrunk 1.5px in from the real edge), cut =
+     8 + 2(−1.5) + 1.5√2 ≈ 7.121px (shrinking flips the sign per the note on
+     --chamfer-8-ring above) — a true 1.5px border width all the way around. */
+  --chamfer-8-border: polygon(
+    0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 0,
+    1.5px 1.5px, 1.5px calc(100% - 8.621px), 8.621px calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 1.5px), calc(100% - 1.5px) 8.621px, calc(100% - 8.621px) 1.5px, 1.5px 1.5px, 0 0
+  );
+
   --gap: 12px;
 }
 
@@ -74,6 +155,55 @@ h1, h2, h3 {
   font-family: var(--font-data);
   font-variant-numeric: tabular-nums;
 }
+
+/* Focus — the default keyboard-focus treatment (§10 of the design system).
+   :focus-visible keeps a mouse click from showing the ring while keyboard
+   navigation still gets one. This covers every interactive element that
+   doesn't already carry a persistent border to step color on instead —
+   inputs/selects/filter-row controls use that border-swap exception in their
+   own rules (search for "border-color: var(--amber)") and must not be added
+   here, or focus would show two competing indicators at once. */
+.auth-card a:focus-visible,
+.navbar-brand:focus-visible,
+.navbar-links a:focus-visible,
+.nav-dropdown-trigger:focus-visible,
+.nav-dropdown-menu a:focus-visible,
+.slot-edit-rarity:focus-visible,
+.slot-remove:focus-visible,
+.slot-editor-remove:focus-visible,
+.info-tooltip-trigger:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+/* Everything below overrides only `outline-offset` on top of the shared rule
+   above — never the whole `outline` shorthand — so the 2px amber/solid
+   thickness can't silently drift into a one-off exception again the way it
+   did once already. Site-wide: 2px thickness, no exceptions; only the gap
+   varies, and only where there's a concrete reason for it to. */
+/* The info icon at the top of a builder page (BuilderHeader's eyebrow) isn't
+   tucked into a corner — no clipping risk — but the standard 2px offset still
+   reads as too loose floating in open space next to the eyebrow text. */
+.eyebrow-with-info .info-tooltip-trigger:focus-visible {
+  outline-offset: 1px;
+}
+/* Close/remove buttons (the X on a filled slot or stage, the X in the rarity
+   modal) sit tight in a card corner, sometimes against an overflow:hidden
+   edge (see .stage-display) — a smaller offset keeps their ring from
+   overrunning the corner it's tucked into. */
+.slot-remove:focus-visible,
+.slot-editor-remove:focus-visible {
+  outline-offset: 1px;
+}
+/* .btn (all variants) and .navbar-links button are chamfered — a plain
+   `outline` can't bend around that cut, so they're deliberately left out of
+   the shared rule above. See their own chamfered-ring rules instead, next to
+   their chamfer definitions (search "chamfered ring" in this file). Every
+   other selector above renders as a plain rectangle at rest, so a plain
+   rectangular ring is correct for it — .btn only *looks* chamfered via its
+   ::before background; its own hit-testing box stays a full rectangle on
+   purpose (§10 quality floor), which is exactly why its ring needs separate
+   handling rather than just adding it to this list. */
 
 /* Navbar */
 .navbar {
@@ -123,16 +253,45 @@ h1, h2, h3 {
   text-transform: uppercase;
   letter-spacing: 0.12em;
 }
+/* Filled (not `border`) via --chamfer-8-border — see that token's comment
+   in :root for why: a real `border` plus a separate clip-path/gradient tick
+   are two independently rasterized systems that don't reliably agree on
+   sub-pixel edges, which showed up as the straight and diagonal segments
+   not quite meeting and the diagonal reading as faintly dotted, worse on
+   some displays than others. One filled hollow shape has no such seam.
+   That leaves ::after free for the chamfered focus ring below, since a
+   pseudo-element can only do one job's worth of background at a time. */
 .navbar-links button::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  border: 1px solid var(--edge);
-  clip-path: var(--chamfer-8);
-  transition: border-color 120ms cubic-bezier(0.2, 0, 0, 1);
+  clip-path: var(--chamfer-8-border);
+  background: var(--edge);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
-.navbar-links button:hover::before { border-color: var(--amber); }
+.navbar-links button:hover::before { background: var(--amber); }
+/* Chamfered focus ring: --chamfer-8-ring is a hollow compound shape (see
+   :root), so this needs no opaque layer behind it — 2px gap, then a 2px
+   ring, matching the site's standard outline offset+width exactly, instead
+   of the flush band an opaque-masked ring would be limited to. */
+.navbar-links button::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  clip-path: var(--chamfer-8-ring);
+  background: var(--amber);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.navbar-links button:focus-visible::after { opacity: 1; }
+/* Being left out of the shared plain-outline rule only stops US from adding
+   an outline — the browser's own default focus ring is a separate, always-on
+   fallback that still applies to any focusable element with no `outline`
+   set, so it has to be silenced explicitly here or it renders on top of the
+   chamfered ring above instead of being replaced by it. */
+.navbar-links button:focus-visible { outline: none; }
 .navbar-user { color: var(--ink-dim); font-size: var(--text-13); }
 
 /* Nav dropdown */
@@ -150,6 +309,11 @@ h1, h2, h3 {
 }
 .nav-dropdown-trigger:hover { color: var(--amber); }
 .nav-dropdown-menu {
+  /* Deliberately not chamfered — the items are dense enough (no padding
+     between the menu's own edge and the first/last link) that a chamfer cut
+     would slice the top/bottom items' own focus rings, and there's no room
+     to inset them the way a corner-badge close button can be. Plain
+     rectangle, no overflow:hidden either, so a ring never gets clipped. */
   position: absolute;
   top: calc(100% + 10px);
   left: 50%;
@@ -157,12 +321,10 @@ h1, h2, h3 {
   background: var(--panel);
   border: 1px solid var(--raised);
   border-radius: 0;
-  clip-path: var(--chamfer-8);
   min-width: 160px;
   display: flex;
   flex-direction: column;
   z-index: 200;
-  overflow: hidden;
 }
 .nav-dropdown-menu a {
   padding: 8px 16px;
@@ -202,7 +364,7 @@ h1, h2, h3 {
   inset: 0;
   z-index: -1;
   clip-path: var(--chamfer-8);
-  transition: border-color 120ms cubic-bezier(0.2, 0, 0, 1), background-color 120ms cubic-bezier(0.2, 0, 0, 1);
+  transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
 button.btn::-moz-focus-inner {
   border: 0;
@@ -212,34 +374,46 @@ button.btn::-moz-focus-inner {
 .btn-primary { color: var(--on-amber); }
 .btn-primary::before { background: var(--amber); }
 .btn-primary:hover:not(:disabled)::before { background: var(--amber-dim); }
+/* Filled (not `border`) via --chamfer-8-border — see that token's comment
+   in :root for why: a real `border` plus a separate clip-path/gradient tick
+   are two independently rasterized systems that don't reliably agree on
+   sub-pixel edges, which showed up as the straight and diagonal segments
+   not quite meeting and the diagonal reading as faintly dotted, worse on
+   some displays than others. One filled hollow shape has no such seam.
+   That leaves ::after free for the chamfered focus ring below, since a
+   pseudo-element can only do one job's worth of background at a time. */
 .btn-secondary { color: var(--ink); }
-.btn-secondary::before { border: 1px solid var(--edge); }
-.btn-secondary:hover:not(:disabled)::before { border-color: var(--amber); }
-
-/* A plain border can't bend around a clip-path chamfer cut, so fill each
-   notch with a diagonal tick matching the border's color and width. */
-.btn-secondary::after,
-.navbar-links button::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--edge) calc(50% - 0.5px), var(--edge) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--edge) calc(50% - 0.5px), var(--edge) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-  background-repeat: no-repeat, no-repeat;
-  background-size: 8px 8px, 8px 8px;
-  background-position: top right, bottom left;
+.btn-secondary::before {
+  clip-path: var(--chamfer-8-border);
+  background: var(--edge);
 }
-.btn-secondary:hover:not(:disabled)::after,
-.navbar-links button:hover::after {
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--amber) calc(50% - 0.5px), var(--amber) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--amber) calc(50% - 0.5px), var(--amber) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-}
+.btn-secondary:hover:not(:disabled)::before { background: var(--amber); }
 .btn-danger { color: var(--ink); }
 .btn-danger::before { background: var(--alert); }
 .btn-danger:hover:not(:disabled)::before { background: var(--alert-dim); }
+/* Chamfered focus ring, all .btn variants alike: --chamfer-8-ring is a
+   hollow compound shape (see :root), so this needs no opaque layer behind
+   it to mask its center — 2px gap, then a 2px ring, matching the site's
+   standard outline offset+width exactly. Kept separate from .btn's own
+   :focus-visible state so a disabled button (which can't receive focus at
+   all) never shows it regardless. */
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  clip-path: var(--chamfer-8-ring);
+  background: var(--amber);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
+}
+.btn:focus-visible::after { opacity: 1; }
+/* Being left out of the shared plain-outline rule only stops US from adding
+   an outline — the browser's own default focus ring is a separate, always-on
+   fallback that still applies to any focusable element with no `outline`
+   set, so it has to be silenced explicitly here or it renders on top of the
+   chamfered ring above instead of being replaced by it. */
+.btn:focus-visible { outline: none; }
 
 /* Reserve width for a button's longer label state so text swaps (e.g.
    "Copy Link" <-> "Copied!", "Save" <-> "Saved!") never resize it. The
@@ -367,8 +541,11 @@ button.btn::-moz-focus-inner {
 }
 .slot-remove {
   position: absolute;
-  top: 0px;
-  right: 0px;
+  /* A few px in from the flush corner, not 0/0 — leaves room for the focus
+     ring (see .slot-remove:focus-visible) to render fully inside a clipped
+     parent like .stage-display's overflow:hidden instead of being cut off. */
+  top: 4px;
+  right: 4px;
   background: none;
   border: none;
   color: var(--alert);
@@ -388,8 +565,8 @@ button.btn::-moz-focus-inner {
    opposite corner; the reason text lives in the hover/tap popup, not inline. */
 .slot-warning.info-tooltip {
   position: absolute;
-  top: 0px;
-  left: 0px;
+  top: 4px;
+  left: 4px;
   margin-left: 0;
   width: 32px;
   height: 32px;
@@ -399,11 +576,34 @@ button.btn::-moz-focus-inner {
 .slot-warning .info-tooltip-trigger:hover,
 .slot-warning .info-tooltip-trigger:focus { color: var(--alert); }
 .slot-warning .info-tooltip-trigger .material-symbols-sharp { font-size: 28px; }
-.slot-locked { background: var(--raised); color: var(--ink-dim); cursor: default; font-size: var(--text-11); }
+.slot-locked { background: var(--raised); color: var(--ink-dim); font-size: var(--text-11); }
 /* Pinned badge sits opposite the remove button, in the same corner as
    .slot-warning — safe to share since a pinned slot never carries a
    feasibility warning (pinned slots are exempt from constraint checks). */
-.slot-remove.slot-locked { top: 0px; left: 0px; right: auto; }
+/* .info-tooltip (defined further down this file) sets its own position:
+   relative + margin-left:4px at the same specificity as .slot-remove's
+   position:absolute — being later in the file, it would otherwise win and
+   drop this badge out of its corner into normal flow. The extra .slot-locked
+   class here bumps specificity so this rule wins regardless of source
+   order, restoring the actual corner position. */
+.slot-remove.slot-locked { position: absolute; top: 4px; left: 4px; right: auto; margin-left: 0; }
+/* The lock badge is now an InfoTooltip trigger (keyboard-accessible, real
+   popup) instead of a static title-attribute span — let it fill the same
+   32x32 corner box the plain span used to occupy, instead of InfoTooltip's
+   default 20x20 icon-button sizing. */
+.slot-locked .info-tooltip-trigger { width: 100%; height: 100%; color: inherit; }
+.slot-locked .info-tooltip-trigger:hover,
+.slot-locked .info-tooltip-trigger:focus { color: inherit; }
+/* In the solution builder specifically, this badge's job is purely
+   informational (hover/focus to see why the slot is pinned) — pinning the
+   tooltip open by clicking is incidental, not its main purpose, so a pointer
+   cursor here would overstate what it does. The challenge builder's own
+   lock badge is left alone: there, the whole card is legitimately clickable
+   to reassign the pin, so pointer is correct on it too. */
+.challenge-received-page .slot-locked .info-tooltip-trigger { cursor: default; }
+/* Same tight-corner reasoning as .slot-remove:focus-visible — smaller offset
+   so the ring doesn't overrun the card corner this badge sits flush in. */
+.slot-locked .info-tooltip-trigger:focus-visible { outline-offset: 1px; }
 
 /* Stage section */
 .stage-display {
@@ -602,6 +802,25 @@ button.btn::-moz-focus-inner {
 }
 .squad-count { color: var(--ink-dim); font-size: var(--text-13); }
 .squad-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Same nominal width for every action button in a row, not just whatever its
+   own label needs — see --chamfer-8-border's comment in :root for why: two
+   buttons using the identical chamfered-border rule can still round
+   differently at the sub-pixel level purely because their own rendered
+   widths differ (different text). Forcing a shared width doesn't make the
+   rounding itself more correct, but it makes sibling buttons in the same row
+   round the *same* way as each other, instead of "View" silently differing
+   from "Edit" for a reason that has nothing to do with either button's own
+   markup. Only a floor — Copy Link/Delete's own longer labels already
+   exceed it, so this is a no-op for them. 80px, not the 4/8/12/16/24/40/64/96
+   spacing scale's 96 — this value is a rounding-consistency floor, not
+   decorative spacing, and 96 read as visibly too wide; still a guess without
+   having seen "View"/"Edit"'s actual rendered width, so if it's too tight
+   (stops covering their natural width, silently becoming a no-op) it needs
+   to go back up. */
+.squad-row-actions .btn-secondary,
+.squad-row-actions .btn-danger {
+  min-width: 80px;
+}
 /* Squads have no constraints row, so instead of a fixed ConstraintsRowSpacer
    block pinning the avatars to the bottom (all reserved height sitting above
    them), this region reserves roughly that same total height itself and
@@ -689,7 +908,7 @@ button.btn::-moz-focus-inner {
 /* Detach the info icon from inline text flow entirely — pin it as a corner
    badge instead of trying to vertically align two different-sized glyphs. */
 .eyebrow-with-info { position: relative; display: inline-block; color: var(--ink-dim); }
-.eyebrow-with-info .info-tooltip { position: absolute; top: 0; left: 100%; margin-left: 0; transform: translateY(-50%); }
+.eyebrow-with-info .info-tooltip { position: absolute; top: 0; left: 100%; margin-left: 4px; transform: translateY(-50%); }
 
 /* Same corner-badge treatment for a squad-wide constraint that conflicts with
    others — sits beside the field's label instead of the slot corner. */
@@ -745,7 +964,6 @@ button.btn::-moz-focus-inner {
   max-width: 220px;
   padding: 8px 10px;
   background: var(--raised);
-  border: 1px solid var(--edge);
   clip-path: var(--chamfer-8);
   color: var(--ink);
   font-family: var(--font-body);
@@ -757,19 +975,17 @@ button.btn::-moz-focus-inner {
   text-align: left;
   pointer-events: none;
 }
-/* A plain border can't bend around a clip-path chamfer cut, so fill each
-   notch with a diagonal tick matching the border's color and width. */
+/* Filled (not `border`) via --chamfer-8-border — see that token's comment
+   in :root for why: a real `border` plus a separate clip-path/gradient tick
+   are two independently rasterized systems that don't reliably agree on
+   sub-pixel edges. One filled hollow shape has no such seam. */
 .info-tooltip-bubble::after {
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background-image:
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--edge) calc(50% - 0.5px), var(--edge) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(45deg, transparent calc(50% - 0.5px), var(--edge) calc(50% - 0.5px), var(--edge) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-  background-repeat: no-repeat, no-repeat;
-  background-size: 8px 8px, 8px 8px;
-  background-position: top right, bottom left;
+  clip-path: var(--chamfer-8-border);
+  background: var(--edge);
 }
 .shared-challenge-text h2 { margin-bottom: 8px; }
 .shared-stage-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -927,10 +1143,19 @@ button.btn::-moz-focus-inner {
   min-width: 220px;
   max-width: 90vw;
 }
+/* The container itself is never a focus target (see modalContentRef in
+   ChallengeBuilderPage) — focus goes straight to its close button on open —
+   so it carries no focus style of its own. .slot-editor-remove's own
+   :focus-visible rule (see the shared close-button rule near the top of this
+   file) is what shows a ring, and only for genuine keyboard interaction. */
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  /* A floor under space-between — without it, a long title in this narrow
+     (min-width: 220px) header can crowd right up against the close button,
+     cramping its focus ring against the text. */
+  gap: 12px;
   margin-bottom: 16px;
 }
 .modal-header h3 { margin: 0; font-size: var(--text-16); }

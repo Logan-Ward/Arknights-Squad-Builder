@@ -20,7 +20,13 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Navbar />
-        <main className="main-content">
+        {/* tabIndex=-1: without it, Chromium/Firefox add this to the Tab
+            order on their own because it's a scroll container (overflow-y:
+            auto below) — a real, empty tab stop with no visible content of
+            its own, which reads as a stray focus ring spanning the page. -1
+            keeps it out of Tab while leaving it focusable programmatically
+            if that's ever needed (e.g. focus-on-route-change). */}
+        <main className="main-content" tabIndex={-1}>
           <div className="main-content-inner">
             <Routes>
               <Route path="/" element={<HomePage />} />

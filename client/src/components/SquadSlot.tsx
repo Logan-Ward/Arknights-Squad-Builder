@@ -115,14 +115,11 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
           independent badges — see .slot-remove.slot-locked for the position
           override — rather than one replacing the other. */}
       {pinned && (
-        <span
+        <InfoTooltip
           className="slot-remove slot-locked"
-          role="img"
-          aria-label="Pinned — cannot be removed, and not subject to this challenge's team-wide constraints"
-          title="Pinned — cannot be removed, and not subject to this challenge's team-wide constraints"
-        >
-          <span className="material-symbols-sharp" aria-hidden="true">lock</span>
-        </span>
+          icon="lock"
+          label="Pinned — cannot be removed, and not subject to this challenge's team-wide constraints"
+        />
       )}
       {onRemove && (
         <button

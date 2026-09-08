@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { challenges as challengesApi, factions as factionsApi, operators as operatorsApi } from '../api';
 import { addLocalChallenge, getLocalChallenges, buildChallengeUrl } from '../lib/localSquads';
@@ -84,6 +85,47 @@ export default function ChallengeBuilderPage() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const modalContentRef = useRef<HTMLDivElement>(null);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
+  const modalPreviousFocusRef = useRef<HTMLElement | null>(null);
+
+  // Without this the modal opens with focus still wherever it was on the page
+  // (the ✎ button that opened it), forcing a keyboard user to tab through the
+  // rest of the page to reach it — move focus onto its close button as soon
+  // as it renders (the container itself is never a focus target: it isn't
+  // interactive, and a tabIndex on it would give it its own outline). On
+  // close — however it closes — hand focus back to whatever triggered it,
+  // same as any other dialog.
+  useEffect(() => {
+    if (editingSlotIndex === null) return;
+    modalPreviousFocusRef.current = document.activeElement as HTMLElement | null;
+    modalCloseRef.current?.focus();
+    return () => modalPreviousFocusRef.current?.focus();
+  }, [editingSlotIndex]);
+
+  // Tab/Shift+Tab must stay inside the modal while it's open, and Escape
+  // closes it — both are standard dialog keyboard behavior with no native
+  // equivalent here since this isn't a <dialog> element.
+  const handleModalKeyDown = (e: ReactKeyboardEvent) => {
+    if (e.key === 'Escape') {
+      setEditingSlotIndex(null);
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const focusable = modalContentRef.current?.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    );
+    if (!focusable || focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   useEffect(() => {
     operatorsApi.list().then(setAllOperators).catch(() => {});
@@ -534,6 +576,7 @@ export default function ChallengeBuilderPage() {
                   const displayName = op?.name ?? slot.requiredGameId.replace(/^char_\d+_/, '');
                   const avatarUrl = `https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/${slot.requiredGameId}.png`;
                   const infeasible = infeasibleSlots.get(i);
+                  const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
                   return (
                     <div
                       key={i}
@@ -542,7 +585,19 @@ export default function ChallengeBuilderPage() {
                         borderColor: infeasible ? 'var(--alert)' : op ? (RARITY_COLORS[op.rarity] ?? 'var(--edge)') : 'var(--amber)',
                         borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
                       }}
-                      onClick={() => setSelectedSlotIndex((prev) => (prev === i ? null : i))}
+                      onClick={selectThisSlot}
+                      role="button"
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        // A keydown on the nested remove button bubbles up here too —
+                        // only select the slot when it originated on the container
+                        // itself, so the remove button's own action wins instead.
+                        if (e.target !== e.currentTarget) return;
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          selectThisSlot();
+                        }
+                      }}
                     >
                       {infeasible && <InfoTooltip className="slot-warning" icon="warning" label={infeasible} />}
                       <img
@@ -566,9 +621,11 @@ export default function ChallengeBuilderPage() {
                       {/* Pinned indicator (top-left) and remove action (top-right) are
                           independent badges — a pin here is still removable, unlike the
                           solution builder's locked pin, so both show at once. */}
-                      <span className="slot-remove slot-locked" role="img" aria-label="Pinned operator — not subject to this challenge's team-wide constraints" title="Pinned operator — not subject to this challenge's team-wide constraints">
-                        <span className="material-symbols-sharp" aria-hidden="true">lock</span>
-                      </span>
+                      <InfoTooltip
+                        className="slot-remove slot-locked"
+                        icon="lock"
+                        label="Pinned operator — not subject to this challenge's team-wide constraints"
+                      />
                       <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
                         <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
                       </button>
@@ -611,6 +668,7 @@ export default function ChallengeBuilderPage() {
                 // remove button, since removing it would just shift every slot after
                 // it left with nothing to show for it.
                 const slotHasConstraint = hasConstraint(effectiveSlot);
+                const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
                 return (
                   <div
                     key={i}
@@ -619,7 +677,20 @@ export default function ChallengeBuilderPage() {
                       borderColor: infeasibleConstraint ? 'var(--alert)' : 'var(--ink-dim)',
                       borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
                     }}
-                    onClick={() => setSelectedSlotIndex((prev) => (prev === i ? null : i))}
+                    onClick={selectThisSlot}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      // A keydown on a nested control (remove/edit-rarity buttons)
+                      // bubbles up here too — only select the slot when it
+                      // originated on the container itself, so the nested
+                      // control's own action wins instead.
+                      if (e.target !== e.currentTarget) return;
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        selectThisSlot();
+                      }
+                    }}
                   >
                     {infeasibleConstraint && <InfoTooltip className="slot-warning" icon="warning" label={infeasibleConstraint} />}
                     <div className="constraint-icon">
@@ -818,21 +889,24 @@ export default function ChallengeBuilderPage() {
       {/* ── rarity edit modal ── */}
       {editingSlotIndex !== null && editingSlot && (
         <div className="modal-overlay" onClick={() => setEditingSlotIndex(null)}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="modal-content"
+            ref={modalContentRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rarity-modal-title"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={handleModalKeyDown}
+          >
             <div className="modal-header">
-              <h3>Rarity Constraint — Slot {editingSlotIndex + 1}</h3>
-              <button className="slot-editor-remove" onClick={() => setEditingSlotIndex(null)} aria-label="Close">
+              <h3 id="rarity-modal-title">Individual Rarity Limit</h3>
+              <button ref={modalCloseRef} className="slot-editor-remove" onClick={() => setEditingSlotIndex(null)} aria-label="Close">
                 <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
               </button>
             </div>
             <div className="modal-body">
               <div className="slot-field">
-                <label className={teamRarity !== '' && editingSlot.rarity === undefined ? 'label-with-info' : undefined}>
-                  Rarity
-                  {teamRarity !== '' && editingSlot.rarity === undefined && (
-                    <InfoTooltip label={`No rarity set here — this slot will fall back to the squad-wide Team Rarity constraint (${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}*) unless you set one.`} />
-                  )}
-                </label>
+                <label>Rarity</label>
                 <select
                   value={editingSlot.rarity ?? ''}
                   onChange={(e) => {
