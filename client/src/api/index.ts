@@ -21,6 +21,12 @@ export const auth = {
 
   updateOwnedOperators: (ownedOperators: string[]) =>
     api.patch<User>('/auth/operators', { ownedOperators }).then((r) => r.data),
+
+  devSeed: () =>
+    api.post<{ upserted: number; users: User[] }>('/auth/dev-seed').then((r) => r.data),
+
+  devClear: () =>
+    api.delete<{ deleted: number }>('/auth/dev-clear').then((r) => r.data),
 };
 
 export const operators = {

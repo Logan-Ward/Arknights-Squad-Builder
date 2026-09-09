@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { challenges as challengesApi, operators as operatorsApi, stages as stagesApi } from '../api';
+import { auth as authApi, challenges as challengesApi, operators as operatorsApi, stages as stagesApi } from '../api';
 import { addLocalChallenge, addLocalSquad, addLocalSolution } from '../lib/localSquads';
 import type { Operator } from '../types';
 
@@ -133,7 +133,11 @@ export default function DevSeedPage() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
 
+  const [userLog, setUserLog] = useState<string[]>([]);
+  const [userLoading, setUserLoading] = useState(false);
+
   const addLog = (msg: string) => setLog((prev) => [...prev, msg]);
+  const addUserLog = (msg: string) => setUserLog((prev) => [...prev, msg]);
 
   const handleSeed = async () => {
     setLoading(true);
@@ -413,6 +417,35 @@ export default function DevSeedPage() {
     setDone(false);
   };
 
+  const handleSeedUsers = async () => {
+    setUserLoading(true);
+    setUserLog([]);
+    try {
+      const { upserted, users } = await authApi.devSeed();
+      addUserLog(`Upserted ${upserted} user(s):`);
+      for (const u of users) addUserLog(`  ✓ ${u.username} <${u.email}>`);
+      addUserLog('Password for all of them: see DEV_USERS.md at the repo root.');
+    } catch (err) {
+      addUserLog(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setUserLoading(false);
+    }
+  };
+
+  const handleClearUsers = async () => {
+    if (!window.confirm('Delete every user in the database? This cannot be undone.')) return;
+    setUserLoading(true);
+    setUserLog([]);
+    try {
+      const { deleted } = await authApi.devClear();
+      addUserLog(`Deleted ${deleted} user(s) from the database.`);
+    } catch (err) {
+      addUserLog(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setUserLoading(false);
+    }
+  };
+
   return (
     <div>
       <div style={{ maxWidth: 520, margin: '40px auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -449,6 +482,36 @@ export default function DevSeedPage() {
             <Link to="/challenges/my" className="btn btn-secondary">My Challenges</Link>
             <Link to="/challenges/solutions" className="btn btn-secondary">My Solutions</Link>
           </div>
+        )}
+      </div>
+
+      <div style={{ maxWidth: 520, margin: '0 auto 40px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <p className="eyebrow">Dev Tool</p>
+        <h2>Database Users</h2>
+        <p style={{ color: 'var(--ink-dim)', fontSize: 'var(--text-13)' }}>
+          Upserts a fixed roster of test accounts (see DEV_USERS.md at the repo root for
+          credentials), or wipes every user from the database — real accounts included.
+        </p>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn btn-primary" onClick={handleSeedUsers} disabled={userLoading}>
+            {userLoading ? 'Working…' : 'Seed Dev Users'}
+          </button>
+          <button className="btn btn-danger" onClick={handleClearUsers} disabled={userLoading}>
+            Clear User Database
+          </button>
+        </div>
+        {userLog.length > 0 && (
+          <pre style={{
+            background: 'var(--panel)',
+            borderRadius: 0,
+            padding: '12px 16px',
+            fontSize: 'var(--text-13)',
+            color: 'var(--ink-dim)',
+            whiteSpace: 'pre-wrap',
+            margin: 0,
+          }}>
+            {userLog.join('\n')}
+          </pre>
         )}
       </div>
 

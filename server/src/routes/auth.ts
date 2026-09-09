@@ -14,6 +14,18 @@ const SESSION_EXPIRY: Record<string, string | undefined> = {
   forever: undefined,
 };
 
+// Fixed set of dev/test accounts for the /dev/seed page — same shared
+// password so any one of them can be used to log in without looking up a
+// per-account value. Keep this in sync with DEV_USERS.md at the repo root,
+// which documents these credentials for local testing.
+const DEV_SEED_PASSWORD = 'DevPass123!';
+const DEV_SEED_USERS = [
+  { username: 'dev_amiya', email: 'dev.amiya@arknights-squad-builder.test' },
+  { username: 'dev_kaltsit', email: 'dev.kaltsit@arknights-squad-builder.test' },
+  { username: 'dev_texas', email: 'dev.texas@arknights-squad-builder.test' },
+  { username: 'dev_exusiai', email: 'dev.exusiai@arknights-squad-builder.test' },
+];
+
 function signToken(userId: unknown, sessionDuration: unknown): string {
   const key = typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY ? sessionDuration : '30d';
   const expiresIn = SESSION_EXPIRY[key];
@@ -98,6 +110,37 @@ router.patch('/operators', requireAuth, async (req: AuthRequest, res: Response) 
       { new: true, select: '-passwordHash' }
     );
     res.json(user);
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Dev-only: upsert the fixed DEV_SEED_USERS roster (see DEV_USERS.md). No
+// auth, matching the other seed endpoints (operators/stages) — this app has
+// no admin auth system, just setup/dev routes gated by obscurity for now.
+router.post('/dev-seed', async (_req: Request, res: Response) => {
+  try {
+    const passwordHash = await bcrypt.hash(DEV_SEED_PASSWORD, 12);
+    const users = await Promise.all(
+      DEV_SEED_USERS.map(({ username, email }) =>
+        User.findOneAndUpdate(
+          { username },
+          { username, email, passwordHash },
+          { upsert: true, new: true, select: '-passwordHash' }
+        )
+      )
+    );
+    res.json({ upserted: users.length, users });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Dev-only: delete every user in the database, seeded or not.
+router.delete('/dev-clear', async (_req: Request, res: Response) => {
+  try {
+    const result = await User.deleteMany({});
+    res.json({ deleted: result.deletedCount });
   } catch (err) {
     res.status(500).json({ error: 'Server error' });
   }
