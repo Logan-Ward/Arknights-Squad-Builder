@@ -10,6 +10,7 @@ import squadRoutes from './routes/squads';
 import stageRoutes from './routes/stages';
 import factionRoutes from './routes/factions';
 import challengeRoutes from './routes/challenges';
+import solutionRoutes from './routes/solutions';
 
 // dotenv.config()'s default path is process.cwd()/.env, which is
 // server/.env under `npm run dev --workspace=server` (npm runs a workspace
@@ -30,6 +31,7 @@ app.use('/api/squads', squadRoutes);
 app.use('/api/stages', stageRoutes);
 app.use('/api/factions', factionRoutes);
 app.use('/api/challenges', challengeRoutes);
+app.use('/api/solutions', solutionRoutes);
 
 app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });

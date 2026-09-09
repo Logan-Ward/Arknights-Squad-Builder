@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { challenges as challengesApi, factions as factionsApi } from '../api';
-import { getLocalSolutions, deleteLocalSolution, getLocalChallenges, type LocalSolution } from '../lib/localSquads';
+import { challenges as challengesApi, factions as factionsApi, solutions as solutionsApi } from '../api';
+import { getLocalSolutions, saveLocalSolutions, deleteLocalSolution, getLocalChallenges, type LocalSolution } from '../lib/localSquads';
+import { useAuth } from '../context/AuthContext';
 import type { ChallengeConstraints } from '../types';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 export default function MySolutionsPage() {
+  const { user } = useAuth();
   const [solutions, setSolutions] = useState<LocalSolution[]>([]);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
   const [constraintsById, setConstraintsById] = useState<Record<string, ChallengeConstraints>>({});
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     const loaded = getLocalSolutions();
@@ -45,13 +49,64 @@ export default function MySolutionsPage() {
     setSolutions(getLocalSolutions());
   };
 
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncStatus(null);
+    try {
+      const { synced } = await solutionsApi.sync(solutions);
+      setSyncStatus(`Synced ${synced} solution${synced !== 1 ? 's' : ''} to your account.`);
+    } catch {
+      setSyncStatus('Sync failed. Are you logged in?');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleLoad = async () => {
+    setSyncing(true);
+    setSyncStatus(null);
+    try {
+      const serverSolutions = await solutionsApi.my();
+      const local: LocalSolution[] = serverSolutions.map((s) => ({
+        id: s._id,
+        challengeId: s.challengeId,
+        name: s.name,
+        operators: s.operators,
+        stage: s.stage,
+        createdAt: s.createdAt,
+        updatedAt: s.updatedAt,
+      }));
+      saveLocalSolutions(local);
+      setSolutions(local);
+      setSyncStatus(`Loaded ${local.length} solution${local.length !== 1 ? 's' : ''} from your account.`);
+    } catch {
+      setSyncStatus('Failed to load from account.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="my-squads-page">
       <div className="my-squads-header">
         <div>
           <h2>My Solutions</h2>
         </div>
+        <div className="my-squads-header-actions">
+          {user && (
+            <>
+              <button className="btn btn-secondary" onClick={handleSync} disabled={syncing || !solutions.length}>
+                {syncing ? 'Working…' : 'Sync to account'}
+              </button>
+              <button className="btn btn-secondary" onClick={handleLoad} disabled={syncing}>
+                Load from account
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {solutions.length === 0 ? (
         <p>No solutions saved.</p>

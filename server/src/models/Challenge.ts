@@ -1,4 +1,4 @@
-import { Schema, model, Document } from 'mongoose';
+import { Schema, model, Document, Types } from 'mongoose';
 import crypto from 'crypto';
 
 export interface IChallengeSlot {
@@ -23,10 +23,15 @@ export interface IChallengeConstraints {
 export interface IChallenge extends Document {
   shareId: string;
   name: string;
-  createdBy?: string;
+  // Set only via POST /api/challenges/my/sync, from the syncing user's own
+  // JWT — never trusted from the request body, same as Squad.userId. A
+  // challenge can otherwise be created and edited fully anonymously (see
+  // routes/challenges.ts), so this stays optional rather than required.
+  userId?: Types.ObjectId;
   stage?: string;
   constraints: IChallengeConstraints;
   createdAt: Date;
+  updatedAt: Date;
 }
 
 const slotSchema = new Schema<IChallengeSlot>(
@@ -54,7 +59,7 @@ const challengeSchema = new Schema<IChallenge>(
       default: () => crypto.randomBytes(5).toString('hex'),
     },
     name: { type: String, required: true, trim: true },
-    createdBy: String,
+    userId: { type: Schema.Types.ObjectId, ref: 'User' },
     stage: { type: String, trim: true },
     constraints: {
       starLimit: Number,
@@ -66,8 +71,10 @@ const challengeSchema = new Schema<IChallenge>(
       slots: { type: [slotSchema], default: [] },
     },
   },
-  { timestamps: { createdAt: true, updatedAt: false }, minimize: false }
+  { timestamps: true, minimize: false }
 );
+
+challengeSchema.index({ userId: 1 });
 
 export default model<IChallenge>('Challenge', challengeSchema);
 

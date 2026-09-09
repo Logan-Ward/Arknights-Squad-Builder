@@ -89,4 +89,15 @@ export interface Challenge {
   stage?: string;
   constraints: ChallengeConstraints;
   createdAt: string;
+  updatedAt: string;
+}
+
+export interface Solution {
+  _id: string;
+  name: string;
+  challengeId: string;
+  operators: string[];
+  stage?: string;
+  createdAt: string;
+  updatedAt: string;
 }

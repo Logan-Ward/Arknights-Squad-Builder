@@ -89,7 +89,7 @@ export default function ChallengeReceivedPage() {
     if (encodedData) {
       try {
         const data = decodeChallengeUrl(encodedData);
-        setChallenge({ _id: challengeId!, shareId: challengeId!, createdAt: '', ...data });
+        setChallenge({ _id: challengeId!, shareId: challengeId!, createdAt: '', updatedAt: '', ...data });
       } catch {
         setNotFound(true);
       }

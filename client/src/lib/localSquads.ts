@@ -76,6 +76,10 @@ export function getLocalSolutions(): LocalSolution[] {
   }
 }
 
+export function saveLocalSolutions(solutions: LocalSolution[]): void {
+  localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(solutions));
+}
+
 export function addLocalSolution(data: Omit<LocalSolution, 'id' | 'createdAt' | 'updatedAt'>): LocalSolution {
   const now = new Date().toISOString();
   const solution: LocalSolution = { ...data, id: genId(), createdAt: now, updatedAt: now };
@@ -113,6 +117,10 @@ export function getLocalChallenges(): LocalChallenge[] {
   } catch {
     return [];
   }
+}
+
+export function saveLocalChallenges(challenges: LocalChallenge[]): void {
+  localStorage.setItem(CHALLENGES_KEY, JSON.stringify(challenges));
 }
 
 // Doubles as the edit path (ChallengeBuilderPage re-saves via this same

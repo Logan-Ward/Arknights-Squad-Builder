@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AuthResponse, Challenge, ChallengeConstraints, Operator, OperatorFilters, SessionDuration, Squad, Stage, User } from '../types';
+import type { AuthResponse, Challenge, ChallengeConstraints, Operator, OperatorFilters, SessionDuration, Solution, Squad, Stage, User } from '../types';
 
 const api = axios.create({ baseURL: '/api' });
 
@@ -83,4 +83,18 @@ export const challenges = {
 
   get: (shareId: string) =>
     api.get<Challenge>(`/challenges/${shareId}`).then((r) => r.data),
+
+  my: () =>
+    api.get<Challenge[]>('/challenges/my').then((r) => r.data),
+
+  sync: (data: Array<{ shareId: string; name: string; stage?: string; constraints: ChallengeConstraints }>) =>
+    api.post<{ synced: number }>('/challenges/my/sync', { challenges: data }).then((r) => r.data),
+};
+
+export const solutions = {
+  my: () =>
+    api.get<Solution[]>('/solutions/my').then((r) => r.data),
+
+  sync: (data: Array<{ name: string; challengeId: string; operators: string[]; stage?: string }>) =>
+    api.post<{ synced: number }>('/solutions/my/sync', { solutions: data }).then((r) => r.data),
 };

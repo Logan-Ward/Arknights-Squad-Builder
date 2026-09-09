@@ -1,14 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { factions as factionsApi } from '../api';
-import { getLocalChallenges, deleteLocalChallenge, buildChallengeUrl, type LocalChallenge } from '../lib/localSquads';
+import { challenges as challengesApi, factions as factionsApi } from '../api';
+import { getLocalChallenges, saveLocalChallenges, deleteLocalChallenge, buildChallengeUrl, type LocalChallenge } from '../lib/localSquads';
+import { useAuth } from '../context/AuthContext';
 import SlotCard from '../components/SlotCard';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 
 export default function MyChallengesPage() {
+  const { user } = useAuth();
   const [challenges, setChallenges] = useState<LocalChallenge[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
+  const [syncStatus, setSyncStatus] = useState<string | null>(null);
+  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     setChallenges(getLocalChallenges());
@@ -27,13 +31,64 @@ export default function MyChallengesPage() {
     setCopied(c.shareId);
   };
 
+  const handleSync = async () => {
+    setSyncing(true);
+    setSyncStatus(null);
+    try {
+      const { synced } = await challengesApi.sync(challenges);
+      setSyncStatus(`Synced ${synced} challenge${synced !== 1 ? 's' : ''} to your account.`);
+    } catch {
+      setSyncStatus('Sync failed. Are you logged in?');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleLoad = async () => {
+    setSyncing(true);
+    setSyncStatus(null);
+    try {
+      const serverChallenges = await challengesApi.my();
+      const local: LocalChallenge[] = serverChallenges.map((c) => ({
+        shareId: c.shareId,
+        name: c.name,
+        stage: c.stage,
+        slotCount: c.constraints.slots.length,
+        constraints: c.constraints,
+        createdAt: c.createdAt,
+        updatedAt: c.updatedAt,
+      }));
+      saveLocalChallenges(local);
+      setChallenges(local);
+      setSyncStatus(`Loaded ${local.length} challenge${local.length !== 1 ? 's' : ''} from your account.`);
+    } catch {
+      setSyncStatus('Failed to load from account.');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
   return (
     <div className="my-squads-page">
       <div className="my-squads-header">
         <div>
           <h2>My Challenges</h2>
         </div>
+        <div className="my-squads-header-actions">
+          {user && (
+            <>
+              <button className="btn btn-secondary" onClick={handleSync} disabled={syncing || !challenges.length}>
+                {syncing ? 'Working…' : 'Sync to account'}
+              </button>
+              <button className="btn btn-secondary" onClick={handleLoad} disabled={syncing}>
+                Load from account
+              </button>
+            </>
+          )}
+        </div>
       </div>
+
+      {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {challenges.length === 0 ? (
         <p>No challenges saved.</p>
