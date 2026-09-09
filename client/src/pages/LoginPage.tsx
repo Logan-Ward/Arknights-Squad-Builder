@@ -53,7 +53,7 @@ export default function LoginPage() {
             {submitting ? 'Logging in...' : 'Log In'}
           </button>
         </form>
-        <p>Don't have an account? <Link to="/register">Register</Link></p>
+        <p>Forgot username/password? <Link to="/recover">Recover</Link></p>
       </div>
     </div>
   );

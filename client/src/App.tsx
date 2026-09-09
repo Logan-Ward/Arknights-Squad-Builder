@@ -4,6 +4,7 @@ import Navbar from './components/Navbar';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import RecoverPage from './pages/RecoverPage';
 import SquadBuilderPage from './pages/SquadBuilderPage';
 import MySquadsPage from './pages/MySquadsPage';
 import LocalSquadViewPage from './pages/LocalSquadViewPage';
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/recover" element={<RecoverPage />} />
               <Route path="/builder" element={<SquadBuilderPage />} />
               <Route path="/my-squads" element={<MySquadsPage />} />
               <Route path="/my-squads/:id" element={<LocalSquadViewPage />} />
