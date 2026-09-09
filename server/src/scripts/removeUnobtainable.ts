@@ -1,8 +1,11 @@
+import path from 'path';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 import Operator from '../models/Operator';
 
-dotenv.config();
+// See the matching comment in src/index.ts: the repo's only .env is at the
+// root, not server/.env, so the default cwd-relative path misses it.
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
 
 async function main() {
   await mongoose.connect(process.env.MONGO_URI ?? 'mongodb://localhost:27017/arknights-squad-builder');

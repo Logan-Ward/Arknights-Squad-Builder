@@ -58,6 +58,7 @@ router.post('/register', async (req: Request, res: Response) => {
     const token = signToken(user._id, sessionDuration);
     res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -79,6 +80,7 @@ router.post('/login', async (req: Request, res: Response) => {
     const token = signToken(user._id, sessionDuration);
     res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -92,6 +94,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     }
     res.json(user);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -111,6 +114,7 @@ router.patch('/operators', requireAuth, async (req: AuthRequest, res: Response) 
     );
     res.json(user);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -132,6 +136,7 @@ router.post('/dev-seed', async (_req: Request, res: Response) => {
     );
     res.json({ upserted: users.length, users });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -142,6 +147,7 @@ router.delete('/dev-clear', async (_req: Request, res: Response) => {
     const result = await User.deleteMany({});
     res.json({ deleted: result.deletedCount });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
