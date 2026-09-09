@@ -36,7 +36,6 @@ export interface User {
   id: string;
   username: string;
   email: string;
-  ownedOperators: string[];
 }
 
 export interface AuthResponse {
@@ -61,7 +60,6 @@ export interface OperatorFilters {
   faction?: string;
   artist?: string;
   search?: string;
-  ownedOnly?: boolean;
 }
 
 export interface ChallengeSlot {

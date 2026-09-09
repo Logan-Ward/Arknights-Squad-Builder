@@ -8,7 +8,6 @@ interface Props {
   filters: OperatorFilters;
   onChange: (filters: OperatorFilters) => void;
   onEnter?: () => void;
-  showOwnedFilter?: boolean;
   factionOptions?: { id: string; name: string }[];
   artistOptions?: string[];
   // The challenge builder's picker mixes class/subclass category cards in with
@@ -18,7 +17,7 @@ interface Props {
   onShowClassesChange?: (show: boolean) => void;
 }
 
-export default function OperatorFilter({ filters, onChange, onEnter, showOwnedFilter, factionOptions, artistOptions, showClasses, onShowClassesChange }: Props) {
+export default function OperatorFilter({ filters, onChange, onEnter, factionOptions, artistOptions, showClasses, onShowClassesChange }: Props) {
   return (
     <div className="operator-filter">
       <div className="filter-search-wrap">
@@ -86,17 +85,6 @@ export default function OperatorFilter({ filters, onChange, onEnter, showOwnedFi
             <option key={a} value={a}>{a}</option>
           ))}
         </select>
-      )}
-
-      {showOwnedFilter && (
-        <label className="filter-checkbox">
-          <input
-            type="checkbox"
-            checked={filters.ownedOnly ?? false}
-            onChange={(e) => onChange({ ...filters, ownedOnly: e.target.checked })}
-          />
-          Owned only
-        </label>
       )}
 
       {onShowClassesChange && (

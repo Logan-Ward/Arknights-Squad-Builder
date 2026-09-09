@@ -8,13 +8,11 @@ import OperatorCard from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import SquadSlot from '../components/SquadSlot';
 import StageSelector from '../components/StageSelector';
-import { useAuth } from '../context/AuthContext';
 
 const MAX_SQUAD_SIZE = 12;
 const DEFAULT_SQUAD_NAME = 'My Squad';
 
 export default function SquadBuilderPage() {
-  const { user } = useAuth();
   const [searchParams] = useSearchParams();
   const [allOperators, setAllOperators] = useState<Operator[]>([]);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
@@ -76,7 +74,6 @@ export default function SquadBuilderPage() {
       const matchesArtist = op.artists.some((a) => wordStarts(a));
       if (!matchesName && !matchesClass && !matchesFaction && !matchesArtist) return false;
     }
-    if (filters.ownedOnly && user && !user.ownedOperators.includes(op.gameId)) return false;
     if (squadIds.includes(op.gameId)) return false;
     return true;
   });
@@ -183,7 +180,6 @@ export default function SquadBuilderPage() {
         <OperatorFilter
           filters={filters}
           onChange={setFilters}
-          showOwnedFilter={!!user}
           factionOptions={factionOptions}
           artistOptions={artistOptions}
           onEnter={() => {
@@ -202,7 +198,6 @@ export default function SquadBuilderPage() {
                 <OperatorCard
                   key={op.gameId}
                   operator={op}
-                  owned={user ? user.ownedOperators.includes(op.gameId) : undefined}
                   onClick={() => toggleOperator(op)}
                   hideClass
                 />

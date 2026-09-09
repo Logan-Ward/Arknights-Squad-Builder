@@ -19,9 +19,6 @@ export const auth = {
   me: () =>
     api.get<User>('/auth/me').then((r) => r.data),
 
-  updateOwnedOperators: (ownedOperators: string[]) =>
-    api.patch<User>('/auth/operators', { ownedOperators }).then((r) => r.data),
-
   devSeed: () =>
     api.post<{ upserted: number; users: User[] }>('/auth/dev-seed').then((r) => r.data),
 

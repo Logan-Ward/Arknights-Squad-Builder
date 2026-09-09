@@ -4,7 +4,6 @@ import type { Operator } from '../types';
 interface Props {
   operator: Operator;
   selected?: boolean;
-  owned?: boolean;
   onClick?: () => void;
   // Hides the operator-class line's text while keeping the line's height
   // reserved, for contexts (the challenge builder's constraint picker) where
@@ -38,13 +37,13 @@ export function RarityStars({ rarity }: { rarity: number }) {
   );
 }
 
-export default function OperatorCard({ operator, selected, owned, onClick, hideClass }: Props) {
+export default function OperatorCard({ operator, selected, onClick, hideClass }: Props) {
   const borderColor = RARITY_COLORS[operator.rarity] ?? 'var(--edge)';
   const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <div
-      className={`operator-card${selected ? ' selected' : ''}${owned === false ? ' not-owned' : ''}`}
+      className={`operator-card${selected ? ' selected' : ''}`}
       style={{ borderColor }}
       onClick={onClick}
       role={onClick ? 'button' : undefined}

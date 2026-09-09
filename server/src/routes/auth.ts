@@ -99,26 +99,6 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-router.patch('/operators', requireAuth, async (req: AuthRequest, res: Response) => {
-  const { ownedOperators } = req.body;
-  if (!Array.isArray(ownedOperators)) {
-    res.status(400).json({ error: 'ownedOperators must be an array' });
-    return;
-  }
-
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.userId,
-      { ownedOperators },
-      { new: true, select: '-passwordHash' }
-    );
-    res.json(user);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-});
-
 // Dev-only: upsert the fixed DEV_SEED_USERS roster (see DEV_USERS.md). No
 // auth, matching the other seed endpoints (operators/stages) — this app has
 // no admin auth system, just setup/dev routes gated by obscurity for now.

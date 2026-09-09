@@ -685,7 +685,6 @@ button.btn::-moz-focus-inner {
 .operator-card[role="button"] { cursor: pointer; }
 .operator-card.selected { outline: 2px solid var(--amber); outline-offset: 2px; }
 .operator-card[role="button"]:not(.squad-slot):hover .operator-name { color: var(--amber); }
-.operator-card.not-owned { opacity: 0.45; }
 .operator-avatar { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0; display: block; }
 .operator-avatar-placeholder {
   width: 100%;
@@ -775,16 +774,6 @@ button.btn::-moz-focus-inner {
 }
 .filter-search-clear:hover:not(:disabled) { color: var(--ink); }
 .filter-search-clear:disabled { opacity: 0.3; cursor: default; }
-.filter-checkbox {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  font-size: var(--text-13);
-  color: var(--ink-dim);
-}
 
 /* Slide toggle — angular alternative to a rounded switch, per the design
    system's ban on pill/circle shapes. Track is a solid fill (clips cleanly
