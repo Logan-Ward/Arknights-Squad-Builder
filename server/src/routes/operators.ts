@@ -18,6 +18,7 @@ router.get('/', async (req: Request, res: Response) => {
     const operators = await Operator.find(filter).sort({ rarity: -1, name: 1 });
     res.json(operators);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -31,6 +32,7 @@ router.get('/:gameId', async (req: Request, res: Response) => {
     }
     res.json(operator);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -51,6 +53,7 @@ router.post('/seed', async (req: Request, res: Response) => {
     );
     res.json({ upserted: results.length });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });

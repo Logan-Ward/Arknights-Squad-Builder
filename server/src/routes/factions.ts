@@ -14,6 +14,7 @@ router.get('/', async (_req: Request, res: Response) => {
       .map((d) => ({ id: d.canon, name: d.value.powerName }));
     res.json(cache);
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Failed to fetch factions' });
   }
 });
