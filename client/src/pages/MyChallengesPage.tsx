@@ -1,29 +1,43 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { challenges as challengesApi, factions as factionsApi } from '../api';
-import { getLocalChallenges, saveLocalChallenges, deleteLocalChallenge, buildChallengeUrl, type LocalChallenge } from '../lib/localSquads';
+import {
+  getLocalChallenges, deleteLocalChallenge, markChallengeSynced, isChallengeSynced, buildChallengeUrl,
+  type LocalChallenge,
+} from '../lib/localSquads';
+import { mergeChallengesFromAccount } from '../lib/challengeSync';
 import { useAuth } from '../context/AuthContext';
 import SlotCard from '../components/SlotCard';
+import SyncUploadButton from '../components/SyncUploadButton';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 
 export default function MyChallengesPage() {
   const { user } = useAuth();
   const [challenges, setChallenges] = useState<LocalChallenge[]>([]);
+  const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     setChallenges(getLocalChallenges());
+    if (user) {
+      // Silent background pull — see MySquadsPage's identical effect.
+      mergeChallengesFromAccount().then(setChallenges).catch(() => {});
+    }
     factionsApi.list().then((list) =>
       setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])))
     ).catch(() => {});
-  }, []);
+  }, [user]);
 
-  const handleDelete = (shareId: string) => {
-    deleteLocalChallenge(shareId);
+  const handleDelete = (challenge: LocalChallenge) => {
+    deleteLocalChallenge(challenge.shareId);
     setChallenges(getLocalChallenges());
+    // Best-effort: unclaims the challenge under this account server-side if it
+    // was ever synced (the challenge itself isn't deleted — its shareId may
+    // still be a public link someone else has open).
+    if (user && challenge.syncedAt) {
+      challengesApi.remove(challenge.shareId).catch(() => {});
+    }
   };
 
   const handleCopy = (c: LocalChallenge) => {
@@ -31,40 +45,20 @@ export default function MyChallengesPage() {
     setCopied(c.shareId);
   };
 
-  const handleSync = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
+  const handleUpload = async (challenge: LocalChallenge) => {
+    setUploading((prev) => new Set(prev).add(challenge.shareId));
     try {
-      const { synced } = await challengesApi.sync(challenges);
-      setSyncStatus(`Synced ${synced} challenge${synced !== 1 ? 's' : ''} to your account.`);
+      await challengesApi.upsert(challenge.shareId, {
+        name: challenge.name,
+        stage: challenge.stage,
+        constraints: challenge.constraints,
+      });
+      markChallengeSynced(challenge.shareId, challenge.updatedAt);
+      setChallenges(getLocalChallenges());
     } catch {
-      setSyncStatus('Sync failed. Are you logged in?');
+      // Leave the challenge marked unsynced so the upload button stays available to retry.
     } finally {
-      setSyncing(false);
-    }
-  };
-
-  const handleLoad = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
-    try {
-      const serverChallenges = await challengesApi.my();
-      const local: LocalChallenge[] = serverChallenges.map((c) => ({
-        shareId: c.shareId,
-        name: c.name,
-        stage: c.stage,
-        slotCount: c.constraints.slots.length,
-        constraints: c.constraints,
-        createdAt: c.createdAt,
-        updatedAt: c.updatedAt,
-      }));
-      saveLocalChallenges(local);
-      setChallenges(local);
-      setSyncStatus(`Loaded ${local.length} challenge${local.length !== 1 ? 's' : ''} from your account.`);
-    } catch {
-      setSyncStatus('Failed to load from account.');
-    } finally {
-      setSyncing(false);
+      setUploading((prev) => { const next = new Set(prev); next.delete(challenge.shareId); return next; });
     }
   };
 
@@ -74,21 +68,7 @@ export default function MyChallengesPage() {
         <div>
           <h2>My Challenges</h2>
         </div>
-        <div className="my-squads-header-actions">
-          {user && (
-            <>
-              <button className="btn btn-secondary" onClick={handleSync} disabled={syncing || !challenges.length}>
-                {syncing ? 'Working…' : 'Sync to account'}
-              </button>
-              <button className="btn btn-secondary" onClick={handleLoad} disabled={syncing}>
-                Load from account
-              </button>
-            </>
-          )}
-        </div>
       </div>
-
-      {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {challenges.length === 0 ? (
         <p>No challenges saved.</p>
@@ -110,6 +90,14 @@ export default function MyChallengesPage() {
                     {c.stage && <span className="squad-stage">{c.stage}</span>}
                   </div>
                   <div className="squad-row-actions">
+                    {user && (
+                      <SyncUploadButton
+                        synced={isChallengeSynced(c)}
+                        uploading={uploading.has(c.shareId)}
+                        itemLabel="challenge"
+                        onUpload={() => handleUpload(c)}
+                      />
+                    )}
                     <Link to={`/challenge/${c.shareId}`} className="btn btn-secondary">Solve</Link>
                     <Link to={`/challenge/create?edit=${c.shareId}`} className="btn btn-secondary">Edit</Link>
                     <button
@@ -120,7 +108,7 @@ export default function MyChallengesPage() {
                       <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
                       <span>{copied === c.shareId ? 'Copied!' : 'Copy Link'}</span>
                     </button>
-                    <button className="btn btn-danger" onClick={() => handleDelete(c.shareId)}>Delete</button>
+                    <button className="btn btn-danger" onClick={() => handleDelete(c)}>Delete</button>
                   </div>
                 </div>
                 <ChallengeConstraintsPills constraints={c.constraints} factionNames={factionNames} />

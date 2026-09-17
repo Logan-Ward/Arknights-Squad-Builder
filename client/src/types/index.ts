@@ -23,6 +23,7 @@ export interface Operator {
 
 export interface Squad {
   _id: string;
+  clientId: string;
   name: string;
   operators: string[];
   userId: string;
@@ -94,6 +95,7 @@ export interface Challenge {
 
 export interface Solution {
   _id: string;
+  clientId: string;
   name: string;
   challengeId: string;
   operators: string[];

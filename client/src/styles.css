@@ -172,6 +172,7 @@ h1, h2, h3 {
 .slot-remove:focus-visible,
 .slot-editor-remove:focus-visible,
 .info-tooltip-trigger:focus-visible,
+.sync-upload-btn:focus-visible,
 [role="button"]:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
@@ -871,6 +872,52 @@ button.btn::-moz-focus-inner {
 .squad-row-actions .btn-secondary,
 .squad-row-actions .btn-danger {
   min-width: 80px;
+}
+
+/* Per-item account-sync button (squads/challenges/solutions all use this same
+   pair of classes — see each page's *Sync.ts merge helper and the
+   SyncUploadButton component). The actual flex child in .squad-row-actions is
+   the wrapper, not the button: once synced, the button is `disabled`, and
+   SyncUploadButton tracks hover on the wrapper instead (disabled controls don't
+   reliably fire mouse events, so the wrapper is what keeps the "already synced"
+   tooltip working). The wrapper carries all the sizing that used to live on the
+   button for the same reason — the button just fills it (width/height: 100%).
+   No explicit height of its own on the wrapper, so it stretches to the row's
+   cross-axis size the way every other flex child here does (.squad-row-actions
+   sets no align-items, so the default `stretch` applies) — that stretch gives
+   it a definite used height regardless of what .btn's own (padding +
+   `line-height: normal`) height actually computes to, so `container-type: size`
+   below can safely key off it without needing to guess that number. */
+.sync-upload-btn-wrap {
+  display: flex;
+  width: 32px;
+  container-type: size;
+}
+/* Upload icon at rest; swaps to a filled "done" cloud and disables once the
+   local record's updatedAt matches its last-synced snapshot (see
+   isSquadSynced & co). */
+.sync-upload-btn {
+  background: none;
+  border: none;
+  border-radius: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  cursor: pointer;
+}
+.sync-upload-btn:hover:not(:disabled) { color: var(--amber); }
+.sync-upload-btn:disabled { color: var(--ink-faint); cursor: default; }
+/* 100cqh + line-height:1 puts the icon's own em-box exactly flush with the
+   wrapper's top and bottom edge — i.e. its sibling .btn's top/bottom border —
+   instead of a fixed px guess that could over- or under-shoot that height. */
+.sync-upload-btn .material-symbols-sharp {
+  font-size: 100cqh;
+  line-height: 1;
+}
+.sync-upload-btn.is-synced .material-symbols-sharp {
+  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20;
 }
 /* Squads have no constraints row, so instead of a fixed ConstraintsRowSpacer
    block pinning the avatars to the bottom (all reserved height sitting above

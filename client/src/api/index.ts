@@ -61,17 +61,13 @@ export const squads = {
   my: () =>
     api.get<Squad[]>('/squads/my').then((r) => r.data),
 
-  sync: (data: Array<{ name: string; operators: string[]; stage?: string; notes?: string }>) =>
-    api.post<{ synced: number }>('/squads/my/sync', { squads: data }).then((r) => r.data),
+  // Upserts by the squad's clientId, so one squad can be pushed without a full
+  // collection replace and without the client needing to know the server _id.
+  upsert: (clientId: string, data: { name: string; operators: string[]; stage?: string; notes?: string }) =>
+    api.put<Squad>(`/squads/my/by-client/${clientId}`, data).then((r) => r.data),
 
-  create: (data: { name: string; operators: string[]; stage?: string; notes?: string; challengeId?: string }) =>
-    api.post<Squad>('/squads/my', data).then((r) => r.data),
-
-  update: (id: string, data: Partial<{ name: string; operators: string[]; stage: string; notes: string; challengeId: string }>) =>
-    api.put<Squad>(`/squads/my/${id}`, data).then((r) => r.data),
-
-  delete: (id: string) =>
-    api.delete<{ success: boolean }>(`/squads/my/${id}`).then((r) => r.data),
+  remove: (clientId: string) =>
+    api.delete<{ success: boolean }>(`/squads/my/by-client/${clientId}`).then((r) => r.data),
 };
 
 export const challenges = {
@@ -87,14 +83,21 @@ export const challenges = {
   my: () =>
     api.get<Challenge[]>('/challenges/my').then((r) => r.data),
 
-  sync: (data: Array<{ shareId: string; name: string; stage?: string; constraints: ChallengeConstraints }>) =>
-    api.post<{ synced: number }>('/challenges/my/sync', { challenges: data }).then((r) => r.data),
+  // Upserts and claims by shareId — the challenge may already exist anonymously.
+  upsert: (shareId: string, data: { name: string; stage?: string; constraints: ChallengeConstraints }) =>
+    api.put<Challenge>(`/challenges/my/${shareId}`, data).then((r) => r.data),
+
+  remove: (shareId: string) =>
+    api.delete<{ success: boolean }>(`/challenges/my/${shareId}`).then((r) => r.data),
 };
 
 export const solutions = {
   my: () =>
     api.get<Solution[]>('/solutions/my').then((r) => r.data),
 
-  sync: (data: Array<{ name: string; challengeId: string; operators: string[]; stage?: string }>) =>
-    api.post<{ synced: number }>('/solutions/my/sync', { solutions: data }).then((r) => r.data),
+  upsert: (clientId: string, data: { name: string; challengeId: string; operators: string[]; stage?: string }) =>
+    api.put<Solution>(`/solutions/my/by-client/${clientId}`, data).then((r) => r.data),
+
+  remove: (clientId: string) =>
+    api.delete<{ success: boolean }>(`/solutions/my/by-client/${clientId}`).then((r) => r.data),
 };

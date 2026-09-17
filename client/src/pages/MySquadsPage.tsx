@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { squads as squadsApi } from '../api';
 import {
-  getLocalSquads, saveLocalSquads, deleteLocalSquad, buildShareUrl,
+  getLocalSquads, deleteLocalSquad, markSquadSynced, isSquadSynced, buildShareUrl,
   type LocalSquad,
 } from '../lib/localSquads';
+import { mergeSquadsFromAccount } from '../lib/squadSync';
 import { useAuth } from '../context/AuthContext';
+import SyncUploadButton from '../components/SyncUploadButton';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
@@ -13,17 +15,28 @@ export default function MySquadsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [squads, setSquads] = useState<LocalSquad[]>([]);
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
+  const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
 
   useEffect(() => {
     setSquads(getLocalSquads());
-  }, []);
+    if (user) {
+      // Silent background pull: only folds in squads the account has that are
+      // newer than (or absent from) this device — never overwrites a fresher
+      // local edit, so there's nothing here that needs a status message or a
+      // manual trigger.
+      mergeSquadsFromAccount().then(setSquads).catch(() => {});
+    }
+  }, [user]);
 
-  const handleDelete = (id: string) => {
-    deleteLocalSquad(id);
+  const handleDelete = (squad: LocalSquad) => {
+    deleteLocalSquad(squad.id);
     setSquads(getLocalSquads());
+    // Best-effort: only a squad that has actually reached the account needs to be
+    // removed there too. One that was never synced has nothing to delete server-side.
+    if (user && squad.syncedAt) {
+      squadsApi.remove(squad.id).catch(() => {});
+    }
   };
 
   const handleCopy = (squad: LocalSquad) => {
@@ -31,40 +44,21 @@ export default function MySquadsPage() {
     setCopied(squad.id);
   };
 
-  const handleSync = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
+  const handleUpload = async (squad: LocalSquad) => {
+    setUploading((prev) => new Set(prev).add(squad.id));
     try {
-      const { synced } = await squadsApi.sync(squads);
-      setSyncStatus(`Synced ${synced} squad${synced !== 1 ? 's' : ''} to your account.`);
+      await squadsApi.upsert(squad.id, {
+        name: squad.name,
+        operators: squad.operators,
+        stage: squad.stage,
+        notes: squad.notes,
+      });
+      markSquadSynced(squad.id, squad.updatedAt);
+      setSquads(getLocalSquads());
     } catch {
-      setSyncStatus('Sync failed. Are you logged in?');
+      // Leave the squad marked unsynced so the upload button stays available to retry.
     } finally {
-      setSyncing(false);
-    }
-  };
-
-  const handleLoad = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
-    try {
-      const serverSquads = await squadsApi.my();
-      const local: LocalSquad[] = serverSquads.map((s) => ({
-        id: s._id,
-        name: s.name,
-        operators: s.operators,
-        stage: s.stage,
-        notes: s.notes,
-        createdAt: s.createdAt,
-        updatedAt: s.updatedAt,
-      }));
-      saveLocalSquads(local);
-      setSquads(local);
-      setSyncStatus(`Loaded ${local.length} squad${local.length !== 1 ? 's' : ''} from your account.`);
-    } catch {
-      setSyncStatus('Failed to load from account.');
-    } finally {
-      setSyncing(false);
+      setUploading((prev) => { const next = new Set(prev); next.delete(squad.id); return next; });
     }
   };
 
@@ -74,21 +68,7 @@ export default function MySquadsPage() {
         <div>
           <h2>My Squads</h2>
         </div>
-        <div className="my-squads-header-actions">
-          {user && (
-            <>
-              <button className="btn btn-secondary" onClick={handleSync} disabled={syncing || !squads.length}>
-                {syncing ? 'Working…' : 'Sync to account'}
-              </button>
-              <button className="btn btn-secondary" onClick={handleLoad} disabled={syncing}>
-                Load from account
-              </button>
-            </>
-          )}
-        </div>
       </div>
-
-      {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {squads.length === 0 ? (
         <p>No squads saved.</p>
@@ -102,6 +82,14 @@ export default function MySquadsPage() {
                   {squad.stage && <span className="squad-stage">{squad.stage}</span>}
                 </div>
                 <div className="squad-row-actions">
+                  {user && (
+                    <SyncUploadButton
+                      synced={isSquadSynced(squad)}
+                      uploading={uploading.has(squad.id)}
+                      itemLabel="squad"
+                      onUpload={() => handleUpload(squad)}
+                    />
+                  )}
                   <button
                     className="btn btn-secondary"
                     onClick={() => navigate(`/my-squads/${squad.id}`)}
@@ -122,7 +110,7 @@ export default function MySquadsPage() {
                     <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
                     <span>{copied === squad.id ? 'Copied!' : 'Copy Link'}</span>
                   </button>
-                  <button className="btn btn-danger" onClick={() => handleDelete(squad.id)}>
+                  <button className="btn btn-danger" onClick={() => handleDelete(squad)}>
                     Delete
                   </button>
                 </div>

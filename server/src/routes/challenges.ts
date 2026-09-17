@@ -35,52 +35,62 @@ router.post('/', async (req: Request, res: Response) => {
       constraints,
     });
     res.status(201).json(challenge);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
 
-// Account sync, mirroring squads' GET /my + POST /my/sync (see squads.ts).
-// A challenge can already exist anonymously — created and shared before its
-// author ever logs in — so unlike squads' delete-then-reinsert, this claims
-// each incoming challenge by upserting on its shareId (the field that's
-// actually unique) rather than replacing rows wholesale. And an omitted
-// challenge is only unclaimed (userId unset), never deleted: its shareId may
-// still be a public link someone else has open, which this account syncing
-// out of its local list must not be able to break for them.
+// Account sync mirrors squads' per-item upsert (see squads.ts), keyed by shareId
+// — already the unique, meaningful id here — instead of a separate clientId.
 router.get('/my', requireAuth, async (req: AuthRequest, res: Response) => {
   try {
     const challenges = await Challenge.find({ userId: req.userId }).sort({ updatedAt: -1 });
     res.json(challenges);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
 
-router.post('/my/sync', requireAuth, async (req: AuthRequest, res: Response) => {
-  const { challenges } = req.body;
-  if (!Array.isArray(challenges)) {
-    res.status(400).json({ error: 'challenges must be an array' });
+// A challenge can already exist anonymously — created and shared before its
+// author ever logs in (see POST / above) — so this both saves the latest local
+// content and claims it under the syncing user, rather than assuming it needs
+// creating from scratch.
+router.put('/my/:shareId', requireAuth, async (req: AuthRequest, res: Response) => {
+  const { name, stage, constraints } = req.body;
+  if (!name?.trim()) { res.status(400).json({ error: 'name is required' }); return; }
+  if (!constraints || hasInvalidSlot(constraints)) {
+    res.status(400).json({ error: 'constraints.slots must be an array of slot objects' });
     return;
   }
 
   try {
-    const incoming: string[] = [];
-    for (const c of challenges as { shareId: string; name: string; stage?: string; constraints: unknown }[]) {
-      if (!c.shareId || !c.name?.trim() || !c.constraints) continue;
-      incoming.push(c.shareId);
-      await Challenge.findOneAndUpdate(
-        { shareId: c.shareId },
-        { name: c.name.trim(), stage: c.stage || undefined, constraints: c.constraints, userId: req.userId },
-        { upsert: true }
-      );
-    }
-    await Challenge.updateMany(
-      { userId: req.userId, shareId: { $nin: incoming } },
+    const challenge = await Challenge.findOneAndUpdate(
+      { shareId: req.params.shareId },
+      { name: name.trim(), stage: stage || undefined, constraints, userId: req.userId },
+      { upsert: true, new: true, runValidators: true }
+    );
+    res.json(challenge);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Server error' });
+  }
+});
+
+// Unclaims rather than deletes: a challenge's shareId may still be a public link
+// someone else has open, which removing it from this account's local list must
+// not be able to break for them (same invariant the old sync route preserved).
+router.delete('/my/:shareId', requireAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const challenge = await Challenge.findOneAndUpdate(
+      { shareId: req.params.shareId, userId: req.userId },
       { $unset: { userId: 1 } }
     );
-    res.json({ synced: incoming.length });
-  } catch {
+    if (!challenge) { res.status(404).json({ error: 'Challenge not found or not yours' }); return; }
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -108,7 +118,8 @@ router.put('/:shareId', async (req: Request, res: Response) => {
       return;
     }
     res.json(challenge);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -121,7 +132,8 @@ router.get('/:shareId', async (req: Request, res: Response) => {
       return;
     }
     res.json(challenge);
-  } catch {
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });

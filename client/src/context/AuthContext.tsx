@@ -1,6 +1,17 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { auth } from '../api';
+import { mergeSquadsFromAccount } from '../lib/squadSync';
+import { mergeChallengesFromAccount } from '../lib/challengeSync';
+import { mergeSolutionsFromAccount } from '../lib/solutionSync';
 import type { SessionDuration, User } from '../types';
+
+// Best-effort — a failed background merge shouldn't block sign-in, so every
+// caller of this just fires it and moves on rather than awaiting/handling it.
+function mergeAllFromAccount(): void {
+  mergeSquadsFromAccount().catch(() => {});
+  mergeChallengesFromAccount().catch(() => {});
+  mergeSolutionsFromAccount().catch(() => {});
+}
 
 interface AuthContextValue {
   user: User | null;
@@ -24,7 +35,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return;
     }
     auth.me()
-      .then(setUser)
+      .then((u) => {
+        setUser(u);
+        mergeAllFromAccount();
+      })
       .catch(() => {
         localStorage.removeItem('token');
         setToken(null);
@@ -37,6 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);
+    mergeAllFromAccount();
   };
 
   const register = async (username: string, email: string, password: string, sessionDuration: SessionDuration) => {
@@ -44,6 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('token', data.token);
     setToken(data.token);
     setUser(data.user);
+    mergeAllFromAccount();
   };
 
   const logout = () => {

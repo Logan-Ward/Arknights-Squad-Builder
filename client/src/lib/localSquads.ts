@@ -10,6 +10,10 @@ export interface LocalSquad {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  // The value `updatedAt` held at the moment this squad was last pushed to (or
+  // pulled from, in agreement with) the account. Synced iff this equals `updatedAt`
+  // exactly — any local edit bumps `updatedAt` and immediately breaks that equality.
+  syncedAt?: string;
 }
 
 export interface LocalSolution {
@@ -20,6 +24,8 @@ export interface LocalSolution {
   stage?: string;
   createdAt: string;
   updatedAt: string;
+  // See LocalSquad.syncedAt — same convention.
+  syncedAt?: string;
 }
 
 // Records saved before `updatedAt` existed won't have it once read back out of
@@ -60,6 +66,17 @@ export function deleteLocalSquad(id: string): void {
   saveLocalSquads(getLocalSquads().filter((s) => s.id !== id));
 }
 
+// Records a successful account push/pull without touching `updatedAt` — marking a
+// squad synced must not itself look like a local edit, or it would immediately
+// re-flag as unsynced (see LocalSquad.syncedAt).
+export function markSquadSynced(id: string, syncedAt: string): void {
+  saveLocalSquads(getLocalSquads().map((s) => s.id === id ? { ...s, syncedAt } : s));
+}
+
+export function isSquadSynced(squad: LocalSquad): boolean {
+  return squad.syncedAt === squad.updatedAt;
+}
+
 export function gameIdToNum(gameId: string): number {
   return parseInt(gameId.match(/^char_(\d+)_/)?.[1] ?? '0', 10);
 }
@@ -97,6 +114,17 @@ export function deleteLocalSolution(id: string): void {
   localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(getLocalSolutions().filter((r) => r.id !== id)));
 }
 
+// See markSquadSynced/isSquadSynced above — same convention.
+export function markSolutionSynced(id: string, syncedAt: string): void {
+  localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(
+    getLocalSolutions().map((s) => s.id === id ? { ...s, syncedAt } : s)
+  ));
+}
+
+export function isSolutionSynced(solution: LocalSolution): boolean {
+  return solution.syncedAt === solution.updatedAt;
+}
+
 // ── Created challenges ───────────────────────────────────────────────────────
 
 const CHALLENGES_KEY = 'arknights-challenges-created';
@@ -109,6 +137,8 @@ export interface LocalChallenge {
   constraints: ChallengeConstraints;
   createdAt: string;
   updatedAt: string;
+  // See LocalSquad.syncedAt — same convention.
+  syncedAt?: string;
 }
 
 export function getLocalChallenges(): LocalChallenge[] {
@@ -144,6 +174,17 @@ export function updateLocalChallenge(shareId: string, data: Omit<LocalChallenge,
 
 export function deleteLocalChallenge(shareId: string): void {
   localStorage.setItem(CHALLENGES_KEY, JSON.stringify(getLocalChallenges().filter((c) => c.shareId !== shareId)));
+}
+
+// See markSquadSynced/isSquadSynced above — same convention.
+export function markChallengeSynced(shareId: string, syncedAt: string): void {
+  localStorage.setItem(CHALLENGES_KEY, JSON.stringify(
+    getLocalChallenges().map((c) => c.shareId === shareId ? { ...c, syncedAt } : c)
+  ));
+}
+
+export function isChallengeSynced(challenge: LocalChallenge): boolean {
+  return challenge.syncedAt === challenge.updatedAt;
 }
 
 // ── Squad share URLs ─────────────────────────────────────────────────────────

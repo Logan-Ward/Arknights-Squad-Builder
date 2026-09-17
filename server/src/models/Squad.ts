@@ -7,6 +7,7 @@ export interface ISquad extends Document {
   stage?: string;
   notes?: string;
   challengeId?: string;
+  clientId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,10 +27,16 @@ const squadSchema = new Schema<ISquad>(
     stage: { type: String, trim: true },
     notes: { type: String, trim: true },
     challengeId: { type: String, trim: true },
+    // Client-generated id (see client/src/lib/localSquads.ts genId()) that lets a
+    // browser's local squad be matched to its server copy across syncs, so a
+    // per-squad upload can upsert instead of the collection needing a full replace.
+    // Optional + sparse-unique: squads written before this field existed have none.
+    clientId: { type: String, trim: true },
   },
   { timestamps: true }
 );
 
 squadSchema.index({ userId: 1 });
+squadSchema.index({ userId: 1, clientId: 1 }, { unique: true, sparse: true });
 
 export default model<ISquad>('Squad', squadSchema);

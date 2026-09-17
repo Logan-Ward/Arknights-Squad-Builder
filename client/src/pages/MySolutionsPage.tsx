@@ -1,24 +1,32 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { challenges as challengesApi, factions as factionsApi, solutions as solutionsApi } from '../api';
-import { getLocalSolutions, saveLocalSolutions, deleteLocalSolution, getLocalChallenges, type LocalSolution } from '../lib/localSquads';
+import {
+  getLocalSolutions, deleteLocalSolution, markSolutionSynced, isSolutionSynced, getLocalChallenges,
+  type LocalSolution,
+} from '../lib/localSquads';
+import { mergeSolutionsFromAccount } from '../lib/solutionSync';
 import { useAuth } from '../context/AuthContext';
 import type { ChallengeConstraints } from '../types';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
+import SyncUploadButton from '../components/SyncUploadButton';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 export default function MySolutionsPage() {
   const { user } = useAuth();
   const [solutions, setSolutions] = useState<LocalSolution[]>([]);
+  const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
   const [constraintsById, setConstraintsById] = useState<Record<string, ChallengeConstraints>>({});
-  const [syncStatus, setSyncStatus] = useState<string | null>(null);
-  const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     const loaded = getLocalSolutions();
     setSolutions(loaded);
+    if (user) {
+      // Silent background pull — see MySquadsPage's identical effect.
+      mergeSolutionsFromAccount().then(setSolutions).catch(() => {});
+    }
     factionsApi.list().then((list) =>
       setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])))
     ).catch(() => {});
@@ -42,47 +50,31 @@ export default function MySolutionsPage() {
       }
       setConstraintsById(map);
     });
-  }, []);
+  }, [user]);
 
-  const handleDelete = (id: string) => {
-    deleteLocalSolution(id);
+  const handleDelete = (solution: LocalSolution) => {
+    deleteLocalSolution(solution.id);
     setSolutions(getLocalSolutions());
-  };
-
-  const handleSync = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
-    try {
-      const { synced } = await solutionsApi.sync(solutions);
-      setSyncStatus(`Synced ${synced} solution${synced !== 1 ? 's' : ''} to your account.`);
-    } catch {
-      setSyncStatus('Sync failed. Are you logged in?');
-    } finally {
-      setSyncing(false);
+    if (user && solution.syncedAt) {
+      solutionsApi.remove(solution.id).catch(() => {});
     }
   };
 
-  const handleLoad = async () => {
-    setSyncing(true);
-    setSyncStatus(null);
+  const handleUpload = async (solution: LocalSolution) => {
+    setUploading((prev) => new Set(prev).add(solution.id));
     try {
-      const serverSolutions = await solutionsApi.my();
-      const local: LocalSolution[] = serverSolutions.map((s) => ({
-        id: s._id,
-        challengeId: s.challengeId,
-        name: s.name,
-        operators: s.operators,
-        stage: s.stage,
-        createdAt: s.createdAt,
-        updatedAt: s.updatedAt,
-      }));
-      saveLocalSolutions(local);
-      setSolutions(local);
-      setSyncStatus(`Loaded ${local.length} solution${local.length !== 1 ? 's' : ''} from your account.`);
+      await solutionsApi.upsert(solution.id, {
+        name: solution.name,
+        challengeId: solution.challengeId,
+        operators: solution.operators,
+        stage: solution.stage,
+      });
+      markSolutionSynced(solution.id, solution.updatedAt);
+      setSolutions(getLocalSolutions());
     } catch {
-      setSyncStatus('Failed to load from account.');
+      // Leave the solution marked unsynced so the upload button stays available to retry.
     } finally {
-      setSyncing(false);
+      setUploading((prev) => { const next = new Set(prev); next.delete(solution.id); return next; });
     }
   };
 
@@ -92,21 +84,7 @@ export default function MySolutionsPage() {
         <div>
           <h2>My Solutions</h2>
         </div>
-        <div className="my-squads-header-actions">
-          {user && (
-            <>
-              <button className="btn btn-secondary" onClick={handleSync} disabled={syncing || !solutions.length}>
-                {syncing ? 'Working…' : 'Sync to account'}
-              </button>
-              <button className="btn btn-secondary" onClick={handleLoad} disabled={syncing}>
-                Load from account
-              </button>
-            </>
-          )}
-        </div>
       </div>
-
-      {syncStatus && <p className="sync-status">{syncStatus}</p>}
 
       {solutions.length === 0 ? (
         <p>No solutions saved.</p>
@@ -120,8 +98,16 @@ export default function MySolutionsPage() {
                   {solution.stage && <span className="squad-stage">{solution.stage}</span>}
                 </div>
                 <div className="squad-row-actions">
+                  {user && (
+                    <SyncUploadButton
+                      synced={isSolutionSynced(solution)}
+                      uploading={uploading.has(solution.id)}
+                      itemLabel="solution"
+                      onUpload={() => handleUpload(solution)}
+                    />
+                  )}
                   <Link to={`/challenge/${solution.challengeId}`} state={{ editing: true, solutionId: solution.id }} className="btn btn-secondary">Edit</Link>
-                  <button className="btn btn-danger" onClick={() => handleDelete(solution.id)}>Delete</button>
+                  <button className="btn btn-danger" onClick={() => handleDelete(solution)}>Delete</button>
                 </div>
               </div>
               {constraintsById[solution.challengeId] && (
