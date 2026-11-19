@@ -194,7 +194,7 @@ export function buildShareUrl(squad: Pick<LocalSquad, 'name' | 'operators' | 'st
   params.set('name', squad.name);
   params.set('ops', squad.operators.map(gameIdToNum).join(','));
   if (squad.stage) params.set('stage', squad.stage);
-  return `${window.location.origin}/share?${params}`;
+  return `${window.location.origin}/builder?${params}`;
 }
 
 // ── Challenge share URLs ──────────────────────────────────────────────────────

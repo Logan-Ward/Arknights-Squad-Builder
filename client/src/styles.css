@@ -984,25 +984,10 @@ button.btn::-moz-focus-inner {
 .stage-dd-code { color: var(--amber); font-weight: 600; min-width: 36px; }
 .stage-dd-name { color: var(--ink-dim); }
 
-/* Shared squad page */
+/* Challenge received page container */
 .shared-page { max-width: 900px; margin: 0 auto; }
 .shared-page h2 { margin-bottom: 8px; }
-.shared-notes { color: var(--ink-dim); margin-bottom: 8px; }
-.shared-operator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--gap); margin: 16px 0; }
-.shared-actions { margin-top: 24px; }
 
-/* Challenge (squad + stage) shared view */
-.shared-challenge { margin-bottom: 16px; }
-.shared-challenge-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-  background: var(--panel);
-  border-radius: 0;
-  clip-path: var(--chamfer-14);
-  padding: 16px;
-}
 .eyebrow { font-family: var(--font-display); font-size: var(--text-11); text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-faint); margin-bottom: 4px; }
 
 /* Detach the info icon from inline text flow entirely — pin it as a corner
@@ -1086,17 +1071,6 @@ button.btn::-moz-focus-inner {
   pointer-events: none;
   clip-path: var(--chamfer-8-border);
   background: var(--edge);
-}
-.shared-challenge-text h2 { margin-bottom: 8px; }
-.shared-stage-block { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.shared-stage-code { font-size: var(--text-16); font-weight: 700; color: var(--amber); }
-.shared-stage-name { color: var(--ink); }
-.shared-stage-meta { color: var(--ink-dim); font-size: var(--text-13); }
-.shared-stage-map { max-width: 280px; border-radius: 0; object-fit: cover; flex-shrink: 0; }
-
-@media (max-width: 600px) {
-  .shared-challenge-header { flex-direction: column-reverse; }
-  .shared-stage-map { max-width: 100%; width: 100%; }
 }
 
 
@@ -1262,7 +1236,6 @@ button.btn::-moz-focus-inner {
 .modal-body { display: flex; flex-direction: column; gap: 12px; }
 
 /* Challenge received page */
-.stage-panel .shared-stage-map { width: 100%; max-width: 100%; margin-bottom: 8px; }
 .challenge-constraints-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
 .challenge-constraint-pill {
   background: var(--raised);
@@ -1287,8 +1260,6 @@ button.btn::-moz-focus-inner {
   .builder-top { flex-direction: column; }
   .stage-panel { width: 100%; }
   .squad-grid { grid-template-columns: repeat(3, 1fr); }
-  .shared-challenge-header { flex-direction: column-reverse; }
-  .shared-stage-map { max-width: 100%; width: 100%; }
 }
 
 /* ── Color & style reference (Dev Seed page) ─────────────────────────────── */

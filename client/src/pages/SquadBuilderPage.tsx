@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { operators as operatorsApi, factions as factionsApi } from '../api';
-import { addLocalSquad, updateLocalSquad, buildShareUrl, getLocalSquads } from '../lib/localSquads';
+import { addLocalSquad, updateLocalSquad, buildShareUrl, getLocalSquads, gameIdToNum } from '../lib/localSquads';
 import type { Operator, OperatorFilters } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import OperatorCard from '../components/OperatorCard';
@@ -44,17 +44,31 @@ export default function SquadBuilderPage() {
 
     const squadId = searchParams.get('squad');
     const existing = squadId ? getLocalSquads().find((s) => s.id === squadId) : undefined;
-    if (!existing) {
-      setEditingId(null);
-      setSquadIds([]);
-      setSquadName(DEFAULT_SQUAD_NAME);
-      setStage('');
+    if (existing) {
+      setEditingId(squadId);
+      setSquadIds(existing.operators);
+      setSquadName(existing.name);
+      setStage(existing.stage ?? '');
       return;
     }
-    setEditingId(squadId);
-    setSquadIds(existing.operators);
-    setSquadName(existing.name);
-    setStage(existing.stage ?? '');
+
+    // A share link (buildShareUrl) prefills a new, unsaved squad — saving it
+    // adds a copy to the recipient's own local squads.
+    setEditingId(null);
+    setSquadIds([]);
+    setSquadName(searchParams.get('name') ?? DEFAULT_SQUAD_NAME);
+    setStage(searchParams.get('stage') ?? '');
+
+    const nums = searchParams.get('ops')?.split(',').map(Number).filter(Boolean) ?? [];
+    if (!nums.length) return;
+    let cancelled = false;
+    operatorsApi.byNums(nums).then((ops) => {
+      if (cancelled) return;
+      // byNums doesn't preserve request order, so restore the shared squad's order.
+      const byNum = new Map(ops.map((op) => [gameIdToNum(op.gameId), op.gameId]));
+      setSquadIds(nums.map((n) => byNum.get(n)).filter(Boolean).slice(0, MAX_SQUAD_SIZE) as string[]);
+    }).catch(() => setError('Failed to load the shared squad'));
+    return () => { cancelled = true; };
   }, [searchParams]);
 
   const filteredOperators = allOperators.filter((op) => {

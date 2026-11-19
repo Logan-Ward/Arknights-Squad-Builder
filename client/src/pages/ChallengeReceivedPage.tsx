@@ -1,8 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
-import { challenges as challengesApi, factions as factionsApi, operators as operatorsApi, stages as stagesApi } from '../api';
-import { addLocalSolution, updateLocalSolution, getLocalSolutions, getLocalChallenges, gameIdToNum, decodeChallengeUrl, challengeUrlId } from '../lib/localSquads';
-import type { Challenge, ChallengeSlot, Operator, OperatorFilters, Stage } from '../types';
+import {
+  useParams,
+  useLocation,
+  useSearchParams,
+  Link,
+} from 'react-router-dom';
+import {
+  challenges as challengesApi,
+  factions as factionsApi,
+  operators as operatorsApi,
+  stages as stagesApi,
+} from '../api';
+import {
+  addLocalSolution,
+  updateLocalSolution,
+  getLocalSolutions,
+  getLocalChallenges,
+  buildShareUrl,
+  decodeChallengeUrl,
+  challengeUrlId,
+} from '../lib/localSquads';
+import type {
+  Challenge,
+  ChallengeSlot,
+  Operator,
+  OperatorFilters,
+  Stage,
+} from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
 import OperatorCard from '../components/OperatorCard';
@@ -24,7 +48,9 @@ const MAX_SQUAD_SIZE = 12;
 function slotName(slot: ChallengeSlot): string {
   if (slot.subclass) {
     const subclassName = SUBCLASS_DISPLAY_NAMES[slot.subclass] ?? slot.subclass;
-    return slot.operatorClass ? `${subclassName} ${slot.operatorClass}` : subclassName;
+    return slot.operatorClass
+      ? `${subclassName} ${slot.operatorClass}`
+      : subclassName;
   }
   if (slot.operatorClass) return slot.operatorClass;
   return 'Any Operator';
@@ -32,27 +58,44 @@ function slotName(slot: ChallengeSlot): string {
 
 // Rarity is displayed separately from the name — in the card's usual rarity
 // position, same as an operator's own rarity — rather than folded into it.
-function slotRarityText(slot: ChallengeSlot, fallbackRarity?: number, fallbackRarityMode?: 'exact' | 'atMost'): string {
+function slotRarityText(
+  slot: ChallengeSlot,
+  fallbackRarity?: number,
+  fallbackRarityMode?: 'exact' | 'atMost',
+): string {
   const rarity = slot.rarity ?? fallbackRarity;
-  const rarityMode = slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
+  const rarityMode =
+    slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
   if (rarity === undefined) return '';
   return rarityMode === 'atMost' ? `≤${rarity}*` : `${rarity}*`;
 }
 
-function slotLabel(slot: ChallengeSlot, fallbackRarity?: number, fallbackRarityMode?: 'exact' | 'atMost'): string {
+function slotLabel(
+  slot: ChallengeSlot,
+  fallbackRarity?: number,
+  fallbackRarityMode?: 'exact' | 'atMost',
+): string {
   const name = slotName(slot);
   const rarity = slotRarityText(slot, fallbackRarity, fallbackRarityMode);
   return rarity ? `${name} · ${rarity}` : name;
 }
 
-function matchesSlot(op: Operator, slot: ChallengeSlot, fallbackRarity?: number, fallbackRarityMode?: 'exact' | 'atMost'): boolean {
-  if (slot.operatorClass && op.operatorClass !== slot.operatorClass) return false;
+function matchesSlot(
+  op: Operator,
+  slot: ChallengeSlot,
+  fallbackRarity?: number,
+  fallbackRarityMode?: 'exact' | 'atMost',
+): boolean {
+  if (slot.operatorClass && op.operatorClass !== slot.operatorClass)
+    return false;
   if (slot.subclass && op.subclass !== slot.subclass) return false;
   const rarity = slot.rarity ?? fallbackRarity;
-  const rarityMode = slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
+  const rarityMode =
+    slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
   if (rarity !== undefined) {
-    if (rarityMode === 'atMost') { if (op.rarity > rarity) return false; }
-    else if (op.rarity !== rarity) return false;
+    if (rarityMode === 'atMost') {
+      if (op.rarity > rarity) return false;
+    } else if (op.rarity !== rarity) return false;
   }
   return true;
 }
@@ -76,47 +119,70 @@ export default function ChallengeReceivedPage() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
-  const [allFactions, setAllFactions] = useState<{ id: string; name: string }[]>([]);
+  const [allFactions, setAllFactions] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
-    operatorsApi.list().then(setAllOperators).catch(() => {});
-    factionsApi.list().then((list) => {
-      setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])));
-      setAllFactions(list);
-    }).catch(() => {});
+    operatorsApi
+      .list()
+      .then(setAllOperators)
+      .catch(() => {});
+    factionsApi
+      .list()
+      .then((list) => {
+        setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])));
+        setAllFactions(list);
+      })
+      .catch(() => {});
 
     if (encodedData) {
       try {
         const data = decodeChallengeUrl(encodedData);
-        setChallenge({ _id: challengeId!, shareId: challengeId!, createdAt: '', updatedAt: '', ...data });
+        setChallenge({
+          _id: challengeId!,
+          shareId: challengeId!,
+          createdAt: '',
+          updatedAt: '',
+          ...data,
+        });
       } catch {
         setNotFound(true);
       }
     } else if (shareId) {
-      challengesApi.get(shareId).then(setChallenge).catch(() => {
-        // No server-side record — e.g. this challenge was created anonymously
-        // (ChallengeBuilderPage only POSTs to the server when logged in), so
-        // check the local-only store before giving up.
-        const local = getLocalChallenges().find((c) => c.shareId === shareId);
-        if (local) {
-          setChallenge({ _id: local.shareId, ...local });
-        } else {
-          setNotFound(true);
-        }
-      });
+      challengesApi
+        .get(shareId)
+        .then(setChallenge)
+        .catch(() => {
+          // No server-side record — e.g. this challenge was created anonymously
+          // (ChallengeBuilderPage only POSTs to the server when logged in), so
+          // check the local-only store before giving up.
+          const local = getLocalChallenges().find((c) => c.shareId === shareId);
+          if (local) {
+            setChallenge({ _id: local.shareId, ...local });
+          } else {
+            setNotFound(true);
+          }
+        });
     }
   }, [shareId, encodedData]);
 
   useEffect(() => {
-    if (challenge?.stage) stagesApi.get(challenge.stage).then(setStage).catch(() => null);
+    if (challenge?.stage)
+      stagesApi
+        .get(challenge.stage)
+        .then(setStage)
+        .catch(() => null);
   }, [challenge]);
 
   // Legacy challenges saved before the maxRarity/minRarity → rarity/rarityMode
   // rename can come back from the API with those slots cast to `null` — treat
   // them as unconstrained ("Any Operator") slots rather than crashing, and keep them
   // in place so later slots don't shift position.
-  const requiredSlots = (challenge?.constraints.slots ?? []).map((s) => s ?? {});
+  const requiredSlots = (challenge?.constraints.slots ?? []).map(
+    (s) => s ?? {},
+  );
   const globalFaction = challenge?.constraints.faction;
   const globalArtist = challenge?.constraints.artist;
   const globalRarity = challenge?.constraints.teamRarity;
@@ -124,7 +190,10 @@ export default function ChallengeReceivedPage() {
 
   const totalSlots = useMemo(() => {
     if (!challenge) return 0;
-    return Math.max(challenge.constraints.teamSize ?? MAX_SQUAD_SIZE, requiredSlots.length);
+    return Math.max(
+      challenge.constraints.teamSize ?? MAX_SQUAD_SIZE,
+      requiredSlots.length,
+    );
   }, [challenge, requiredSlots]);
 
   // A slot is always selected: the leftmost open slot, or — once the squad is
@@ -133,14 +202,16 @@ export default function ChallengeReceivedPage() {
   const getDefaultActiveSlot = (fillsArr: (string | null)[]): number => {
     const firstEmpty = fillsArr.findIndex((f) => f === null);
     if (firstEmpty >= 0) return firstEmpty;
-    const firstUnpinned = fillsArr.findIndex((_, i) => !requiredSlots[i]?.requiredGameId);
+    const firstUnpinned = fillsArr.findIndex(
+      (_, i) => !requiredSlots[i]?.requiredGameId,
+    );
     return firstUnpinned >= 0 ? firstUnpinned : 0;
   };
 
   useEffect(() => {
     if (!challenge || !allOperators.length || !totalSlots) return;
     const initial: (string | null)[] = requiredSlots.map(
-      (s) => s.requiredGameId ?? null
+      (s) => s.requiredGameId ?? null,
     );
     while (initial.length < totalSlots) initial.push(null);
 
@@ -177,7 +248,7 @@ export default function ChallengeReceivedPage() {
 
   const filledOps = useMemo(
     () => fills.map((id) => (id ? (opById[id] ?? null) : null)),
-    [fills, opById]
+    [fills, opById],
   );
 
   const usedStars = filledOps.reduce((sum, op) => sum + (op?.rarity ?? 0), 0);
@@ -190,7 +261,8 @@ export default function ChallengeReceivedPage() {
   // picked — otherwise swapping a slot's operator for an equally-costed one
   // while already at the limit would look unaffordable when the net change
   // is actually zero.
-  const activeSlotRarity = activeSlot !== null ? (filledOps[activeSlot]?.rarity ?? 0) : 0;
+  const activeSlotRarity =
+    activeSlot !== null ? (filledOps[activeSlot]?.rarity ?? 0) : 0;
   const effectiveStarBudget = starBudget + activeSlotRarity;
 
   // Shared by the squad-grid render and the save validation below, so the two
@@ -199,17 +271,26 @@ export default function ChallengeReceivedPage() {
   // loop can place the rarity in the card's usual rarity position instead of
   // folding it into the name line.
   const slotMeta = useMemo(
-    () => Array.from({ length: totalSlots }, (_, i) => {
-      const reqSlot = requiredSlots[i] as ChallengeSlot | undefined;
-      const slot = reqSlot ?? {};
-      const isPinned = !!slot.requiredGameId;
-      const displayName = slotName(slot);
-      const rarityText = slotRarityText(slot, globalRarity, globalRarityMode);
-      const isConstrained = !isPinned && (displayName !== 'Any Operator' || !!rarityText);
-      const iconSlug = slotIconSlug(slot);
-      return { reqSlot, isPinned, displayName, rarityText, isConstrained, iconSlug };
-    }),
-    [totalSlots, requiredSlots, globalRarity, globalRarityMode]
+    () =>
+      Array.from({ length: totalSlots }, (_, i) => {
+        const reqSlot = requiredSlots[i] as ChallengeSlot | undefined;
+        const slot = reqSlot ?? {};
+        const isPinned = !!slot.requiredGameId;
+        const displayName = slotName(slot);
+        const rarityText = slotRarityText(slot, globalRarity, globalRarityMode);
+        const isConstrained =
+          !isPinned && (displayName !== 'Any Operator' || !!rarityText);
+        const iconSlug = slotIconSlug(slot);
+        return {
+          reqSlot,
+          isPinned,
+          displayName,
+          rarityText,
+          isConstrained,
+          iconSlug,
+        };
+      }),
+    [totalSlots, requiredSlots, globalRarity, globalRarityMode],
   );
 
   // No slot is required to be filled — an empty slot isn't a broken rule,
@@ -226,7 +307,9 @@ export default function ChallengeReceivedPage() {
     slotMeta.forEach((meta, i) => {
       const op = filledOps[i];
       if (op) {
-        const duplicateIndex = filledOps.findIndex((other, j) => j !== i && other?.gameId === op.gameId);
+        const duplicateIndex = filledOps.findIndex(
+          (other, j) => j !== i && other?.gameId === op.gameId,
+        );
         if (duplicateIndex !== -1) {
           // A pinned slot's corner already carries the lock badge — when the
           // duplicate is pinned-vs-user-filled, only the user-filled slot
@@ -234,23 +317,39 @@ export default function ChallengeReceivedPage() {
           // still show it when the duplicate is pinned-vs-pinned, since that
           // means the challenge itself pins the same operator twice.
           if (!(meta.isPinned && !slotMeta[duplicateIndex].isPinned)) {
-            warnings.set(i, `${op.name} is already placed in slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+            warnings.set(
+              i,
+              `${op.name} is already placed in slot ${duplicateIndex + 1} — an operator can only fill one slot.`,
+            );
           }
           return;
         }
       }
       if (meta.isPinned) return;
-      if (op && !matchesSlot(op, meta.reqSlot ?? {}, globalRarity, globalRarityMode)) {
-        const requirement = slotLabel(meta.reqSlot ?? {}, globalRarity, globalRarityMode);
-        warnings.set(i, `${op.name} doesn't satisfy this slot's ${requirement} requirement.`);
+      if (
+        op &&
+        !matchesSlot(op, meta.reqSlot ?? {}, globalRarity, globalRarityMode)
+      ) {
+        const requirement = slotLabel(
+          meta.reqSlot ?? {},
+          globalRarity,
+          globalRarityMode,
+        );
+        warnings.set(
+          i,
+          `${op.name} doesn't satisfy this slot's ${requirement} requirement.`,
+        );
       }
     });
     return warnings;
   }, [slotMeta, filledOps, globalRarity, globalRarityMode]);
 
-  const artistOptions = useMemo(() =>
-    [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) => a.localeCompare(b)),
-    [allOperators]
+  const artistOptions = useMemo(
+    () =>
+      [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) =>
+        a.localeCompare(b),
+      ),
+    [allOperators],
   );
 
   // Split out from the star-budget check below so the empty-picker hint can
@@ -261,30 +360,55 @@ export default function ChallengeReceivedPage() {
     // overflow "Any Operator" slots) falls back to `{}` so the squad-wide rarity below
     // still applies to it — only a slot with its own rarity set overrides it.
     const activeReqSlot =
-      activeSlot !== null && activeSlot < requiredSlots.length && !requiredSlots[activeSlot].requiredGameId
+      activeSlot !== null &&
+      activeSlot < requiredSlots.length &&
+      !requiredSlots[activeSlot].requiredGameId
         ? requiredSlots[activeSlot]
         : {};
 
     return allOperators.filter((op) => {
-      if (filters.operatorClass && op.operatorClass !== filters.operatorClass) return false;
+      if (filters.operatorClass && op.operatorClass !== filters.operatorClass)
+        return false;
       if (filters.rarity && op.rarity !== filters.rarity) return false;
-      if (filters.faction && !op.factions.includes(filters.faction)) return false;
+      if (filters.faction && !op.factions.includes(filters.faction))
+        return false;
       if (filters.artist && !op.artists.includes(filters.artist)) return false;
       if (filters.search) {
         const q = filters.search.toLowerCase();
-        if (!op.name.toLowerCase().includes(q) && !op.operatorClass.toLowerCase().includes(q)) return false;
+        if (
+          !op.name.toLowerCase().includes(q) &&
+          !op.operatorClass.toLowerCase().includes(q)
+        )
+          return false;
       }
-      if (activeSlot !== null && !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode)) return false;
+      if (
+        activeSlot !== null &&
+        !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode)
+      )
+        return false;
       if (fills.includes(op.gameId)) return false;
       if (globalFaction && !op.factions.includes(globalFaction)) return false;
       if (globalArtist && !op.artists.includes(globalArtist)) return false;
       return true;
     });
-  }, [allOperators, filters, activeSlot, requiredSlots, fills, globalFaction, globalArtist, globalRarity, globalRarityMode]);
+  }, [
+    allOperators,
+    filters,
+    activeSlot,
+    requiredSlots,
+    fills,
+    globalFaction,
+    globalArtist,
+    globalRarity,
+    globalRarityMode,
+  ]);
 
   const filteredOperators = useMemo(
-    () => filteredOperatorsBeforeBudget.filter((op) => effectiveStarBudget >= op.rarity),
-    [filteredOperatorsBeforeBudget, effectiveStarBudget]
+    () =>
+      filteredOperatorsBeforeBudget.filter(
+        (op) => effectiveStarBudget >= op.rarity,
+      ),
+    [filteredOperatorsBeforeBudget, effectiveStarBudget],
   );
 
   // Explains an empty picker instead of leaving the user to guess: budget is
@@ -295,11 +419,24 @@ export default function ChallengeReceivedPage() {
     if (filteredOperatorsBeforeBudget.length > 0) {
       return `You've used ${usedStars} of your ${starLimit} stars — remove an operator to free up budget before filling this slot.`;
     }
-    if (filters.search || filters.operatorClass || filters.rarity || filters.faction || filters.artist) {
+    if (
+      filters.search ||
+      filters.operatorClass ||
+      filters.rarity ||
+      filters.faction ||
+      filters.artist
+    ) {
       return 'No operators match your search filters — clear a filter to see more options.';
     }
     return "No operators satisfy this slot's requirements.";
-  }, [activeSlot, filteredOperators, filteredOperatorsBeforeBudget, filters, usedStars, starLimit]);
+  }, [
+    activeSlot,
+    filteredOperators,
+    filteredOperatorsBeforeBudget,
+    filters,
+    usedStars,
+    starLimit,
+  ]);
 
   const handleSlotClick = (i: number) => {
     if (requiredSlots[i]?.requiredGameId) return;
@@ -333,24 +470,39 @@ export default function ChallengeReceivedPage() {
     // While editing a specific solution, keep saving to that same record even
     // if the name was changed — matching by name here would either miss it
     // (renamed) or hit the wrong solution (another one sharing the new name).
-    const existing = state?.editing && state.solutionId
-      ? getLocalSolutions().find((r) => r.id === state.solutionId)
-      : getLocalSolutions().find((r) => r.challengeId === challengeId && r.name === squadName);
+    const existing =
+      state?.editing && state.solutionId
+        ? getLocalSolutions().find((r) => r.id === state.solutionId)
+        : getLocalSolutions().find(
+            (r) => r.challengeId === challengeId && r.name === squadName,
+          );
     if (existing) {
-      updateLocalSolution(existing.id, { challengeId: challengeId!, name: squadName, operators: ops, stage: challenge?.stage });
+      updateLocalSolution(existing.id, {
+        challengeId: challengeId!,
+        name: squadName,
+        operators: ops,
+        stage: challenge?.stage,
+      });
     } else {
-      addLocalSolution({ challengeId: challengeId!, name: squadName, operators: ops, stage: challenge?.stage });
+      addLocalSolution({
+        challengeId: challengeId!,
+        name: squadName,
+        operators: ops,
+        stage: challenge?.stage,
+      });
     }
     setSaved(true);
   };
 
   const handleCopyLink = () => {
     const ops = fills.filter(Boolean) as string[];
-    const params = new URLSearchParams();
-    params.set('name', squadName);
-    params.set('ops', ops.map(gameIdToNum).join(','));
-    if (challenge?.stage) params.set('stage', challenge.stage);
-    navigator.clipboard.writeText(`${window.location.origin}/share?${params}`);
+    navigator.clipboard.writeText(
+      buildShareUrl({
+        name: squadName,
+        operators: ops,
+        stage: challenge?.stage,
+      }),
+    );
     setCopied(true);
   };
 
@@ -364,7 +516,11 @@ export default function ChallengeReceivedPage() {
   }
 
   if (!challenge || !fills.length) {
-    return <div className="shared-page"><p style={{ color: 'var(--ink-dim)' }}>Loading challenge…</p></div>;
+    return (
+      <div className="shared-page">
+        <p style={{ color: 'var(--ink-dim)' }}>Loading challenge…</p>
+      </div>
+    );
   }
 
   const { constraints } = challenge;
@@ -375,18 +531,27 @@ export default function ChallengeReceivedPage() {
       <div className="builder-top">
         <div className="builder-panel">
           <BuilderHeader
-            eyebrowText={isEditingExisting ? 'Editing Solution' : 'New Solution'}
-            tooltipLabel={isEditingExisting
-              ? 'Saving will overwrite this solution’s existing save.'
-              : 'Saving will create a new solution for this challenge.'}
+            eyebrowText={
+              isEditingExisting ? 'Editing Solution' : 'New Solution'
+            }
+            tooltipLabel={
+              isEditingExisting
+                ? 'Saving will overwrite this solution’s existing save.'
+                : 'Saving will create a new solution for this challenge.'
+            }
             countLabel="Solution Squad"
             nameValue={squadName}
-            onNameChange={(v) => { setSquadName(v); setSaved(false); }}
+            onNameChange={(v) => {
+              setSquadName(v);
+              setSaved(false);
+            }}
             namePlaceholder="Squad name"
             saveLabel={saved ? 'Saved!' : 'Save'}
             saveGhostLabel="Saved!"
             onSave={handleSave}
-            saveDisabled={filledCount === 0 || slotWarnings.size > 0 || starLimitExceeded}
+            saveDisabled={
+              filledCount === 0 || slotWarnings.size > 0 || starLimitExceeded
+            }
             copyLabel={copied ? 'Copied!' : 'Copy Link'}
             copyGhostLabel="Copy Link"
             onCopyLink={handleCopyLink}
@@ -399,7 +564,13 @@ export default function ChallengeReceivedPage() {
                 return <SquadSlot key={i} index={i} disabled />;
               }
 
-              const { isPinned, isConstrained, displayName, rarityText, iconSlug } = slotMeta[i];
+              const {
+                isPinned,
+                isConstrained,
+                displayName,
+                rarityText,
+                iconSlug,
+              } = slotMeta[i];
               const filledOp = filledOps[i];
               const isActive = i === activeSlot;
 
@@ -416,10 +587,16 @@ export default function ChallengeReceivedPage() {
                   requirementIconSlug={iconSlug ?? undefined}
                   warning={slotWarnings.get(i)}
                   onClick={() => handleSlotClick(i)}
-                  onRemove={filledOp && !isPinned ? () => {
-                    setFills((prev) => prev.map((f, idx) => (idx === i ? null : f)));
-                    setSaved(false);
-                  } : undefined}
+                  onRemove={
+                    filledOp && !isPinned
+                      ? () => {
+                          setFills((prev) =>
+                            prev.map((f, idx) => (idx === i ? null : f)),
+                          );
+                          setSaved(false);
+                        }
+                      : undefined
+                  }
                 />
               );
             })}
@@ -437,7 +614,9 @@ export default function ChallengeReceivedPage() {
           <div className="challenge-constraints-readout">
             <div className="challenge-constraint-row">
               <div className="slot-field">
-                <label className={starLimitExceeded ? 'label-with-info' : undefined}>
+                <label
+                  className={starLimitExceeded ? 'label-with-info' : undefined}
+                >
                   Star Total
                   {starLimitExceeded && (
                     <InfoTooltip
@@ -448,33 +627,52 @@ export default function ChallengeReceivedPage() {
                   )}
                 </label>
                 <span className="slot-value-text">
-                  {starLimit !== undefined ? <span className="data-value">{usedStars} / {starLimit}</span> : 'No limit'}
+                  {starLimit !== undefined ? (
+                    <span className="data-value">
+                      {usedStars} / {starLimit}
+                    </span>
+                  ) : (
+                    'No limit'
+                  )}
                 </span>
               </div>
               <div className="slot-field">
                 <label>Max team size</label>
                 <span className="slot-value-text">
-                  {constraints.teamSize ? <span className="data-value">{constraints.teamSize}</span> : 'No limit'}
+                  {constraints.teamSize ? (
+                    <span className="data-value">{constraints.teamSize}</span>
+                  ) : (
+                    'No limit'
+                  )}
                 </span>
               </div>
             </div>
             <div className="slot-field">
               <label>Team rarity</label>
               <span className="slot-value-text">
-                {globalRarity !== undefined
-                  ? <span className="data-value">{globalRarityMode === 'atMost' ? '≤' : ''}{globalRarity}*</span>
-                  : 'No restriction'}
+                {globalRarity !== undefined ? (
+                  <span className="data-value">
+                    {globalRarityMode === 'atMost' ? '≤' : ''}
+                    {globalRarity}*
+                  </span>
+                ) : (
+                  'No restriction'
+                )}
               </span>
             </div>
             <div className="slot-field">
               <label>Team faction</label>
               <span className="slot-value-text">
-                {constraints.faction ? (factionNames[constraints.faction] ?? constraints.faction) : 'No restriction'}
+                {constraints.faction
+                  ? (factionNames[constraints.faction] ?? constraints.faction)
+                  : 'No restriction'}
               </span>
             </div>
             <div className="slot-field">
               <label>Team artist</label>
-              <span className="slot-value-text">{constraints.artist ?? 'No restriction'}</span>
+              <span className="slot-value-text">
+                {constraints.artist ?? 'No restriction'}
+              </span>
             </div>
           </div>
         </div>
@@ -482,18 +680,31 @@ export default function ChallengeReceivedPage() {
 
       {/* Operator picker */}
       <div className="operator-panel">
-        <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} />
+        <OperatorFilter
+          filters={filters}
+          onChange={setFilters}
+          factionOptions={allFactions}
+          artistOptions={artistOptions}
+        />
         <div className="operator-grid">
           {activeSlot === null ? (
             <p className="no-results select-slot-tip">
-              {fills.includes(null) ? 'Select a slot to see matching operators.' : 'Every slot is filled — select one to change it.'}
+              {fills.includes(null)
+                ? 'Select a slot to see matching operators.'
+                : 'Every slot is filled — select one to change it.'}
             </p>
           ) : (
             <>
               {filteredOperators.map((op) => (
-                <OperatorCard key={op.gameId} operator={op} onClick={() => handleOperatorClick(op)} />
+                <OperatorCard
+                  key={op.gameId}
+                  operator={op}
+                  onClick={() => handleOperatorClick(op)}
+                />
               ))}
-              {filteredOperators.length === 0 && <p className="no-results">{noMatchReason}</p>}
+              {filteredOperators.length === 0 && (
+                <p className="no-results">{noMatchReason}</p>
+              )}
             </>
           )}
         </div>
