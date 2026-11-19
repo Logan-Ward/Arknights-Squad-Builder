@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { challenges as challengesApi, factions as factionsApi, solutions as solutionsApi } from '../api';
 import {
   getLocalSolutions, deleteLocalSolution, markSolutionSynced, isSolutionSynced, getLocalChallenges,
-  type LocalSolution,
+  buildChallengeUrl, buildSolutionUrl, type LocalSolution,
 } from '../lib/localSquads';
 import { mergeSolutionsFromAccount } from '../lib/solutionSync';
 import { useAuth } from '../context/AuthContext';
@@ -17,8 +17,12 @@ export default function MySolutionsPage() {
   const { user } = useAuth();
   const [solutions, setSolutions] = useState<LocalSolution[]>([]);
   const [uploading, setUploading] = useState<Set<string>>(new Set());
+  const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
   const [constraintsById, setConstraintsById] = useState<Record<string, ChallengeConstraints>>({});
+  // Challenge ids the server has, so Copy Link can link them by shareId
+  // rather than encoding them (see handleCopy).
+  const [serverIds, setServerIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const loaded = getLocalSolutions();
@@ -39,18 +43,45 @@ export default function MySolutionsPage() {
     const localById = new Map(localChallenges.map((c) => [c.shareId, c]));
     const challengeIds = [...new Set(loaded.map((s) => s.challengeId))];
 
-    Promise.all(challengeIds.map((id) => {
-      const local = localById.get(id);
-      if (local) return Promise.resolve([id, local.constraints] as const);
-      return challengesApi.get(id).then((c) => [id, c.constraints] as const).catch(() => null);
-    })).then((results) => {
+    // Checks the server even for local challenges: one created while logged
+    // in exists in both places, and Copy Link prefers the server copy. The
+    // pills still prefer the local copy, which may hold unsynced edits.
+    Promise.all(challengeIds.map((id) =>
+      challengesApi.get(id)
+        .then((c) => ({ id, constraints: localById.get(id)?.constraints ?? c.constraints, onServer: true }))
+        .catch(() => {
+          const local = localById.get(id);
+          return local ? { id, constraints: local.constraints, onServer: false } : null;
+        })
+    )).then((results) => {
       const map: Record<string, ChallengeConstraints> = {};
+      const onServer = new Set<string>();
       for (const result of results) {
-        if (result) map[result[0]] = result[1];
+        if (!result) continue;
+        map[result.id] = result.constraints;
+        if (result.onServer) onServer.add(result.id);
       }
       setConstraintsById(map);
+      setServerIds(onServer);
     });
   }, [user]);
+
+  // The link needs the parent challenge to be loadable by whoever opens it:
+  // a server challenge is linked by shareId, and one only in this browser's
+  // storage is encoded into the link itself (as My Challenges' Copy Link
+  // does). Constraints having loaded for the challenge (see the effect above)
+  // means one of the two is available; a challenge from a /challenge/view?d=
+  // link was never stored, so its solutions can't be shared.
+  const canShare = (solution: LocalSolution) => Boolean(constraintsById[solution.challengeId]);
+
+  const handleCopy = (solution: LocalSolution) => {
+    const local = getLocalChallenges().find((c) => c.shareId === solution.challengeId);
+    const challengeUrl = serverIds.has(solution.challengeId) || !local
+      ? `${window.location.origin}/challenge/${solution.challengeId}`
+      : buildChallengeUrl({ name: local.name, stage: local.stage, constraints: local.constraints });
+    navigator.clipboard.writeText(buildSolutionUrl(challengeUrl, solution));
+    setCopied(solution.id);
+  };
 
   const handleDelete = (solution: LocalSolution) => {
     deleteLocalSolution(solution.id);
@@ -107,6 +138,16 @@ export default function MySolutionsPage() {
                     />
                   )}
                   <Link to={`/challenge/${solution.challengeId}`} state={{ editing: true, solutionId: solution.id }} className="btn btn-secondary">Edit</Link>
+                  <button
+                    className="btn btn-secondary btn-stable"
+                    onClick={() => handleCopy(solution)}
+                    onBlur={() => setCopied(null)}
+                    disabled={!canShare(solution)}
+                    title={canShare(solution) ? undefined : "This solution's challenge came from a link and wasn't saved, so it can't be shared"}
+                  >
+                    <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
+                    <span>{copied === solution.id ? 'Copied!' : 'Copy Link'}</span>
+                  </button>
                   <button className="btn btn-danger" onClick={() => handleDelete(solution)}>Delete</button>
                 </div>
               </div>

@@ -204,6 +204,24 @@ export function buildChallengeUrl(data: { name: string; stage?: string; constrai
   return `${window.location.origin}/challenge/view?d=${encodeURIComponent(encoded)}`;
 }
 
+/**
+ * Share link for a saved solution: the challenge's own link plus the
+ * solution's name and operators, in the same `name`/`ops` form as
+ * buildShareUrl. ChallengeReceivedPage reads them back to open the solution
+ * editor prefilled, as a new unsaved solution for whoever opens it.
+ *
+ * @param challengeUrl absolute link to the challenge itself — a
+ *   buildChallengeUrl link, or `${origin}/challenge/${shareId}`
+ */
+export function buildSolutionUrl(
+  challengeUrl: string,
+  solution: Pick<LocalSolution, 'name' | 'operators'>,
+): string {
+  const url = new URL(challengeUrl);
+  url.searchParams.set('name', solution.name);
+  url.searchParams.set('ops', solution.operators.map(gameIdToNum).join(','));
+  return url.toString();
+}
 export function decodeChallengeUrl(d: string): { name: string; stage?: string; constraints: ChallengeConstraints } {
   return JSON.parse(atob(decodeURIComponent(d)));
 }
