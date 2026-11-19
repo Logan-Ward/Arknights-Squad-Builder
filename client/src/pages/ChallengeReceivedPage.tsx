@@ -100,6 +100,16 @@ function matchesSlot(
   return true;
 }
 
+// Fills a solution's saved operators into the open slots, in order. A saved
+// solution's operators include the challenge's pinned ones, which `fills`
+// already holds, so those are skipped rather than placed a second time.
+function placeOperators(fills: (string | null)[], operators: string[]): void {
+  const toPlace = operators.filter((id) => !fills.includes(id));
+  for (let i = 0; i < fills.length && toPlace.length > 0; i++) {
+    if (fills[i] === null) fills[i] = toPlace.shift()!;
+  }
+}
+
 export default function ChallengeReceivedPage() {
   const { shareId } = useParams<{ shareId: string }>();
   const [searchParams] = useSearchParams();
@@ -227,12 +237,7 @@ export default function ChallengeReceivedPage() {
       if (existing) {
         setSquadName(existing.name);
         setIsEditingExisting(true);
-        const opsToPlace = [...existing.operators];
-        for (let i = 0; i < initial.length; i++) {
-          if (initial[i] === null && opsToPlace.length > 0) {
-            initial[i] = opsToPlace.shift() ?? null;
-          }
-        }
+        placeOperators(initial, existing.operators);
       }
     }
 
