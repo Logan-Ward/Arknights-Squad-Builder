@@ -990,7 +990,6 @@ button.btn::-moz-focus-inner {
 .shared-notes { color: var(--ink-dim); margin-bottom: 8px; }
 .shared-operator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--gap); margin: 16px 0; }
 .shared-actions { margin-top: 24px; }
-.local-squad-actions { display: flex; gap: 8px; }
 
 /* Challenge (squad + stage) shared view */
 .shared-challenge { margin-bottom: 16px; }

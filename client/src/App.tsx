@@ -7,7 +7,6 @@ import RegisterPage from './pages/RegisterPage';
 import RecoverPage from './pages/RecoverPage';
 import SquadBuilderPage from './pages/SquadBuilderPage';
 import MySquadsPage from './pages/MySquadsPage';
-import LocalSquadViewPage from './pages/LocalSquadViewPage';
 import SharedSquadPage from './pages/SharedSquadPage';
 import ChallengeBuilderPage from './pages/ChallengeBuilderPage';
 import ChallengeReceivedPage from './pages/ChallengeReceivedPage';
@@ -36,7 +35,6 @@ export default function App() {
               <Route path="/recover" element={<RecoverPage />} />
               <Route path="/builder" element={<SquadBuilderPage />} />
               <Route path="/my-squads" element={<MySquadsPage />} />
-              <Route path="/my-squads/:id" element={<LocalSquadViewPage />} />
               <Route path="/share" element={<SharedSquadPage />} />
               <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
               <Route path="/challenge/view" element={<ChallengeReceivedPage />} />

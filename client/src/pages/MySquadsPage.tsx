@@ -92,12 +92,6 @@ export default function MySquadsPage() {
                   )}
                   <button
                     className="btn btn-secondary"
-                    onClick={() => navigate(`/my-squads/${squad.id}`)}
-                  >
-                    View
-                  </button>
-                  <button
-                    className="btn btn-secondary"
                     onClick={() => navigate(`/builder?squad=${squad.id}`)}
                   >
                     Edit
