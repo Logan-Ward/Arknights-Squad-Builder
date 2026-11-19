@@ -217,15 +217,18 @@ h1, h2, h3 {
   background: var(--panel);
   border-bottom: 1px solid var(--raised);
 }
+/* Icon-only home link; sized to the 44px touch-target minimum. */
 .navbar-brand {
-  font-family: var(--font-display);
-  font-size: var(--text-16);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
   color: var(--ink);
   text-decoration: none;
 }
+.navbar-brand:hover { color: var(--amber); }
+.navbar-brand .material-symbols-sharp { font-size: var(--text-28); }
 .navbar-links {
   display: flex;
   align-items: center;

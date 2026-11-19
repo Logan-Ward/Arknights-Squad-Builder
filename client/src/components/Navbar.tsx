@@ -25,7 +25,9 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand">Arknights Squad Builder</Link>
+      <Link to="/" className="navbar-brand" aria-label="Home" title="Home">
+        <span className="material-symbols-sharp" aria-hidden="true">home</span>
+      </Link>
       <div className="navbar-links">
         <Link to="/builder">Builder</Link>
         <Link to="/my-squads">My Squads</Link>
