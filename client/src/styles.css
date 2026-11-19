@@ -455,21 +455,6 @@ button.btn::-moz-focus-inner {
 .home-subtitle { color: var(--ink-dim); max-width: 640px; margin: 0 auto 40px; }
 .home-actions { display: flex; gap: 12px; justify-content: center; }
 
-.home-section { max-width: 900px; margin: 0 auto 64px; }
-.home-section .eyebrow { text-align: center; }
-.home-section h2 { margin-bottom: 24px; }
-
-.home-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--gap); text-align: left; }
-.feature-card { background: var(--panel); padding: 16px; border-radius: 0; clip-path: var(--chamfer-14); }
-.feature-icon { display: block; font-size: var(--text-28); color: var(--amber); margin-bottom: 8px; }
-.feature-card h3 { color: var(--ink); margin-bottom: 8px; }
-.feature-card p { color: var(--ink-dim); font-size: var(--text-13); }
-
-.home-usecases { text-align: left; border-top: 1px solid var(--hairline); }
-.usecase-row { padding: 16px 0; border-bottom: 1px solid var(--hairline); }
-.usecase-row h3 { color: var(--ink); margin-bottom: 4px; }
-.usecase-row p { color: var(--ink-dim); font-size: var(--text-13); }
-
 /* Auth */
 .auth-page { display: flex; justify-content: center; padding: 40px 16px; }
 .auth-card { background: var(--panel); padding: 24px; border-radius: 0; width: 100%; max-width: 400px; clip-path: var(--chamfer-14); }
