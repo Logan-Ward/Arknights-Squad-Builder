@@ -165,6 +165,7 @@ h1, h2, h3 {
    here, or focus would show two competing indicators at once. */
 .auth-card a:focus-visible,
 .navbar-brand:focus-visible,
+.navbar-menu-toggle:focus-visible,
 .navbar-links a:focus-visible,
 .nav-dropdown-trigger:focus-visible,
 .nav-dropdown-menu a:focus-visible,
@@ -208,6 +209,7 @@ h1, h2, h3 {
 
 /* Navbar */
 .navbar {
+  position: relative; /* anchors the narrow-screen links panel below */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -311,6 +313,57 @@ h1, h2, h3 {
    chamfered ring above instead of being replaced by it. */
 .navbar-links button:focus-visible { outline: none; }
 .navbar-user { color: var(--ink-dim); font-size: var(--text-13); }
+
+/* Narrow screens: the links collapse into a full-width panel under the bar,
+   opened by .navbar-menu-toggle (Navbar.tsx). Hidden on wide screens. */
+.navbar-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.navbar-menu-toggle:hover { color: var(--amber); }
+.navbar-menu-toggle .material-symbols-sharp { font-size: var(--text-28); }
+/* Challenge links as plain panel rows; the dropdown covers them on wide screens. */
+.navbar-links .navbar-panel-only { display: none; }
+@media (max-width: 768px) {
+  .navbar { padding: 0 16px; }
+  .navbar-menu-toggle { display: inline-flex; }
+  .navbar-links { display: none; }
+  .navbar-links .nav-dropdown { display: none; }
+  .navbar-links.is-open {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 300;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 16px 16px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--raised);
+  }
+  /* Every row is a full-width, 44px-tall touch target. */
+  .navbar-links.is-open > a,
+  .navbar-links.is-open .navbar-user {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .navbar-links.is-open .navbar-user { border-top: 1px solid var(--hairline); margin-top: 8px; }
+  /* The chamfered Logout button keeps its natural width so its outline
+     doesn't stretch across the whole panel. */
+  .navbar-links.is-open button { align-self: flex-start; min-height: 44px; }
+}
 
 /* Nav dropdown */
 .nav-dropdown { position: relative; }
