@@ -504,8 +504,7 @@ button.btn::-moz-focus-inner {
 .home-page { text-align: center; padding: 64px 24px; }
 .home-hero { margin-bottom: 64px; }
 .home-hero .eyebrow { text-align: center; }
-.home-page h1 { font-size: var(--text-40); color: var(--amber); margin-bottom: 12px; }
-.home-subtitle { color: var(--ink-dim); max-width: 640px; margin: 0 auto 40px; }
+.home-page h1 { font-size: var(--text-40); color: var(--amber); margin-bottom: 40px; }
 .home-actions { display: flex; gap: 12px; justify-content: center; }
 
 /* Auth */
