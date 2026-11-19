@@ -928,6 +928,52 @@ button.btn::-moz-focus-inner {
 .squad-row-actions .btn-danger {
   min-width: 80px;
 }
+/* Touch screens: the 44px minimum touch height. The sync icon's wrapper
+   stretches to the same row height, and its icon scales with it. Link
+   buttons (<a>) and the stacked-label .btn-stable don't vertically center
+   their text the way a plain <button> does, so center it explicitly. */
+@media (pointer: coarse) {
+  .squad-row-actions .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .squad-row-actions .btn-stable { display: inline-grid; place-content: center; }
+  .squad-row-actions .sync-upload-btn-wrap { width: 44px; }
+}
+/* Phones: the buttons take their own full-width row under the name, all
+   the same width (flex: 1 1 0), which keeps the equal-width rounding
+   guarantee above. Four buttons don't fit one row at 375px, so a card with
+   four (My Challenges) wraps to a 2x2 grid instead. The sync icon leaves the
+   row and pins to the card's top-right, beside the name, so it doesn't take
+   a share of the button row. */
+@media (max-width: 600px) {
+  .squad-card { position: relative; }
+  .squad-row-actions { width: 100%; flex-wrap: nowrap; }
+  .squad-row-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 4px;
+    padding-right: 4px;
+    letter-spacing: 0.08em;
+  }
+  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) { flex-wrap: wrap; }
+  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) .btn { flex-basis: calc(50% - 4px); }
+  .squad-row-actions .sync-upload-btn-wrap {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
+  /* Keeps the name clear of the pinned icon, and tall enough that the
+     button row starts below it. */
+  .squad-card-top:has(.sync-upload-btn-wrap) .squad-card-meta {
+    min-height: 44px;
+    padding-right: 52px;
+  }
+}
 
 /* Per-item account-sync button (squads/challenges/solutions all use this same
    pair of classes — see each page's *Sync.ts merge helper and the
