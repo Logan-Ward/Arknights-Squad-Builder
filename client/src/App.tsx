@@ -5,6 +5,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import RecoverPage from './pages/RecoverPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import SquadBuilderPage from './pages/SquadBuilderPage';
 import MySquadsPage from './pages/MySquadsPage';
 import ChallengeBuilderPage from './pages/ChallengeBuilderPage';
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/recover" element={<RecoverPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/builder" element={<SquadBuilderPage />} />
               <Route path="/my-squads" element={<MySquadsPage />} />
               <Route path="/challenge/create" element={<ChallengeBuilderPage />} />

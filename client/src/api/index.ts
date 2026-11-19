@@ -19,6 +19,12 @@ export const auth = {
   me: () =>
     api.get<User>('/auth/me').then((r) => r.data),
 
+  recover: (email: string) =>
+    api.post<{ ok: true }>('/auth/recover', { email }).then((r) => r.data),
+
+  resetPassword: (token: string, password: string) =>
+    api.post<{ ok: true }>('/auth/reset-password', { token, password }).then((r) => r.data),
+
   devSeed: () =>
     api.post<{ upserted: number; users: User[] }>('/auth/dev-seed').then((r) => r.data),
 
