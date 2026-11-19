@@ -25,8 +25,11 @@ export default function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar-brand" aria-label="Home" title="Home">
-        <span className="material-symbols-sharp" aria-hidden="true">home</span>
+      {/* Full title on wide screens, home icon on narrow ones (toggled in CSS).
+          The aria-label matches the visible title so both widths share one name. */}
+      <Link to="/" className="navbar-brand" aria-label="Arknights Squad Builder">
+        <span className="navbar-brand-title" aria-hidden="true">Arknights Squad Builder</span>
+        <span className="navbar-brand-icon material-symbols-sharp" aria-hidden="true">home</span>
       </Link>
       <div className="navbar-links">
         <Link to="/builder">Builder</Link>

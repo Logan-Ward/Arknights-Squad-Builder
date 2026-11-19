@@ -217,7 +217,8 @@ h1, h2, h3 {
   background: var(--panel);
   border-bottom: 1px solid var(--raised);
 }
-/* Icon-only home link; sized to the 44px touch-target minimum. */
+/* Home link: full title on wide screens, swapped for an icon at ≤768px
+   (see the media query below). Sized to the 44px touch-target minimum. */
 .navbar-brand {
   display: inline-flex;
   align-items: center;
@@ -228,7 +229,20 @@ h1, h2, h3 {
   text-decoration: none;
 }
 .navbar-brand:hover { color: var(--amber); }
-.navbar-brand .material-symbols-sharp { font-size: var(--text-28); }
+.navbar-brand-title {
+  font-family: var(--font-display);
+  font-size: var(--text-16);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+/* Scoped under .navbar-brand to outrank the later .material-symbols-sharp
+   rule, which would otherwise force display: inline-block. */
+.navbar-brand .navbar-brand-icon { display: none; font-size: var(--text-28); }
+@media (max-width: 768px) {
+  .navbar-brand .navbar-brand-title { display: none; }
+  .navbar-brand .navbar-brand-icon { display: inline-block; }
+}
 .navbar-links {
   display: flex;
   align-items: center;
