@@ -12,3 +12,6 @@ CLAUDE.md
 operator_sample.json
 stage_test/
 HellaApiReadMe.md
+
+# Personal deployment notes, kept local
+DEPLOY_CHECKLIST.md
