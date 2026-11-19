@@ -78,7 +78,7 @@ export default function MySquadsPage() {
             <div key={squad.id} className="squad-card">
               <div className="squad-card-top">
                 <div className="squad-card-meta">
-                  <strong className="squad-card-name">{squad.name}</strong>
+                  <strong className="squad-card-name" title={squad.name}>{squad.name}</strong>
                   {squad.stage && <span className="squad-stage">{squad.stage}</span>}
                 </div>
                 <div className="squad-row-actions">

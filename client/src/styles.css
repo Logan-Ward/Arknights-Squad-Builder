@@ -897,9 +897,29 @@ button.btn::-moz-focus-inner {
   flex-wrap: wrap;
   gap: 8px;
 }
-.squad-card-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.squad-card-name { font-size: var(--text-16); }
+/* Name and stage code share one line. A long name is cut off with an
+   ellipsis instead of widening the card (side scroll) or pushing the stage
+   code onto its own line. min-width: 0 on both the meta row and the name lets
+   them shrink below their text width; the name's overflow: hidden then clips
+   at its own box, so the ellipsis stays inside the card's padding (and, on
+   phones, clear of the pinned sync icon via the meta's padding-right). */
+.squad-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.squad-card-name {
+  font-size: var(--text-16);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .squad-stage {
+  flex-shrink: 0;
+  white-space: nowrap;
   background: var(--raised);
   color: var(--amber);
   font-size: var(--text-13);

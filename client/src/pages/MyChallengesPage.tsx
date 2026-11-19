@@ -86,7 +86,7 @@ export default function MyChallengesPage() {
               <div key={c.shareId} className="squad-card">
                 <div className="squad-card-top">
                   <div className="squad-card-meta">
-                    <strong className="squad-card-name">{c.name}</strong>
+                    <strong className="squad-card-name" title={c.name}>{c.name}</strong>
                     {c.stage && <span className="squad-stage">{c.stage}</span>}
                   </div>
                   <div className="squad-row-actions">

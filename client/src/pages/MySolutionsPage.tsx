@@ -94,7 +94,7 @@ export default function MySolutionsPage() {
             <div key={solution.id} className="squad-card">
               <div className="squad-card-top">
                 <div className="squad-card-meta">
-                  <strong className="squad-card-name">{solution.name}</strong>
+                  <strong className="squad-card-name" title={solution.name}>{solution.name}</strong>
                   {solution.stage && <span className="squad-stage">{solution.stage}</span>}
                 </div>
                 <div className="squad-row-actions">
