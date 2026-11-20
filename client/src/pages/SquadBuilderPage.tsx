@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { operators as operatorsApi, factions as factionsApi } from '../api';
 import { addLocalSquad, updateLocalSquad, buildShareUrl, getLocalSquads, gameIdToNum } from '../lib/localSquads';
@@ -8,6 +8,7 @@ import OperatorCard from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import SquadSlot from '../components/SquadSlot';
 import StageSelector from '../components/StageSelector';
+import SquadStrip from '../components/SquadStrip';
 
 const MAX_SQUAD_SIZE = 12;
 const DEFAULT_SQUAD_NAME = 'My Squad';
@@ -145,10 +146,13 @@ export default function SquadBuilderPage() {
     setCopied(true);
   };
 
+  // SquadStrip's tap target: back up to the full squad grid.
+  const squadPanelRef = useRef<HTMLDivElement>(null);
+
   return (
     <div className="builder-page squad-builder-page">
       <div className="builder-top">
-        <div className="builder-panel">
+        <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
             eyebrowText={editingId ? 'Editing Squad' : 'New Squad'}
             tooltipLabel={editingId
@@ -191,6 +195,10 @@ export default function SquadBuilderPage() {
       </div>
 
       <div className="operator-panel">
+        <SquadStrip
+          slots={Array.from({ length: MAX_SQUAD_SIZE }, (_, i) => squadOperators[i])}
+          onClick={() => squadPanelRef.current?.scrollIntoView({ block: 'start' })}
+        />
         <OperatorFilter
           filters={filters}
           onChange={setFilters}
