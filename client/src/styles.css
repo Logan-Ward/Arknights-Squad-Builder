@@ -1485,8 +1485,26 @@ button.btn::-moz-focus-inner {
     inset: -12px;
   }
 }
-@media (pointer: coarse) and (max-width: 600px) {
+/* Compact slots start at 768px (see above), where the remove X is 24px. */
+@media (pointer: coarse) and (max-width: 768px) {
   .squad-grid button.slot-remove::before { inset: -10px; }
+}
+/* Challenge Builder controls on touch screens. The rarity pencil and the
+   rarity popup's close X keep their look; ::before extends the tap area. */
+@media (pointer: coarse) {
+  .slot-select, .slot-text-input, .slot-number-input { min-height: 44px; }
+  .slide-toggle { min-height: 44px; }
+  .slot-edit-rarity::before {
+    content: '';
+    position: absolute;
+    inset: -14px -13px;
+  }
+  .slot-editor-remove { position: relative; }
+  .slot-editor-remove::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
 }
 
 /* SquadStrip (phones only): pinned to the top of the scroll area while the
