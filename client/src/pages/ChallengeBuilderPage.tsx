@@ -10,9 +10,11 @@ import InfoTooltip from '../components/InfoTooltip';
 import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import StageSelector from '../components/StageSelector';
+import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import { CLASS_ICONS, SUBCLASS_DISPLAY_NAMES, subclassToSlug, slotIconSlug, rarityLabel } from '../components/SlotCard';
 
 const MAX_CHALLENGE_SLOTS = 12;
+const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 const CLASSES: OperatorClass[] = [
   'Vanguard', 'Guard', 'Defender', 'Sniper', 'Caster', 'Medic', 'Supporter', 'Specialist',
@@ -570,6 +572,25 @@ export default function ChallengeBuilderPage() {
 
   const numTeamSize = teamSize !== '' ? Number(teamSize) : 0;
   const displaySlotCount = MAX_CHALLENGE_SLOTS;
+
+  // SquadStrip mirrors the grid in miniature: a pinned operator's avatar, a
+  // class/subclass icon, a rarity-only slot's label, or empty for an "Any
+  // Operator" slot.
+  const squadPanelRef = useRef<HTMLDivElement>(null);
+  const usableSlotCount = numTeamSize > 0 ? Math.min(numTeamSize, MAX_CHALLENGE_SLOTS) : MAX_CHALLENGE_SLOTS;
+  const stripCells: StripCell[] = Array.from({ length: displaySlotCount }, (_, i) => {
+    if (i >= usableSlotCount) return { disabled: true };
+    const slot = slots[i];
+    if (!slot) return {};
+    if (slot.requiredGameId) {
+      return { content: <img src={`${AVATAR_BASE}/${slot.requiredGameId}.png`} alt="" /> };
+    }
+    const iconSlug = slotIconSlug(slot);
+    if (iconSlug) return { content: <span className={`ak ak-regular ak-${iconSlug}`} /> };
+    const rarity = rarityLabel(slot);
+    return { content: rarity ? <span className="data-value">{rarity}</span> : undefined };
+  });
+  const constrainedCount = slots.slice(0, usableSlotCount).filter(hasConstraint).length;
   // A slot not yet in `slots[]` is still a real, editable "Any Operator" slot
   // — it just hasn't had a rarity set yet — so fall back to `{}` rather than
   // null, keeping the rarity modal open for it like any other slot.
@@ -579,7 +600,7 @@ export default function ChallengeBuilderPage() {
     <div className="builder-page challenge-builder-page">
       {/* ── top: slot grid + stage/constraints ── */}
       <div className="builder-top">
-        <div className="builder-panel">
+        <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
             eyebrowText={editShareId ? 'Editing Challenge' : 'New Challenge'}
             tooltipLabel={editShareId
@@ -606,7 +627,7 @@ export default function ChallengeBuilderPage() {
                 if (slot?.requiredGameId) {
                   const op = opById[slot.requiredGameId];
                   const displayName = op?.name ?? slot.requiredGameId.replace(/^char_\d+_/, '');
-                  const avatarUrl = `https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar/${slot.requiredGameId}.png`;
+                  const avatarUrl = `${AVATAR_BASE}/${slot.requiredGameId}.png`;
                   const infeasible = infeasibleSlots.get(i);
                   const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
                   return (
@@ -878,6 +899,13 @@ export default function ChallengeBuilderPage() {
 
       {/* ── bottom: constraint picker ── */}
       <div className="operator-panel">
+        <SquadStrip
+          cells={stripCells}
+          count={`${constrainedCount}/${usableSlotCount}`}
+          label={`Challenge squad: ${constrainedCount} of ${usableSlotCount} slots constrained`}
+          activeIndex={selectedSlotIndex}
+          onClick={() => squadPanelRef.current?.scrollIntoView({ block: 'start' })}
+        />
         <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} showClasses={showClasses} onShowClassesChange={setShowClasses} />
         <div className="operator-grid">
           {noSlotToFill ? (

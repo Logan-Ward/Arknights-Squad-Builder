@@ -196,7 +196,11 @@ export default function SquadBuilderPage() {
 
       <div className="operator-panel">
         <SquadStrip
-          slots={Array.from({ length: MAX_SQUAD_SIZE }, (_, i) => squadOperators[i])}
+          cells={Array.from({ length: MAX_SQUAD_SIZE }, (_, i) => ({
+            content: squadOperators[i]?.imageUrl && <img src={squadOperators[i].imageUrl} alt="" />,
+          }))}
+          count={`${squadIds.length}/${MAX_SQUAD_SIZE}`}
+          label={`Squad: ${squadIds.length} of ${MAX_SQUAD_SIZE} filled`}
           onClick={() => squadPanelRef.current?.scrollIntoView({ block: 'start' })}
         />
         <OperatorFilter
