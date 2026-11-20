@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   useParams,
   useLocation,
@@ -34,6 +34,7 @@ import InfoTooltip from '../components/InfoTooltip';
 import OperatorCard from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import SquadSlot from '../components/SquadSlot';
+import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import StageSelector from '../components/StageSelector';
 import { SUBCLASS_DISPLAY_NAMES, slotIconSlug } from '../components/SlotCard';
 
@@ -458,6 +459,18 @@ export default function ChallengeReceivedPage() {
     starLimit,
   ]);
 
+  // SquadStrip mirrors the grid in miniature: a placed operator's avatar,
+  // else the slot's requirement (class/subclass icon or rarity), else empty.
+  const squadPanelRef = useRef<HTMLDivElement>(null);
+  const stripCells: StripCell[] = Array.from({ length: MAX_SQUAD_SIZE }, (_, i) => {
+    if (i >= totalSlots) return { disabled: true };
+    const op = filledOps[i];
+    if (op) return { content: <img src={op.imageUrl} alt="" /> };
+    const { iconSlug, rarityText } = slotMeta[i];
+    if (iconSlug) return { content: <span className={`ak ak-regular ak-${iconSlug}`} /> };
+    return { content: rarityText ? <span className="data-value">{rarityText}</span> : undefined };
+  });
+
   const handleSlotClick = (i: number) => {
     if (requiredSlots[i]?.requiredGameId) return;
     setActiveSlot((prev) => (prev === i ? null : i));
@@ -554,7 +567,7 @@ export default function ChallengeReceivedPage() {
   return (
     <div className="builder-page challenge-received-page">
       <div className="builder-top">
-        <div className="builder-panel">
+        <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
             eyebrowText={
               isEditingExisting ? 'Editing Solution' : 'New Solution'
@@ -705,6 +718,13 @@ export default function ChallengeReceivedPage() {
 
       {/* Operator picker */}
       <div className="operator-panel">
+        <SquadStrip
+          cells={stripCells}
+          count={`${filledCount}/${totalSlots}`}
+          label={`Solution: ${filledCount} of ${totalSlots} slots filled`}
+          activeIndex={activeSlot}
+          onClick={() => squadPanelRef.current?.scrollIntoView({ block: 'start' })}
+        />
         <OperatorFilter
           filters={filters}
           onChange={setFilters}
