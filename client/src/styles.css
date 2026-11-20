@@ -575,6 +575,24 @@ button.btn::-moz-focus-inner {
    right up against the preceding "?" character. */
 .auth-card a { color: var(--ink); margin-left: 4px; }
 .auth-card a:hover { text-decoration-color: var(--amber); }
+/* Touch screens: the 44px touch-target minimum. Fields grow to 44px; the
+   text links keep their look, and an invisible ::before extends their tap
+   area to 44px tall. */
+@media (pointer: coarse) {
+  .auth-form input, .auth-form select { min-height: 44px; }
+  .auth-card a { position: relative; }
+  .auth-card a::before {
+    content: '';
+    position: absolute;
+    inset: -14px -4px;
+  }
+}
+/* Phones: the link gets its own line under the prompt rather than wrapping
+   there unpredictably, and without the left margin, which only spaces it
+   from the prompt on the same line. */
+@media (max-width: 600px) {
+  .auth-card a { display: table; margin-left: 0; }
+}
 
 /* Builder layout */
 .builder-page { display: flex; flex-direction: column; gap: 16px; }
