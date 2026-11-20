@@ -1455,6 +1455,33 @@ button.btn::-moz-focus-inner {
   .operator-filter .slide-toggle { grid-column: 1 / -1; }
 }
 
+/* Builders on touch screens: the 44px touch-target minimum. Icon buttons
+   keep their look; an invisible ::before extends their tappable area. */
+@media (pointer: coarse) {
+  .squad-action-btns .btn { min-height: 44px; }
+  .squad-action-btns .btn-stable { place-content: center; }
+  .filter-search, .filter-select { height: 44px; }
+  .stage-search-input { min-height: 44px; }
+  /* The clear button fills the input's full height at its right edge. */
+  .filter-search-clear { right: 0; width: 44px; height: 44px; }
+  .filter-search, .stage-search-input { padding-right: 44px; }
+  button.slot-remove::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  /* Corner badges inside a squad slot keep their own size, since a larger
+     area would swallow taps meant for the (clickable) slot itself. */
+  .info-tooltip:not(.slot-warning):not(.slot-locked) .info-tooltip-trigger { position: relative; }
+  .info-tooltip:not(.slot-warning):not(.slot-locked) .info-tooltip-trigger::before {
+    content: '';
+    position: absolute;
+    inset: -12px;
+  }
+}
+@media (pointer: coarse) and (max-width: 600px) {
+  .squad-grid button.slot-remove::before { inset: -10px; }
+}
 
 /* ── Color & style reference (Dev Seed page) ─────────────────────────────── */
 .color-ref-page { margin-top: 64px; display: flex; flex-direction: column; gap: 40px; }
