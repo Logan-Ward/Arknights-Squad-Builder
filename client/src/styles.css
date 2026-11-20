@@ -499,6 +499,18 @@ button.btn::-moz-focus-inner {
 .btn-stable { display: inline-grid; }
 .btn-stable > * { grid-area: 1 / 1; }
 .btn-stable-ghost { visibility: hidden; }
+/* Touch screens: every button meets the 44px touch-target minimum. Link
+   buttons (<a>) and the stacked-label .btn-stable don't vertically center
+   their text the way a plain <button> does, so center it explicitly. */
+@media (pointer: coarse) {
+  .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .btn-stable { display: inline-grid; place-content: center; }
+}
 
 /* Main layout — this is the sole scroll container; the page itself doesn't
    scroll (see html, body above), so its scrollbar sits flush against the
@@ -956,18 +968,9 @@ button.btn::-moz-focus-inner {
 .squad-row-actions .btn-danger {
   min-width: 80px;
 }
-/* Touch screens: the 44px minimum touch height. The sync icon's wrapper
-   stretches to the same row height, and its icon scales with it. Link
-   buttons (<a>) and the stacked-label .btn-stable don't vertically center
-   their text the way a plain <button> does, so center it explicitly. */
+/* Touch screens: the sync icon's wrapper matches the buttons' 44px touch
+   height (see .btn), and its icon scales with it. */
 @media (pointer: coarse) {
-  .squad-row-actions .btn {
-    min-height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .squad-row-actions .btn-stable { display: inline-grid; place-content: center; }
   .squad-row-actions .sync-upload-btn-wrap { width: 44px; }
 }
 /* Phones: the buttons take their own full-width row under the name, all
@@ -1467,8 +1470,6 @@ button.btn::-moz-focus-inner {
 /* Builders on touch screens: the 44px touch-target minimum. Icon buttons
    keep their look; an invisible ::before extends their tappable area. */
 @media (pointer: coarse) {
-  .squad-action-btns .btn { min-height: 44px; }
-  .squad-action-btns .btn-stable { place-content: center; }
   .filter-search, .filter-select { height: 44px; }
   .stage-search-input { min-height: 44px; }
   /* The clear button fills the input's full height at its right edge. */
