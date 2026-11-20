@@ -1378,7 +1378,83 @@ button.btn::-moz-focus-inner {
      each panel to its content's width instead of the full row. */
   .builder-top { flex-direction: column; align-items: stretch; }
   .stage-panel { width: 100%; }
+  /* Stacked, the empty 16:9 map box is just a tall blank block above the
+     search; it appears once a stage is picked. */
+  .stage-display-empty { display: none; }
 }
+
+/* Builders below 768px (shared by all three builders). */
+@media (max-width: 768px) {
+  /* Compact squad slots, still 6 across down to 601px (4 below that):
+     names cap at two lines; class, stars and corner badges shrink to fit a
+     64–100px slot without the 6-star rating wrapping. */
+  .squad-grid { gap: 8px; }
+  .squad-grid .operator-card { padding: 4px; }
+  .squad-grid .operator-name {
+    font-size: var(--text-11);
+    height: 2.4em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  .squad-grid .operator-class,
+  .squad-grid .operator-rarity {
+    font-size: var(--text-11);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .squad-grid .operator-rarity .material-symbols-sharp { font-size: 11px; }
+  .squad-grid .operator-rarity .material-symbols-sharp + .material-symbols-sharp { margin-left: -3px; }
+  .squad-grid .slot-remove,
+  .squad-grid .slot-warning.info-tooltip,
+  .squad-grid .slot-warning .info-tooltip-trigger { width: 24px; height: 24px; }
+  .squad-grid .slot-remove { top: 2px; right: 2px; }
+  .squad-grid .slot-remove.slot-locked,
+  .squad-grid .slot-warning.info-tooltip { top: 2px; left: 2px; }
+  .squad-grid .slot-remove .material-symbols-sharp,
+  .squad-grid .slot-warning .info-tooltip-trigger .material-symbols-sharp { font-size: var(--text-20); }
+}
+
+/* Builders on phones (Squad Builder, Challenge Builder, Solution editor all
+   share these classes). */
+@media (max-width: 600px) {
+  /* Header: title on its own row, then Save / Copy Link sharing a row. */
+  .squad-header { flex-wrap: wrap; gap: 8px; }
+  .squad-header > :first-child { flex: 1 1 100%; }
+  .squad-action-btns { flex: 1 1 100%; }
+  .squad-action-btns .btn { flex: 1 1 0; min-width: 0; }
+
+  /* Squad slots: 4 across so all 12 fit in three short rows (the compact
+     slot styling itself starts at 768px, above). */
+  .squad-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  /* Operator picker: 3 across instead of 2, names capped at two lines. */
+  .operator-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .operator-grid .operator-card { padding: 4px; }
+  .operator-grid .operator-name {
+    height: 2.4em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+  /* The Squad Builder hides every card's class, so its reserved (invisible)
+     class row is just a blank gap here. The other builders show the class on
+     some cards, so they keep the row for alignment across a grid row. */
+  .squad-builder-page .operator-class-hidden { display: none; }
+
+  /* Filters: search on its own row, the dropdowns in an even 2-column grid
+     instead of wrapping to whatever width each happens to need. */
+  .operator-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .operator-filter .filter-search-wrap { grid-column: 1 / -1; min-width: 0; }
+  .operator-filter .filter-select { width: 100%; min-width: 0; }
+  .operator-filter .slide-toggle { grid-column: 1 / -1; }
+}
+
 
 /* ── Color & style reference (Dev Seed page) ─────────────────────────────── */
 .color-ref-page { margin-top: 64px; display: flex; flex-direction: column; gap: 40px; }

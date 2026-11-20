@@ -122,7 +122,10 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
       )}
       <div className="operator-info">
         <span className="operator-name">{operator ? operator.name : (requirementLabel ?? `Slot ${index + 1}`)}</span>
-        <span className="operator-class" style={operator && !hideClass ? undefined : { visibility: 'hidden' }}>
+        <span
+          className={`operator-class${operator && !hideClass ? '' : ' operator-class-hidden'}`}
+          style={operator && !hideClass ? undefined : { visibility: 'hidden' }}
+        >
           {operator && !hideClass ? operator.operatorClass : 'x'}
         </span>
         <span

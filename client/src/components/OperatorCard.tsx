@@ -63,7 +63,7 @@ export default function OperatorCard({ operator, selected, onClick, hideClass }:
       )}
       <div className="operator-info">
         <span className="operator-name">{operator.name}</span>
-        <span className="operator-class" style={hideClass ? { visibility: 'hidden' } : undefined}>{hideClass ? 'x' : operator.operatorClass}</span>
+        <span className={`operator-class${hideClass ? ' operator-class-hidden' : ''}`} style={hideClass ? { visibility: 'hidden' } : undefined}>{hideClass ? 'x' : operator.operatorClass}</span>
         <span className="operator-rarity" aria-label={`${operator.rarity}-star rarity`}>
           <RarityStars rarity={operator.rarity} />
         </span>

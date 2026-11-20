@@ -111,7 +111,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
 
   return (
     <div ref={wrapRef} className="stage-section">
-      <div className="stage-display">
+      <div className={`stage-display${selected ? '' : ' stage-display-empty'}`}>
         {selected && !mapImgFailed ? (
           <img
             src={`${MAP_BASE}/${selected.stageId}.png`}
