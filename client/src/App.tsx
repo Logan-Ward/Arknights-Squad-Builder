@@ -13,6 +13,7 @@ import ChallengeReceivedPage from './pages/ChallengeReceivedPage';
 import MyChallengesPage from './pages/MyChallengesPage';
 import MySolutionsPage from './pages/MySolutionsPage';
 import DevSeedPage from './pages/DevSeedPage';
+import NotFoundPage from './pages/NotFoundPage';
 import './styles.css';
 
 export default function App() {
@@ -42,6 +43,7 @@ export default function App() {
               <Route path="/challenges/my" element={<MyChallengesPage />} />
               <Route path="/challenges/solutions" element={<MySolutionsPage />} />
               <Route path="/dev/seed" element={<DevSeedPage />} />
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>
         </main>
