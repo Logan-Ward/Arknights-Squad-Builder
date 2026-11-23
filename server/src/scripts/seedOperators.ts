@@ -1,14 +1,16 @@
 /**
- * Fetches all operators from the HellaAPI and seeds the local MongoDB via
- * the /api/operators/seed endpoint. Requires the server to be running.
+ * Fetches all operators from the HellaAPI and upserts them into MongoDB by
+ * gameId. Connects to the database directly (see seedDb.ts), so the server
+ * doesn't need to be running.
  *
- * Usage: npx ts-node-dev --transpile-only src/scripts/seedOperators.ts
+ * Usage: npm run seed:operators --workspace=server
  */
 
-import type { OperatorClass } from '../models/Operator';
+import mongoose from 'mongoose';
+import Operator, { type IOperator, type OperatorClass } from '../models/Operator';
+import { connectSeedDb, describeUpsert } from './seedDb';
 
 const HELLA_BASE = 'https://awedtan.ca/api';
-const SEED_ENDPOINT = process.env.SEED_URL ?? 'http://localhost:5000/api/operators/seed';
 
 const PROFESSION_MAP: Record<string, OperatorClass> = {
   PIONEER: 'Vanguard',
@@ -97,6 +99,13 @@ function mapOperator(doc: HellaOperatorDoc) {
   };
 }
 
+type MappedOperator = ReturnType<typeof mapOperator>;
+
+/** Drops operators HellaAPI returned incomplete; narrows rarity to the model's 1-6. */
+function isComplete(op: MappedOperator): op is MappedOperator & { rarity: IOperator['rarity'] } {
+  return Boolean(op.name && op.operatorClass) && op.rarity >= 1 && op.rarity <= 6;
+}
+
 async function main() {
   const docs = await fetchAllOperators();
   console.log(`Received ${docs.length} documents from HellaAPI`);
@@ -110,23 +119,22 @@ async function main() {
   const operators = playable
     .filter((doc) => !doc.value.data?.isNotObtainable)
     .map(mapOperator)
-    .filter((op) => op.name && op.operatorClass && op.rarity >= 1); // drop incomplete
+    .filter(isComplete);
 
   console.log(`\nMapped ${operators.length} obtainable operators`);
 
-  const res = await fetch(SEED_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ operators }),
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Seed endpoint returned ${res.status}: ${text}`);
+  await connectSeedDb();
+  try {
+    const result = await Operator.bulkWrite(
+      operators.map((op) => ({
+        updateOne: { filter: { gameId: op.gameId }, update: { $set: op }, upsert: true },
+      })),
+      { ordered: false }
+    );
+    console.log(describeUpsert('Operators', result));
+  } finally {
+    await mongoose.disconnect();
   }
-
-  const result = await res.json() as { upserted: number };
-  console.log(`Seeded ${result.upserted} operators into MongoDB`);
 }
 
 main().catch((err) => {

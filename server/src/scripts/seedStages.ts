@@ -1,12 +1,16 @@
 /**
- * Fetches all stages from the HellaAPI and seeds MongoDB via
- * the /api/stages/seed endpoint. Requires the server to be running.
+ * Fetches all stages from the HellaAPI and upserts them into MongoDB by
+ * stageId. Connects to the database directly (see seedDb.ts), so the server
+ * doesn't need to be running.
  *
  * Usage: npm run seed:stages --workspace=server
  */
 
+import mongoose from 'mongoose';
+import Stage from '../models/Stage';
+import { connectSeedDb, describeUpsert } from './seedDb';
+
 const HELLA_BASE = 'https://awedtan.ca/api';
-const SEED_ENDPOINT = process.env.SEED_URL ?? 'http://localhost:5000/api/stages/seed';
 
 interface HellaStageDoc {
   canon: string;
@@ -56,7 +60,7 @@ async function main() {
   // HellaAPI resends some stages as identical duplicate documents; dedupe by
   // stageId (the true unique identifier - unlike `code`, which multiple
   // stage types can share, e.g. "TR-1" for both a MAIN stage and a
-  // CLIMB_TOWER stage) before seeding so upserts can't race on the same key.
+  // CLIMB_TOWER stage) before seeding so the bulk write never sends two upserts for the same key.
   const stagesById = new Map<string, ReturnType<typeof mapStage>>();
   for (const doc of docs) {
     if (!doc.value?.[0]?.excel?.code) continue;
@@ -67,19 +71,18 @@ async function main() {
 
   console.log(`Mapped ${stages.length} unique stages`);
 
-  const res = await fetch(SEED_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ stages }),
-  });
-
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Seed endpoint returned ${res.status}: ${text}`);
+  await connectSeedDb();
+  try {
+    const result = await Stage.bulkWrite(
+      stages.map((stage) => ({
+        updateOne: { filter: { stageId: stage.stageId }, update: { $set: stage }, upsert: true },
+      })),
+      { ordered: false }
+    );
+    console.log(describeUpsert('Stages', result));
+  } finally {
+    await mongoose.disconnect();
   }
-
-  const result = await res.json() as { upserted: number };
-  console.log(`Seeded ${result.upserted} stages into MongoDB`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

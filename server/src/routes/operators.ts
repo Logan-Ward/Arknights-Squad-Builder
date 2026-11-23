@@ -37,25 +37,4 @@ router.get('/:gameId', async (req: Request, res: Response) => {
   }
 });
 
-// Admin-only: seed/upsert operators (no full auth system for now, just for setup)
-router.post('/seed', async (req: Request, res: Response) => {
-  const { operators } = req.body;
-  if (!Array.isArray(operators)) {
-    res.status(400).json({ error: 'operators must be an array' });
-    return;
-  }
-
-  try {
-    const results = await Promise.all(
-      operators.map((op) =>
-        Operator.findOneAndUpdate({ gameId: op.gameId }, op, { upsert: true, new: true })
-      )
-    );
-    res.json({ upserted: results.length });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-});
-
 export default router;
