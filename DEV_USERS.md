@@ -5,6 +5,9 @@ Created by the "Seed Dev Users" button on `/dev/seed`, which calls
 username, so re-running the seed is safe and just resets the password
 hash on existing accounts.
 
+Both user endpoints return 404 unless `ENABLE_DEV_ROUTES=true` is set in
+the root `.env`. Leave it unset in production.
+
 All accounts share the same password.
 
 | Username      | Email                                        | Password      |

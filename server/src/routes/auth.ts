@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
@@ -195,10 +195,20 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
+/**
+ * Gate for the dev-only routes below: they 404 unless ENABLE_DEV_ROUTES=true.
+ * Opt-in rather than keyed off NODE_ENV so a deploy that forgets an env var
+ * fails safe instead of exposing an account wipe. Checked per request, not at
+ * registration, because this module is imported before index.ts loads .env.
+ */
+function devRoutesOnly(_req: Request, res: Response, next: NextFunction) {
+  if (process.env.ENABLE_DEV_ROUTES === 'true') return next();
+  res.status(404).json({ error: 'Not found' });
+}
+
 // Dev-only: upsert the fixed DEV_SEED_USERS roster (see DEV_USERS.md). No
-// auth, matching the other seed endpoints (operators/stages) — this app has
-// no admin auth system, just setup/dev routes gated by obscurity for now.
-router.post('/dev-seed', async (_req: Request, res: Response) => {
+// auth beyond the devRoutesOnly gate; this app has no admin accounts.
+router.post('/dev-seed', devRoutesOnly, async (_req: Request, res: Response) => {
   try {
     const passwordHash = await bcrypt.hash(DEV_SEED_PASSWORD, 12);
     const users = await Promise.all(
@@ -218,7 +228,7 @@ router.post('/dev-seed', async (_req: Request, res: Response) => {
 });
 
 // Dev-only: delete every user in the database, seeded or not.
-router.delete('/dev-clear', async (_req: Request, res: Response) => {
+router.delete('/dev-clear', devRoutesOnly, async (_req: Request, res: Response) => {
   try {
     const result = await User.deleteMany({});
     res.json({ deleted: result.deletedCount });
