@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import crypto from 'crypto';
 import Challenge from '../models/Challenge';
 import { requireAuth, AuthRequest } from '../middleware/auth';
+import { challengeCreateLimiter } from '../middleware/security';
 
 const router = Router();
 
@@ -15,7 +16,7 @@ function hasInvalidSlot(constraints: { slots?: unknown }): boolean {
   );
 }
 
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', challengeCreateLimiter, async (req: Request, res: Response) => {
   const { name, stage, constraints } = req.body;
 
   if (!name?.trim()) {

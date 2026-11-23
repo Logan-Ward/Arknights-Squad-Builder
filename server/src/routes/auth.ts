@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { sendMail } from '../lib/mailer';
 import { requireAuth, AuthRequest } from '../middleware/auth';
+import { loginLimiter, accountLimiter } from '../middleware/security';
 import { jwtSecret } from '../lib/config';
 
 const router = Router();
@@ -42,7 +43,7 @@ function signToken(userId: unknown, sessionDuration: unknown): string {
   return jwt.sign({ userId }, jwtSecret(), options as jwt.SignOptions);
 }
 
-router.post('/register', async (req: Request, res: Response) => {
+router.post('/register', accountLimiter, async (req: Request, res: Response) => {
   const { username, email, password, sessionDuration } = req.body;
   if (!username || !email || !password) {
     res.status(400).json({ error: 'Username, email, and password are required' });
@@ -72,7 +73,7 @@ router.post('/register', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/login', async (req: Request, res: Response) => {
+router.post('/login', loginLimiter, async (req: Request, res: Response) => {
   const { username, password, sessionDuration } = req.body;
   if (!username || !password) {
     res.status(400).json({ error: 'Username and password are required' });
@@ -98,7 +99,7 @@ router.post('/login', async (req: Request, res: Response) => {
 // response is identical whether or not the email matches an account, and the
 // mail is sent after responding, so neither the body nor the response time
 // reveals which emails are registered.
-router.post('/recover', async (req: Request, res: Response) => {
+router.post('/recover', accountLimiter, async (req: Request, res: Response) => {
   const { email } = req.body;
   // Reject non-strings so a body like { email: { $ne: null } } can't act as a
   // Mongo query operator and match an arbitrary user.
@@ -126,7 +127,7 @@ router.post('/recover', async (req: Request, res: Response) => {
 
 // Sets a new password using a token from a /recover email. The token is
 // single-use: it's cleared on success.
-router.post('/reset-password', async (req: Request, res: Response) => {
+router.post('/reset-password', accountLimiter, async (req: Request, res: Response) => {
   const { token, password } = req.body;
   if (typeof token !== 'string' || !token || typeof password !== 'string') {
     res.status(400).json({ error: 'Reset token and new password are required' });

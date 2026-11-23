@@ -1,6 +1,5 @@
 import path from 'path';
 import express from 'express';
-import cors from 'cors';
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
@@ -11,7 +10,8 @@ import stageRoutes from './routes/stages';
 import factionRoutes from './routes/factions';
 import challengeRoutes from './routes/challenges';
 import solutionRoutes from './routes/solutions';
-import { assertRequiredEnv } from './lib/config';
+import { assertRequiredEnv, isProduction } from './lib/config';
+import { securityHeaders } from './middleware/security';
 
 // dotenv.config()'s default path is process.cwd()/.env, which is
 // server/.env under `npm run dev --workspace=server` (npm runs a workspace
@@ -24,8 +24,16 @@ assertRequiredEnv();
 const app = express();
 const PORT = process.env.PORT ?? 5000;
 
-app.use(cors());
-app.use(express.json({ limit: '5mb' }));
+// In production the app sits behind Render's proxy; trusting one hop makes
+// req.ip the real client address, which the per-IP rate limiters key on.
+if (isProduction()) app.set('trust proxy', 1);
+
+// No CORS middleware: the client is served from this same origin (and via
+// the Vite proxy in dev), so cross-origin API access is never needed.
+app.use(securityHeaders);
+// Express's default 100kb cap; every request body is a single small squad,
+// challenge or solution.
+app.use(express.json());
 
 app.use('/api/auth', authRoutes);
 app.use('/api/operators', operatorRoutes);
