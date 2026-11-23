@@ -47,6 +47,14 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok' });
 });
 
+// Unmatched /api paths get a JSON 404 rather than falling through to the
+// client app below, so API callers never receive index.html.
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+if (isProduction()) serveClient(app);
+
 mongoose
   .connect(process.env.MONGO_URI!) // presence checked by assertRequiredEnv
   .then(() => {
@@ -57,3 +65,22 @@ mongoose
     console.error('MongoDB connection error:', err);
     process.exit(1);
   });
+
+/**
+ * Serves the built client (client/dist) from this same origin. Production
+ * only: in dev the Vite server serves the client and proxies /api here.
+ * Every non-API GET that isn't a file returns index.html so client-side
+ * routes (/challenge/:shareId, /my-squads, ...) survive a refresh or a
+ * pasted link; React Router then renders the page, or NotFoundPage.
+ */
+function serveClient(server: express.Express): void {
+  const clientDist = path.resolve(__dirname, '../../client/dist');
+  // Vite content-hashes everything in assets/, so it can be cached forever.
+  // fallthrough: false makes a missing asset (e.g. an old tab requesting a
+  // chunk from a previous deploy) a real 404, not index.html served as JS.
+  server.use('/assets', express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
+  server.use(express.static(clientDist));
+  server.get('*', (_req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
