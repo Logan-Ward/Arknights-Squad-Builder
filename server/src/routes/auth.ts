@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import User from '../models/User';
 import { sendMail } from '../lib/mailer';
 import { requireAuth, AuthRequest } from '../middleware/auth';
+import { jwtSecret } from '../lib/config';
 
 const router = Router();
 
@@ -38,7 +39,7 @@ function signToken(userId: unknown, sessionDuration: unknown): string {
   const key = typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY ? sessionDuration : '30d';
   const expiresIn = SESSION_EXPIRY[key];
   const options = expiresIn ? { expiresIn } : {};
-  return jwt.sign({ userId }, process.env.JWT_SECRET ?? '', options as jwt.SignOptions);
+  return jwt.sign({ userId }, jwtSecret(), options as jwt.SignOptions);
 }
 
 router.post('/register', async (req: Request, res: Response) => {

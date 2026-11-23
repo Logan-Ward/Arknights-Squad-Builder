@@ -11,6 +11,7 @@ import stageRoutes from './routes/stages';
 import factionRoutes from './routes/factions';
 import challengeRoutes from './routes/challenges';
 import solutionRoutes from './routes/solutions';
+import { assertRequiredEnv } from './lib/config';
 
 // dotenv.config()'s default path is process.cwd()/.env, which is
 // server/.env under `npm run dev --workspace=server` (npm runs a workspace
@@ -18,6 +19,7 @@ import solutionRoutes from './routes/solutions';
 // only .env lives at the repo root. Point at it explicitly so JWT_SECRET
 // and MONGO_URI actually load instead of silently staying undefined.
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
+assertRequiredEnv();
 
 const app = express();
 const PORT = process.env.PORT ?? 5000;
@@ -38,7 +40,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 mongoose
-  .connect(process.env.MONGO_URI ?? 'mongodb://localhost:27017/arknights-squad-builder')
+  .connect(process.env.MONGO_URI!) // presence checked by assertRequiredEnv
   .then(() => {
     console.log('Connected to MongoDB');
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
