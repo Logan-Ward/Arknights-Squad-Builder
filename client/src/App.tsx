@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -12,9 +13,12 @@ import ChallengeBuilderPage from './pages/ChallengeBuilderPage';
 import ChallengeReceivedPage from './pages/ChallengeReceivedPage';
 import MyChallengesPage from './pages/MyChallengesPage';
 import MySolutionsPage from './pages/MySolutionsPage';
-import DevSeedPage from './pages/DevSeedPage';
 import NotFoundPage from './pages/NotFoundPage';
 import './styles.css';
+
+// Dev-only test-data tool. Lazy so production builds, where the route below
+// isn't registered, drop the page from the bundle entirely.
+const DevSeedPage = import.meta.env.DEV ? lazy(() => import('./pages/DevSeedPage')) : null;
 
 export default function App() {
   return (
@@ -42,7 +46,12 @@ export default function App() {
               <Route path="/challenge/:shareId" element={<ChallengeReceivedPage />} />
               <Route path="/challenges/my" element={<MyChallengesPage />} />
               <Route path="/challenges/solutions" element={<MySolutionsPage />} />
-              <Route path="/dev/seed" element={<DevSeedPage />} />
+              {DevSeedPage && (
+                <Route
+                  path="/dev/seed"
+                  element={<Suspense fallback={null}><DevSeedPage /></Suspense>}
+                />
+              )}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </div>
