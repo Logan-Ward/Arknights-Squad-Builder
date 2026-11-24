@@ -1,5 +1,6 @@
 import helmet from 'helmet';
-import { rateLimit } from 'express-rate-limit';
+import type { Request } from 'express';
+import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 
 /**
  * Security headers. The CSP allowlists exactly the third-party origins the
@@ -39,7 +40,18 @@ function limiter(windowMs: number, limit: number, error: string) {
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+    keyGenerator: (req) => ipKeyGenerator(clientIp(req)),
     // Same { error } shape every other route uses, so the client shows it as-is.
     message: { error },
   });
+}
+
+/**
+ * The visitor's address. On Fly every connection comes from Fly's proxy, which
+ * puts the real address in Fly-Client-IP. FLY_APP_NAME is set only on Fly
+ * machines; anywhere else a client could forge the header to dodge the limits.
+ */
+function clientIp(req: Request): string {
+  const flyClientIp = process.env.FLY_APP_NAME ? req.get('Fly-Client-IP') : undefined;
+  return flyClientIp ?? req.ip ?? '';
 }

@@ -24,10 +24,6 @@ assertRequiredEnv();
 const app = express();
 const PORT = process.env.PORT ?? 5000;
 
-// In production the app sits behind Render's proxy; trusting one hop makes
-// req.ip the real client address, which the per-IP rate limiters key on.
-if (isProduction()) app.set('trust proxy', 1);
-
 // No CORS middleware: the client is served from this same origin (and via
 // the Vite proxy in dev), so cross-origin API access is never needed.
 app.use(securityHeaders);
