@@ -7,6 +7,8 @@ import { sendMail } from '../lib/mailer';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { loginLimiter, accountLimiter } from '../middleware/security';
 import { jwtSecret } from '../lib/config';
+import { asyncRoute } from '../lib/asyncRoute';
+import { isText } from '../lib/validate';
 
 const router = Router();
 
@@ -43,7 +45,7 @@ function signToken(user: IUser, sessionDuration: unknown): string {
   return jwt.sign({ userId: user._id, tokenVersion: user.tokenVersion }, jwtSecret(), options as jwt.SignOptions);
 }
 
-router.post('/register', accountLimiter, async (req: Request, res: Response) => {
+router.post('/register', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
   const { username, email, password, sessionDuration } = req.body;
   if (!isText(username) || !isText(email) || !isText(password)) {
     res.status(400).json({ error: 'Username, email, and password are required' });
@@ -75,9 +77,9 @@ router.post('/register', accountLimiter, async (req: Request, res: Response) => 
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
-router.post('/login', loginLimiter, async (req: Request, res: Response) => {
+router.post('/login', loginLimiter, asyncRoute(async (req: Request, res: Response) => {
   const { username, password, sessionDuration } = req.body;
   if (!isText(username) || !isText(password)) {
     res.status(400).json({ error: 'Username and password are required' });
@@ -97,23 +99,15 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
-
-// Requires an actual string, not just something truthy: an object such as
-// { $ne: null } would otherwise reach Mongo as a query operator.
-function isText(value: unknown): value is string {
-  return typeof value === 'string' && value !== '';
-}
+}));
 
 // Emails the account's username plus a one-time password reset link. The
 // response is identical whether or not the email matches an account, and the
 // mail is sent after responding, so neither the body nor the response time
 // reveals which emails are registered.
-router.post('/recover', accountLimiter, async (req: Request, res: Response) => {
+router.post('/recover', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
   const { email } = req.body;
-  // Reject non-strings so a body like { email: { $ne: null } } can't act as a
-  // Mongo query operator and match an arbitrary user.
-  if (typeof email !== 'string' || !email.trim()) {
+  if (!isText(email)) {
     res.status(400).json({ error: 'Email is required' });
     return;
   }
@@ -133,11 +127,11 @@ router.post('/recover', accountLimiter, async (req: Request, res: Response) => {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // Sets a new password using a token from a /recover email. The token is
 // single-use: it's cleared on success. Every existing session is signed out.
-router.post('/reset-password', accountLimiter, async (req: Request, res: Response) => {
+router.post('/reset-password', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
   const { token, password } = req.body;
   if (typeof token !== 'string' || !token || typeof password !== 'string') {
     res.status(400).json({ error: 'Reset token and new password are required' });
@@ -168,7 +162,7 @@ router.post('/reset-password', accountLimiter, async (req: Request, res: Respons
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 function hashResetToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -194,7 +188,7 @@ function recoveryEmail(username: string, token: string): { subject: string; text
   };
 }
 
-router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
+router.get('/me', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
   try {
     const user = await User.findById(req.userId).select(PRIVATE_FIELDS);
     if (!user) {
@@ -206,7 +200,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 /**
  * Gate for the dev-only routes below: they 404 unless ENABLE_DEV_ROUTES=true.
@@ -221,7 +215,7 @@ function devRoutesOnly(_req: Request, res: Response, next: NextFunction) {
 
 // Dev-only: upsert the fixed DEV_SEED_USERS roster (see DEV_USERS.md). No
 // auth beyond the devRoutesOnly gate; this app has no admin accounts.
-router.post('/dev-seed', devRoutesOnly, async (_req: Request, res: Response) => {
+router.post('/dev-seed', devRoutesOnly, asyncRoute(async (_req: Request, res: Response) => {
   try {
     const passwordHash = await bcrypt.hash(DEV_SEED_PASSWORD, 12);
     const users = await Promise.all(
@@ -238,10 +232,10 @@ router.post('/dev-seed', devRoutesOnly, async (_req: Request, res: Response) => 
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // Dev-only: delete every user in the database, seeded or not.
-router.delete('/dev-clear', devRoutesOnly, async (_req: Request, res: Response) => {
+router.delete('/dev-clear', devRoutesOnly, asyncRoute(async (_req: Request, res: Response) => {
   try {
     const result = await User.deleteMany({});
     res.json({ deleted: result.deletedCount });
@@ -249,6 +243,6 @@ router.delete('/dev-clear', devRoutesOnly, async (_req: Request, res: Response) 
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 export default router;

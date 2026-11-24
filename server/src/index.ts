@@ -12,6 +12,7 @@ import challengeRoutes from './routes/challenges';
 import solutionRoutes from './routes/solutions';
 import { assertRequiredEnv, isProduction } from './lib/config';
 import { securityHeaders } from './middleware/security';
+import { handleErrors } from './middleware/errors';
 
 // dotenv.config()'s default path is process.cwd()/.env, which is
 // server/.env under `npm run dev --workspace=server` (npm runs a workspace
@@ -50,6 +51,9 @@ app.use('/api', (_req, res) => {
 });
 
 if (isProduction()) serveClient(app);
+
+// Must come after every route and static handler to catch their errors.
+app.use(handleErrors);
 
 mongoose
   .connect(process.env.MONGO_URI!) // presence checked by assertRequiredEnv

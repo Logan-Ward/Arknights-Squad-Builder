@@ -3,6 +3,8 @@ import crypto from 'crypto';
 import Challenge from '../models/Challenge';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { challengeCreateLimiter } from '../middleware/security';
+import { asyncRoute } from '../lib/asyncRoute';
+import { isText, isOptionalText } from '../lib/validate';
 
 const router = Router();
 
@@ -16,11 +18,15 @@ function hasInvalidSlot(constraints: { slots?: unknown }): boolean {
   );
 }
 
-router.post('/', challengeCreateLimiter, async (req: Request, res: Response) => {
+router.post('/', challengeCreateLimiter, asyncRoute(async (req: Request, res: Response) => {
   const { name, stage, constraints } = req.body;
 
-  if (!name?.trim()) {
+  if (!isText(name)) {
     res.status(400).json({ error: 'name is required' });
+    return;
+  }
+  if (!isOptionalText(stage)) {
+    res.status(400).json({ error: 'stage must be text' });
     return;
   }
   if (!constraints || hasInvalidSlot(constraints)) {
@@ -40,11 +46,11 @@ router.post('/', challengeCreateLimiter, async (req: Request, res: Response) => 
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // Account sync mirrors squads' per-item upsert (see squads.ts), keyed by shareId
 // — already the unique, meaningful id here — instead of a separate clientId.
-router.get('/my', requireAuth, async (req: AuthRequest, res: Response) => {
+router.get('/my', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
   try {
     const challenges = await Challenge.find({ userId: req.userId }).sort({ updatedAt: -1 });
     res.json(challenges);
@@ -52,15 +58,19 @@ router.get('/my', requireAuth, async (req: AuthRequest, res: Response) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // A challenge can already exist anonymously — created and shared before its
 // author ever logs in (see POST / above) — so this both saves the latest local
 // content and claims it under the syncing user, rather than assuming it needs
 // creating from scratch.
-router.put('/my/:shareId', requireAuth, async (req: AuthRequest, res: Response) => {
+router.put('/my/:shareId', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
   const { name, stage, constraints } = req.body;
-  if (!name?.trim()) { res.status(400).json({ error: 'name is required' }); return; }
+  if (!isText(name)) { res.status(400).json({ error: 'name is required' }); return; }
+  if (!isOptionalText(stage)) {
+    res.status(400).json({ error: 'stage must be text' });
+    return;
+  }
   if (!constraints || hasInvalidSlot(constraints)) {
     res.status(400).json({ error: 'constraints.slots must be an array of slot objects' });
     return;
@@ -77,12 +87,12 @@ router.put('/my/:shareId', requireAuth, async (req: AuthRequest, res: Response) 
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 // Unclaims rather than deletes: a challenge's shareId may still be a public link
 // someone else has open, which removing it from this account's local list must
 // not be able to break for them (same invariant the old sync route preserved).
-router.delete('/my/:shareId', requireAuth, async (req: AuthRequest, res: Response) => {
+router.delete('/my/:shareId', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
   try {
     const challenge = await Challenge.findOneAndUpdate(
       { shareId: req.params.shareId, userId: req.userId },
@@ -94,13 +104,17 @@ router.delete('/my/:shareId', requireAuth, async (req: AuthRequest, res: Respons
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
-router.put('/:shareId', async (req: Request, res: Response) => {
+router.put('/:shareId', asyncRoute(async (req: Request, res: Response) => {
   const { name, stage, constraints } = req.body;
 
-  if (!name?.trim()) {
+  if (!isText(name)) {
     res.status(400).json({ error: 'name is required' });
+    return;
+  }
+  if (!isOptionalText(stage)) {
+    res.status(400).json({ error: 'stage must be text' });
     return;
   }
   if (!constraints || hasInvalidSlot(constraints)) {
@@ -123,9 +137,9 @@ router.put('/:shareId', async (req: Request, res: Response) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
-router.get('/:shareId', async (req: Request, res: Response) => {
+router.get('/:shareId', asyncRoute(async (req: Request, res: Response) => {
   try {
     const challenge = await Challenge.findOne({ shareId: req.params.shareId });
     if (!challenge) {
@@ -137,6 +151,6 @@ router.get('/:shareId', async (req: Request, res: Response) => {
     console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
-});
+}));
 
 export default router;
