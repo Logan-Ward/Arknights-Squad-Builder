@@ -41,7 +41,7 @@ function limiter(windowMs: number, limit: number, error: string) {
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     keyGenerator: (req) => ipKeyGenerator(clientIp(req)),
-    // Same { error } shape every other route uses, so the client shows it as-is.
+    // Same { error } shape every other route uses, which the account pages show to the user.
     message: { error },
   });
 }

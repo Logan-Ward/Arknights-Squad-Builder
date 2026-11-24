@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { auth } from '../api';
+import { rateLimitMessage } from '../lib/apiError';
 
 /**
  * Requests a recovery email containing the account's username and a
@@ -20,8 +21,8 @@ export default function RecoverPage() {
     try {
       await auth.recover(email);
       setSentTo(email);
-    } catch {
-      setError('Could not send the recovery email. Try again in a few minutes.');
+    } catch (err) {
+      setError(rateLimitMessage(err) ?? 'Could not send the recovery email. Try again in a few minutes.');
     } finally {
       setSubmitting(false);
     }

@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import type { SessionDuration } from '../types';
+import { errorStatus, rateLimitMessage } from '../lib/apiError';
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -19,8 +20,8 @@ export default function LoginPage() {
     try {
       await login(username, password, sessionDuration);
       navigate('/builder');
-    } catch {
-      setError('Invalid username or password.');
+    } catch (err) {
+      setError(loginErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -57,4 +58,11 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+// Only a 401 means the credentials were wrong; a rate limit or an outage needs
+// waiting, not retyping.
+function loginErrorMessage(err: unknown): string {
+  if (errorStatus(err) === 401) return 'Invalid username or password.';
+  return rateLimitMessage(err) ?? 'Could not log in. Try again in a few minutes.';
 }
