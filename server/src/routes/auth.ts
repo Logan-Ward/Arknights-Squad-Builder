@@ -2,7 +2,7 @@ import { Router, Request, Response, NextFunction } from 'express';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
-import User from '../models/User';
+import User, { type IUser } from '../models/User';
 import { sendMail } from '../lib/mailer';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { loginLimiter, accountLimiter } from '../middleware/security';
@@ -31,16 +31,16 @@ const DEV_SEED_USERS = [
 ];
 
 // Fields never sent to the client.
-const PRIVATE_FIELDS = '-passwordHash -resetTokenHash -resetTokenExpires';
+const PRIVATE_FIELDS = '-passwordHash -tokenVersion -resetTokenHash -resetTokenExpires';
 
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 
-function signToken(userId: unknown, sessionDuration: unknown): string {
+function signToken(user: IUser, sessionDuration: unknown): string {
   const key = typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY ? sessionDuration : '30d';
   const expiresIn = SESSION_EXPIRY[key];
   const options = expiresIn ? { expiresIn } : {};
-  return jwt.sign({ userId }, jwtSecret(), options as jwt.SignOptions);
+  return jwt.sign({ userId: user._id, tokenVersion: user.tokenVersion }, jwtSecret(), options as jwt.SignOptions);
 }
 
 router.post('/register', accountLimiter, async (req: Request, res: Response) => {
@@ -65,7 +65,7 @@ router.post('/register', accountLimiter, async (req: Request, res: Response) => 
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({ username, email, passwordHash });
 
-    const token = signToken(user._id, sessionDuration);
+    const token = signToken(user, sessionDuration);
     res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
     console.error(err);
@@ -87,7 +87,7 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
       return;
     }
 
-    const token = signToken(user._id, sessionDuration);
+    const token = signToken(user, sessionDuration);
     res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
   } catch (err) {
     console.error(err);
@@ -126,7 +126,7 @@ router.post('/recover', accountLimiter, async (req: Request, res: Response) => {
 });
 
 // Sets a new password using a token from a /recover email. The token is
-// single-use: it's cleared on success.
+// single-use: it's cleared on success. Every existing session is signed out.
 router.post('/reset-password', accountLimiter, async (req: Request, res: Response) => {
   const { token, password } = req.body;
   if (typeof token !== 'string' || !token || typeof password !== 'string') {
@@ -149,6 +149,7 @@ router.post('/reset-password', accountLimiter, async (req: Request, res: Respons
     }
 
     user.passwordHash = await bcrypt.hash(password, 12);
+    user.tokenVersion += 1;
     user.resetTokenHash = undefined;
     user.resetTokenExpires = undefined;
     await user.save();

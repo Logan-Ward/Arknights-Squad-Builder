@@ -1,14 +1,17 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { auth } from '../api';
+import { useAuth } from '../context/AuthContext';
 
 const MIN_PASSWORD_LENGTH = 8;
 
 /**
  * Landing page for the link in a recovery email (`/reset-password?token=...`).
- * Sets a new password; the token is single-use and expires server-side.
+ * Sets a new password, which signs the account out everywhere; the token is
+ * single-use and expires server-side.
  */
 export default function ResetPasswordPage() {
+  const { logout } = useAuth();
   const [params] = useSearchParams();
   const token = params.get('token') ?? '';
   const [password, setPassword] = useState('');
@@ -27,6 +30,8 @@ export default function ResetPasswordPage() {
     setSubmitting(true);
     try {
       await auth.resetPassword(token, password);
+      // The reset revoked every session, including any in this browser.
+      logout();
       setDone(true);
     } catch (err: unknown) {
       const data = (err as { response?: { data?: { error?: string } } })?.response?.data;
@@ -44,7 +49,7 @@ export default function ResetPasswordPage() {
         {!token ? (
           <p>This reset link is missing its token. Open the link from your recovery email again, or request a new one.</p>
         ) : done ? (
-          <p>Password changed. Log in with your new password.</p>
+          <p>Password changed, and all devices signed out. Log in with your new password.</p>
         ) : (
           <>
             {error && (
