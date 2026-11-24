@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "seed:operators": "ts-node-dev --transpile-only src/scripts/seedOperators.ts",
-    "seed:stages": "ts-node-dev --transpile-only src/scripts/seedStages.ts"
+    "seed:stages": "ts-node-dev --transpile-only src/scripts/seedStages.ts",
+    "seed:factions": "ts-node-dev --transpile-only src/scripts/seedFactions.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

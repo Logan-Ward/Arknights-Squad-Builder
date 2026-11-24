@@ -1,21 +1,15 @@
 import { Router, Request, Response } from 'express';
+import Faction from '../models/Faction';
 
 const router = Router();
-let cache: { id: string; name: string }[] | null = null;
 
 router.get('/', async (_req: Request, res: Response) => {
-  if (cache) { res.json(cache); return; }
   try {
-    const r = await fetch('https://awedtan.ca/api/faction');
-    if (!r.ok) throw new Error(`HellaAPI returned ${r.status}`);
-    const docs = await r.json() as { canon: string; value: { powerName: string } }[];
-    cache = docs
-      .filter((d) => d.canon !== 'none')
-      .map((d) => ({ id: d.canon, name: d.value.powerName }));
-    res.json(cache);
+    const factions = await Faction.find().sort({ name: 1 });
+    res.json(factions.map(({ factionId, name }) => ({ id: factionId, name })));
   } catch (err) {
     console.error(err);
-    res.status(500).json({ error: 'Failed to fetch factions' });
+    res.status(500).json({ error: 'Server error' });
   }
 });
 

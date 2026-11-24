@@ -57,7 +57,7 @@ The seed scripts write straight to the database in `MONGO_URI`, so the server do
 npm run seed
 ```
 
-This fetches ~403 operators and ~1994 stages from the HellaAPI and upserts them into MongoDB. Only needs to be run once (or again to pick up new game content).
+This fetches ~420 operators, ~2114 stages and ~45 factions from the HellaAPI and upserts them into MongoDB. Only needs to be run once (or again to pick up new game content).
 
 ---
 
@@ -76,6 +76,7 @@ npm run dev           # starts client (port 3000) and server (port 5000) concurr
 | `npm run build` | Production build (client then server) |
 | `npm start` | Run the built server |
 | `npm run mongo:start` | Start a local mongod process (WSL2-friendly) |
-| `npm run seed` | Seed operators + stages from HellaAPI into `MONGO_URI` |
+| `npm run seed` | Seed operators, stages and factions from HellaAPI into `MONGO_URI` |
 | `npm run seed:operators` | Seed operators only |
 | `npm run seed:stages` | Seed stages only |
+| `npm run seed:factions` | Seed faction names only |
