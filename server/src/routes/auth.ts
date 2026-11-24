@@ -45,8 +45,12 @@ function signToken(user: IUser, sessionDuration: unknown): string {
 
 router.post('/register', accountLimiter, async (req: Request, res: Response) => {
   const { username, email, password, sessionDuration } = req.body;
-  if (!username || !email || !password) {
+  if (!isText(username) || !isText(email) || !isText(password)) {
     res.status(400).json({ error: 'Username, email, and password are required' });
+    return;
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
     return;
   }
 
@@ -75,7 +79,7 @@ router.post('/register', accountLimiter, async (req: Request, res: Response) => 
 
 router.post('/login', loginLimiter, async (req: Request, res: Response) => {
   const { username, password, sessionDuration } = req.body;
-  if (!username || !password) {
+  if (!isText(username) || !isText(password)) {
     res.status(400).json({ error: 'Username and password are required' });
     return;
   }
@@ -94,6 +98,12 @@ router.post('/login', loginLimiter, async (req: Request, res: Response) => {
     res.status(500).json({ error: 'Server error' });
   }
 });
+
+// Requires an actual string, not just something truthy: an object such as
+// { $ne: null } would otherwise reach Mongo as a query operator.
+function isText(value: unknown): value is string {
+  return typeof value === 'string' && value !== '';
+}
 
 // Emails the account's username plus a one-time password reset link. The
 // response is identical whether or not the email matches an account, and the
