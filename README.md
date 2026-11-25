@@ -1,82 +1,133 @@
 # Arknights Squad Builder
 
-A web app for building, saving, and sharing Arknights operator squads. Users can create an account to save squad compositions, filter operators by class/rarity/ownership, and generate shareable challenge links for specific squad/stage combos.
+A web app for planning Arknights squads and challenging other players to beat a stage under your rules.
 
-**Stack:** MongoDB · Express · React · Vite · Node.js · TypeScript
+Everything works without an account. Squads, challenges and solutions are saved in your browser and shared as links that contain everything the recipient needs. An account adds one thing: access to your saved items on other devices.
 
-## Prerequisites
+**Built with:** TypeScript · React · Vite · Express · MongoDB
 
-- Node.js 18+
-- MongoDB installed locally (`mongod` on your PATH)
+## Features
 
-## First-time setup
+- **Squad builder:** pick up to 12 operators, filter them by name, class, rarity, faction or artist, and choose a stage to see its map and Sanity cost.
+- **Challenges:** set the rules for a squad. Limit the whole team by size, total stars, rarity, faction or artist, and limit single slots by class, branch or rarity, or pin an exact operator. Rules that no operator can meet are flagged as you go.
+- **Solutions:** open a challenge link and fill its slots. The picker offers only operators the rules allow. Save the result and share it as its own link.
+- **Accounts (optional):** upload items one at a time to reach them from other devices. Passwords can be reset by email.
+- **Phone layouts:** compact layouts for narrow screens, with touch-sized controls.
 
-### 1. Install dependencies
+## Run it locally
+
+You need **Node.js 24** and **MongoDB**, with `mongod` on your `PATH`.
 
 ```bash
+git clone https://github.com/Logan-Ward/Arknights-Squad-Builder.git
+cd Arknights-Squad-Builder
 npm install
-```
-
-### 2. Configure environment
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env` and set:
-- `MONGO_URI` — MongoDB connection string (default: `mongodb://localhost:27017/arknights-squad-builder`)
-- `JWT_SECRET` — any long random string
-
-### 3. Start MongoDB
-
-**Linux / WSL2** — `systemctl` often fails in WSL2; use this instead:
-
-```bash
-npm run mongo:start
-```
-
-This forks a `mongod` process using `/tmp/mongodb-data` as the data directory. Data persists until the next reboot. Re-run after each reboot.
-
-### 4. Start the dev server
-
-```bash
+cp .env.example .env     # the defaults work locally; set your own JWT_SECRET
+npm run mongo:start      # skip if MongoDB is already running
+npm run seed             # loads game data; needs an internet connection
 npm run dev
 ```
 
-Wait until you see both:
-```
-Connected to MongoDB
-Server running on port 5000
-```
+Open <http://localhost:3000>. The API runs on port 5000, and Vite forwards `/api` requests to it.
 
-### 5. Seed the database
+`npm run mongo:start` keeps its data in `/tmp/mongodb-data`, which may be cleared when your computer restarts. If so, start it and seed again.
 
-The seed scripts write straight to the database in `MONGO_URI`, so the server doesn't need to be running:
+### Commands
 
-```bash
-npm run seed
-```
-
-This fetches ~420 operators, ~2114 stages and ~45 factions from the HellaAPI and upserts them into MongoDB. Only needs to be run once (or again to pick up new game content).
-
----
-
-## Daily development
-
-```bash
-npm run mongo:start   # if MongoDB isn't running (after a reboot)
-npm run dev           # starts client (port 3000) and server (port 5000) concurrently
-```
-
-## Scripts
-
-| Script | Description |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Start client + server with hot reload |
-| `npm run build` | Production build (client then server) |
-| `npm start` | Run the built server |
-| `npm run mongo:start` | Start a local mongod process (WSL2-friendly) |
-| `npm run seed` | Seed operators, stages and factions from HellaAPI into `MONGO_URI` |
-| `npm run seed:operators` | Seed operators only |
-| `npm run seed:stages` | Seed stages only |
-| `npm run seed:factions` | Seed faction names only |
+| `npm run dev` | Runs the client and server with hot reload |
+| `npm run build` | Type-checks and builds the client, then the server |
+| `npm start` | Runs the built server |
+| `npm run mongo:start` | Starts a local MongoDB in the background |
+| `npm run seed` | Loads or updates operators, stages and factions |
+| `npm run seed:operators`, `seed:stages`, `seed:factions` | Loads or updates one of them |
+| `npx tsc -p server/tsconfig.json --noEmit` | Type-checks the server |
+| `npx tsc -p client/tsconfig.json --noEmit` | Type-checks the client |
+
+There are no automated tests yet.
+
+### Test data
+
+In development, <http://localhost:3000/dev/seed> fills your browser with sample squads, challenges and solutions. It can also create test accounts if `ENABLE_DEV_ROUTES=true` is set in `.env`; see [DEV_USERS.md](DEV_USERS.md). Never set that in production, because it also enables an endpoint that deletes every account.
+
+## Configuration
+
+Settings are read from `.env` in the project root. The server won't start if a required one is missing.
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `MONGO_URI` | Always | MongoDB connection string |
+| `JWT_SECRET` | Always | Signs login sessions. In production, at least 32 characters and not the example value |
+| `PORT` | No | API port, 5000 by default |
+| `NODE_ENV` | Production | `production` makes the server also serve the built client |
+| `APP_URL` | Production | The site's public address, used in password reset links |
+| `RESEND_API_KEY` | Production | Sends email through [Resend](https://resend.com). Without it, emails are printed to the server console |
+| `MAIL_FROM` | Production | Sender address, on a domain verified in Resend |
+| `ENABLE_DEV_ROUTES` | No | Enables test-account endpoints. Refused in production |
+
+## How it works
+
+```
+client/   React app: pages, components, browser storage and share links
+server/   Express API, MongoDB models and seed scripts
+```
+
+**Browser first.** Squads, challenges and solutions are created and edited in the browser's local storage, and the server is never asked for someone else's. It serves game data, handles accounts, and stores each account's private copies of what it uploads.
+
+**Links carry the content.** A squad link lists its operators in the address, and a challenge link contains the whole challenge. There is no public record for anyone to edit or delete. The cost is that a link is a snapshot: later edits don't reach people who already have it.
+
+**Syncing is per item.** Each item has its own upload button, which replaces the account's copy. Items from your account are added when you log in, and replace a local copy only if they are newer, so loading them never undoes a more recent edit.
+
+**Game data is copied, not fetched live.** The seed scripts copy data from [HellaAPI](https://awedtan.ca/api) into MongoDB, so the site doesn't depend on it while running. Run `npm run seed` again to pick up new game content.
+
+### API
+
+| Route | Access | Purpose |
+|---|---|---|
+| `/api/operators`, `/api/stages`, `/api/factions` | Public, read-only | Game data |
+| `/api/squads/my`, `/api/challenges/my`, `/api/solutions/my` | Account | Lists that account's copies |
+| `/api/{squads,challenges,solutions}/my/by-client/:clientId` | Account | Uploads (`PUT`) or deletes (`DELETE`) one copy |
+| `/api/auth/*` | Public, rate limited | Register, log in, recover an account and reset a password |
+| `/api/auth/me` | Account | The logged-in user |
+| `/api/health` | Public | Health check |
+
+## Deployment
+
+The repository is set up for [Fly.io](https://fly.io), with one machine serving both the client and the API, MongoDB Atlas for the database, and Resend for email.
+
+1. Create an Atlas cluster close to the `primary_region` in `fly.toml`, with a database user and network access for both the app and your computer. Include a database name in the connection string.
+2. Verify your domain in Resend.
+3. In `fly.toml`, set `app` to your app's name and `APP_URL` to your domain.
+4. Create the app and set its secrets:
+   ```bash
+   fly apps create <app-name>
+   fly secrets set MONGO_URI='<atlas uri>' JWT_SECRET="$(openssl rand -hex 32)" \
+     RESEND_API_KEY='<key>' MAIL_FROM='<sender>'
+   ```
+5. Load the game data into the production database from your computer:
+   ```bash
+   MONGO_URI='<atlas uri>' npm run seed
+   ```
+6. Deploy. `--ha=false` prevents Fly from adding a second machine, which would raise the cost:
+   ```bash
+   fly deploy --ha=false
+   ```
+7. Connect the domain with `fly certs add <domain>`, then add the DNS records Fly gives you.
+
+The server sends security headers, limits repeated login and account requests by visitor address, and refuses to start in production with missing or unsafe settings.
+
+## Known limitations
+
+- Anything you haven't uploaded or shared is lost if you clear your browser's data.
+- Operator portraits and stage maps load from a GitHub repository. If it's unavailable, the app works without them.
+- A few stage codes, such as `TR-1`, belong to more than one stage. A saved squad or challenge stores only the code.
+
+## Credits
+
+- **Class and branch icons:** [ak-branch-icons](https://github.com/tohmatosauce/ak-branch-icons) by tohmatosauce
+- **Operator and stage images:** [ArknightsGameResource](https://github.com/yuanyan3060/ArknightsGameResource) by yuanyan3060
+- **Operator, stage and faction data:** [HellaAPI](https://awedtan.ca/api) by awedtan
+- **Fonts and interface icons:** Chakra Petch, Inter, Azeret Mono and Material Symbols Sharp, via [Google Fonts](https://fonts.google.com)
+
+This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or Yostar. Arknights and its artwork belong to their respective owners.
