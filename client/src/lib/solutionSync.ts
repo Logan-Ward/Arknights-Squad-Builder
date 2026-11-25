@@ -15,6 +15,7 @@ export async function mergeSolutionsFromAccount(): Promise<LocalSolution[]> {
       byId.set(s.clientId, {
         id: s.clientId,
         challengeId: s.challengeId,
+        challenge: s.challenge ?? undefined,
         name: s.name,
         operators: s.operators,
         stage: s.stage,

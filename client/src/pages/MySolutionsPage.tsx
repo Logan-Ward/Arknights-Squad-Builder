@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { factions as factionsApi, solutions as solutionsApi } from '../api';
 import {
-  getLocalSolutions, deleteLocalSolution, markSolutionSynced, isSolutionSynced, getLocalChallenges,
+  getLocalSolutions, deleteLocalSolution, markSolutionSynced, isSolutionSynced, challengeForSolution,
   buildChallengeUrl, buildSolutionUrl, type LocalSolution,
 } from '../lib/localSquads';
 import { mergeSolutionsFromAccount } from '../lib/solutionSync';
@@ -31,13 +31,11 @@ export default function MySolutionsPage() {
     ).catch(() => {});
   }, [user]);
 
-  // A solution link includes its challenge, so it can only be made while that
-  // challenge is saved in this browser.
-  const challengesById = new Map(getLocalChallenges().map((c) => [c.id, c]));
-  const canShare = (solution: LocalSolution) => challengesById.has(solution.challengeId);
+  // A solution link includes its challenge, so it needs to be known.
+  const challengesBySolution = new Map(solutions.map((s) => [s.id, challengeForSolution(s)]));
 
   const handleCopy = (solution: LocalSolution) => {
-    const challenge = challengesById.get(solution.challengeId);
+    const challenge = challengesBySolution.get(solution.id);
     if (!challenge) return;
     navigator.clipboard.writeText(buildSolutionUrl(buildChallengeUrl(challenge), solution));
     setCopied(solution.id);
@@ -57,6 +55,7 @@ export default function MySolutionsPage() {
       await solutionsApi.upsert(solution.id, {
         name: solution.name,
         challengeId: solution.challengeId,
+        challenge: challengesBySolution.get(solution.id),
         operators: solution.operators,
         stage: solution.stage,
       });
@@ -81,7 +80,9 @@ export default function MySolutionsPage() {
         <p>No solutions saved.</p>
       ) : (
         <div className="squads-list">
-          {solutions.map((solution) => (
+          {solutions.map((solution) => {
+            const challenge = challengesBySolution.get(solution.id);
+            return (
             <div key={solution.id} className="squad-card">
               <div className="squad-card-top">
                 <div className="squad-card-meta">
@@ -102,8 +103,8 @@ export default function MySolutionsPage() {
                     className="btn btn-secondary btn-stable"
                     onClick={() => handleCopy(solution)}
                     onBlur={() => setCopied(null)}
-                    disabled={!canShare(solution)}
-                    title={canShare(solution) ? undefined : "This solution's challenge came from a link and wasn't saved, so it can't be shared"}
+                    disabled={!challenge}
+                    title={challenge ? undefined : "This solution's challenge isn't saved in this browser, so it can't be shared"}
                   >
                     <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
                     <span>{copied === solution.id ? 'Copied!' : 'Copy Link'}</span>
@@ -111,8 +112,8 @@ export default function MySolutionsPage() {
                   <button className="btn btn-danger" onClick={() => handleDelete(solution)}>Delete</button>
                 </div>
               </div>
-              {challengesById.has(solution.challengeId) && (
-                <ChallengeConstraintsPills constraints={challengesById.get(solution.challengeId)!.constraints} factionNames={factionNames} />
+              {challenge && (
+                <ChallengeConstraintsPills constraints={challenge.constraints} factionNames={factionNames} />
               )}
               <div className="squad-card-avatars">
                 {solution.operators.length > 0 ? (
@@ -136,7 +137,8 @@ export default function MySolutionsPage() {
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

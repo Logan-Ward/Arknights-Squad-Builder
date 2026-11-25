@@ -18,7 +18,12 @@ export interface LocalSquad {
 
 export interface LocalSolution {
   id: string;
+  // The id of the challenge in this browser, or challengeUrlId for one opened
+  // from a link.
   challengeId: string;
+  // The challenge as it was when the solution was last saved. Absent on older
+  // records. Read it through challengeForSolution.
+  challenge?: ChallengeContent;
   name: string;
   operators: string[];
   stage?: string;
@@ -114,6 +119,18 @@ export function deleteLocalSolution(id: string): void {
   localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(getLocalSolutions().filter((r) => r.id !== id)));
 }
 
+/**
+ * The challenge a solution is for. Prefers this browser's own challenge, which
+ * may have been edited since, over the copy stored with the solution. Undefined
+ * if there is neither: an older solution whose challenge isn't saved here.
+ */
+export function challengeForSolution(
+  solution: Pick<LocalSolution, 'challengeId' | 'challenge'>,
+): ChallengeContent | undefined {
+  const own = getLocalChallenges().find((c) => c.id === solution.challengeId);
+  return own ? challengeContent(own) : solution.challenge;
+}
+
 // See markSquadSynced/isSquadSynced above — same convention.
 export function markSolutionSynced(id: string, syncedAt: string): void {
   localStorage.setItem(SOLUTIONS_KEY, JSON.stringify(
@@ -136,6 +153,11 @@ export interface LocalChallenge extends ChallengeContent {
   updatedAt: string;
   // See LocalSquad.syncedAt — same convention.
   syncedAt?: string;
+}
+
+/** Just the shareable part of a challenge, without local ids or timestamps. */
+export function challengeContent({ name, stage, constraints }: ChallengeContent): ChallengeContent {
+  return { name, stage, constraints };
 }
 
 export function getLocalChallenges(): LocalChallenge[] {
@@ -188,10 +210,10 @@ export function buildShareUrl(squad: Pick<LocalSquad, 'name' | 'operators' | 'st
 
 // ── Challenge share URLs ──────────────────────────────────────────────────────
 
-export function buildChallengeUrl({ name, stage, constraints }: ChallengeContent): string {
+export function buildChallengeUrl(challenge: ChallengeContent): string {
   // btoa only accepts Latin-1, so encode as UTF-8 bytes first; a name can be
   // in any language.
-  const bytes = new TextEncoder().encode(JSON.stringify({ name, stage, constraints }));
+  const bytes = new TextEncoder().encode(JSON.stringify(challengeContent(challenge)));
   const encoded = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   return `${window.location.origin}/challenge/view?d=${encodeURIComponent(encoded)}`;
 }

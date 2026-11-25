@@ -19,16 +19,20 @@ export interface IChallengeConstraints {
   slots: IChallengeSlot[];
 }
 
+/** Everything needed to show, solve or share a challenge. */
+export interface IChallengeContent {
+  name: string;
+  stage?: string;
+  constraints: IChallengeConstraints;
+}
+
 /**
  * One account's private copy of a challenge, kept only so it reaches that
  * account's other devices. Challenges are created and edited in the browser
  * and shared as self-contained links, so nothing here is public.
  */
-export interface IChallenge extends Document {
-  name: string;
+export interface IChallenge extends Document, IChallengeContent {
   userId: Types.ObjectId;
-  stage?: string;
-  constraints: IChallengeConstraints;
   clientId: string;
   createdAt: Date;
   updatedAt: Date;
@@ -59,6 +63,16 @@ const constraintsSchema = new Schema<IChallengeConstraints>(
     teamRarity: { type: Number, min: 1, max: 6 },
     teamRarityMode: { type: String, enum: ['exact', 'atMost'] },
     slots: { type: [slotSchema], default: [] },
+  },
+  { _id: false, minimize: false }
+);
+
+/** Subdocument form of a challenge, for records that carry one (see Solution). */
+export const challengeContentSchema = new Schema<IChallengeContent>(
+  {
+    name: { type: String, required: true, trim: true },
+    stage: { type: String, trim: true },
+    constraints: { type: constraintsSchema, required: true },
   },
   { _id: false, minimize: false }
 );

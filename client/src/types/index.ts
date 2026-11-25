@@ -103,6 +103,7 @@ export interface Solution {
   clientId: string;
   name: string;
   challengeId: string;
+  challenge?: ChallengeContent;
   operators: string[];
   stage?: string;
   createdAt: string;

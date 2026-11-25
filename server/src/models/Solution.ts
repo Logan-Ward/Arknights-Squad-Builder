@@ -1,8 +1,10 @@
 import { Schema, model, Document, Types } from 'mongoose';
+import { challengeContentSchema, IChallengeContent } from './Challenge';
 
 export interface ISolution extends Document {
   name: string;
   challengeId: string;
+  challenge?: IChallengeContent;
   operators: string[];
   userId: Types.ObjectId;
   stage?: string;
@@ -15,6 +17,9 @@ const solutionSchema = new Schema<ISolution>(
   {
     name: { type: String, required: true, trim: true },
     challengeId: { type: String, required: true, trim: true },
+    // The challenge being solved, since it may have come from someone else's
+    // link and exist nowhere in this account.
+    challenge: challengeContentSchema,
     operators: {
       type: [String],
       validate: {
@@ -30,7 +35,8 @@ const solutionSchema = new Schema<ISolution>(
     // upsert instead of the collection needing a full replace.
     clientId: { type: String, trim: true },
   },
-  { timestamps: true }
+  // Keeps a challenge's unconstrained slots (see Challenge.ts's slotSchema).
+  { timestamps: true, minimize: false }
 );
 
 solutionSchema.index({ userId: 1 });

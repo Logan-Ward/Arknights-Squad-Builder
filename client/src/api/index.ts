@@ -91,7 +91,7 @@ export const solutions = {
   my: () =>
     api.get<Solution[]>('/solutions/my').then((r) => r.data),
 
-  upsert: (clientId: string, data: { name: string; challengeId: string; operators: string[]; stage?: string }) =>
+  upsert: (clientId: string, data: { name: string; challengeId: string; challenge?: ChallengeContent; operators: string[]; stage?: string }) =>
     api.put<Solution>(`/solutions/my/by-client/${clientId}`, data).then((r) => r.data),
 
   remove: (clientId: string) =>

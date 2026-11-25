@@ -14,7 +14,7 @@ import {
   addLocalSolution,
   updateLocalSolution,
   getLocalSolutions,
-  getLocalChallenges,
+  challengeForSolution,
   buildChallengeUrl,
   buildSolutionUrl,
   gameIdToNum,
@@ -156,12 +156,16 @@ export default function ChallengeReceivedPage() {
         setNotFound(true);
       }
     } else {
-      // A bare id is one of this browser's own challenges.
-      const local = getLocalChallenges().find((c) => c.id === id);
-      if (local) setChallenge(local);
+      // A bare id is one of this browser's own challenges, or that of a
+      // solution saved here, which carries its challenge.
+      const solution = getLocalSolutions().find((s) =>
+        state?.solutionId ? s.id === state.solutionId : s.challengeId === id && s.challenge,
+      );
+      const found = challengeForSolution({ challengeId: id!, challenge: solution?.challenge });
+      if (found) setChallenge(found);
       else setNotFound(true);
     }
-  }, [id, encodedData]);
+  }, [id, encodedData, state?.solutionId]);
 
   useEffect(() => {
     if (challenge?.stage)
@@ -485,21 +489,15 @@ export default function ChallengeReceivedPage() {
         : getLocalSolutions().find(
             (r) => r.challengeId === challengeId && r.name === squadName,
           );
-    if (existing) {
-      updateLocalSolution(existing.id, {
-        challengeId: challengeId!,
-        name: squadName,
-        operators: ops,
-        stage: challenge?.stage,
-      });
-    } else {
-      addLocalSolution({
-        challengeId: challengeId!,
-        name: squadName,
-        operators: ops,
-        stage: challenge?.stage,
-      });
-    }
+    const data = {
+      challengeId: challengeId!,
+      challenge: challenge ?? undefined,
+      name: squadName,
+      operators: ops,
+      stage: challenge?.stage,
+    };
+    if (existing) updateLocalSolution(existing.id, data);
+    else addLocalSolution(data);
     setSaved(true);
   };
 
