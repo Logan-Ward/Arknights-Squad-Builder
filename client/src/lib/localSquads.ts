@@ -189,7 +189,10 @@ export function buildShareUrl(squad: Pick<LocalSquad, 'name' | 'operators' | 'st
 // ── Challenge share URLs ──────────────────────────────────────────────────────
 
 export function buildChallengeUrl({ name, stage, constraints }: ChallengeContent): string {
-  const encoded = btoa(JSON.stringify({ name, stage, constraints }));
+  // btoa only accepts Latin-1, so encode as UTF-8 bytes first; a name can be
+  // in any language.
+  const bytes = new TextEncoder().encode(JSON.stringify({ name, stage, constraints }));
+  const encoded = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   return `${window.location.origin}/challenge/view?d=${encodeURIComponent(encoded)}`;
 }
 
@@ -211,8 +214,18 @@ export function buildSolutionUrl(
   url.searchParams.set('ops', solution.operators.map(gameIdToNum).join(','));
   return url.toString();
 }
+
+/**
+ * Reads the `d` value of a buildChallengeUrl link.
+ *
+ * @throws if it's damaged or isn't a challenge, so a broken link shows as not
+ *   found instead of failing while rendering
+ */
 export function decodeChallengeUrl(d: string): ChallengeContent {
-  return JSON.parse(atob(decodeURIComponent(d)));
+  const bytes = Uint8Array.from(atob(d), (c) => c.charCodeAt(0));
+  const { name, stage, constraints } = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  if (typeof name !== 'string' || !Array.isArray(constraints?.slots)) throw new Error('Not a challenge link');
+  return { name, stage, constraints };
 }
 
 export function challengeUrlId(d: string): string {
