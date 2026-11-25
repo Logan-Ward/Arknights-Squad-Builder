@@ -79,7 +79,7 @@ server/   Express API, MongoDB models and seed scripts
 
 **Syncing is per item.** Each item has its own upload button, which replaces the account's copy. Items from your account are added when you log in, and replace a local copy only if they are newer, so loading them never undoes a more recent edit.
 
-**Game data is copied, not fetched live.** The seed scripts copy data from [HellaAPI](https://awedtan.ca/api) into MongoDB, so the site doesn't depend on it while running. Run `npm run seed` again to pick up new game content.
+**Game data is copied, not fetched live.** The seed scripts copy data from [HellaAPI](https://github.com/HellaOrg/HellaAPI) into MongoDB, so the site doesn't depend on it while running. Run `npm run seed` again to pick up new game content.
 
 ### API
 
@@ -127,7 +127,7 @@ The server sends security headers, limits repeated login and account requests by
 
 - **Class and branch icons:** [ak-branch-icons](https://github.com/tohmatosauce/ak-branch-icons) by tohmatosauce
 - **Operator and stage images:** [ArknightsGameResource](https://github.com/yuanyan3060/ArknightsGameResource) by yuanyan3060
-- **Operator, stage and faction data:** [HellaAPI](https://awedtan.ca/api) by awedtan
+- **Operator, stage and faction data:** [HellaAPI](https://github.com/HellaOrg/HellaAPI) by HellaOrg
 - **Fonts and interface icons:** Chakra Petch, Inter, Azeret Mono and Material Symbols Sharp, via [Google Fonts](https://fonts.google.com)
 
 This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or Yostar. Arknights and its artwork belong to their respective owners.

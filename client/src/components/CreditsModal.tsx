@@ -13,7 +13,7 @@ export default function CreditsModal({ onClose }: { onClose: () => void }) {
           <Source href="https://github.com/yuanyan3060/ArknightsGameResource">ArknightsGameResource</Source> by yuanyan3060
         </Credit>
         <Credit label="Operator, stage and faction data">
-          <Source href="https://awedtan.ca/api">HellaAPI</Source> by awedtan
+          <Source href="https://github.com/HellaOrg/HellaAPI">HellaAPI</Source> by HellaOrg
         </Credit>
         <Credit label="Fonts and interface icons">
           Chakra Petch, Inter, Azeret Mono and Material Symbols Sharp, via{' '}
