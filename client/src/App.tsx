@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
+import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -31,8 +32,8 @@ export default function App() {
             its own, which reads as a stray focus ring spanning the page. -1
             keeps it out of Tab while leaving it focusable programmatically
             if that's ever needed (e.g. focus-on-route-change). */}
-        <main className="main-content" tabIndex={-1}>
-          <div className="main-content-inner">
+        <div className="main-content" tabIndex={-1}>
+          <main className="main-content-inner">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
@@ -54,8 +55,9 @@ export default function App() {
               )}
               <Route path="*" element={<NotFoundPage />} />
             </Routes>
-          </div>
-        </main>
+          </main>
+          <Footer />
+        </div>
       </BrowserRouter>
     </AuthProvider>
   );

@@ -164,6 +164,9 @@ h1, h2, h3 {
    own rules (search for "border-color: var(--amber)") and must not be added
    here, or focus would show two competing indicators at once. */
 .auth-card a:focus-visible,
+.site-footer-inner > a:focus-visible,
+.site-footer-inner > button:focus-visible,
+.credits-list a:focus-visible,
 .navbar-brand:focus-visible,
 .navbar-menu-toggle:focus-visible,
 .squad-strip:focus-visible,
@@ -515,8 +518,41 @@ button.btn::-moz-focus-inner {
 /* Main layout — this is the sole scroll container; the page itself doesn't
    scroll (see html, body above), so its scrollbar sits flush against the
    true viewport edge instead of inset next to a centered max-width column. */
-.main-content { flex: 1; overflow-y: auto; scrollbar-gutter: stable; }
-.main-content-inner { padding: 24px; max-width: 1400px; margin: 0 auto; }
+.main-content { flex: 1; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; }
+/* Grows to push the footer to the bottom of a short page. It can't shrink, so
+   a long page scrolls instead of overlapping the footer. */
+.main-content-inner { flex: 1 0 auto; width: 100%; padding: 24px; max-width: 1400px; margin: 0 auto; }
+
+/* Footer: scrolls with the page rather than being pinned, so it never takes
+   up space on a phone screen. */
+.site-footer { flex-shrink: 0; border-top: 1px solid var(--hairline); }
+.site-footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.site-footer-inner > a, .site-footer-inner > button {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  color: var(--ink-dim);
+  font-family: var(--font-display);
+  font-size: var(--text-11);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-footer-inner > a:hover, .site-footer-inner > button:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); }
+/* Touch screens: the 44px touch-target minimum. */
+@media (pointer: coarse) {
+  .site-footer-inner { padding-top: 4px; padding-bottom: 4px; }
+  .site-footer-inner > a, .site-footer-inner > button { min-width: 44px; min-height: 44px; }
+}
 
 /* Home page */
 .home-page { text-align: center; padding: 64px 24px; }
@@ -1350,7 +1386,7 @@ button.btn::-moz-focus-inner {
 }
 .slot-edit-rarity:hover { color: var(--ink); border-color: var(--amber); }
 
-/* Rarity edit modal */
+/* Modal (components/Modal.tsx) */
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -1367,9 +1403,13 @@ button.btn::-moz-focus-inner {
   padding: 16px;
   min-width: 220px;
   max-width: 90vw;
+  /* A phone's address bar counts toward vh but not dvh. */
+  max-height: 90vh;
+  max-height: 90dvh;
+  display: flex;
+  flex-direction: column;
 }
-/* The container itself is never a focus target (see modalContentRef in
-   ChallengeBuilderPage) — focus goes straight to its close button on open —
+/* The container itself is never a focus target (see Modal.tsx) — focus goes straight to its close button on open —
    so it carries no focus style of its own. .slot-editor-remove's own
    :focus-visible rule (see the shared close-button rule near the top of this
    file) is what shows a ring, and only for genuine keyboard interaction. */
@@ -1382,9 +1422,36 @@ button.btn::-moz-focus-inner {
      cramping its focus ring against the text. */
   gap: 12px;
   margin-bottom: 16px;
+  flex-shrink: 0;
 }
 .modal-header h3 { margin: 0; font-size: var(--text-16); }
-.modal-body { display: flex; flex-direction: column; gap: 12px; }
+/* Scrolls on its own so the close button stays in view. The 4px of padding
+   leaves room for a focus ring, which scrolling would otherwise cut off. */
+.modal-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding: 4px; margin: -4px; }
+.modal-body > * { flex-shrink: 0; }
+
+/* Credits modal */
+.credits-list { max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+.credits-list dt {
+  margin-bottom: 4px;
+  color: var(--ink-dim);
+  font-family: var(--font-display);
+  font-size: var(--text-11);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.credits-list dd { font-size: var(--text-13); line-height: 1.6; overflow-wrap: anywhere; }
+.credits-list a { color: var(--ink); }
+.credits-list a:hover { text-decoration-color: var(--amber); }
+/* Touch screens: ::before extends each link's tap area to 44px tall. */
+@media (pointer: coarse) {
+  .credits-list a { position: relative; }
+  .credits-list a::before {
+    content: '';
+    position: absolute;
+    inset: -14px -4px;
+  }
+}
 
 /* Challenge received page */
 .challenge-constraints-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
