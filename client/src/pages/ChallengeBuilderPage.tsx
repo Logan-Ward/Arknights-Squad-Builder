@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { factions as factionsApi, operators as operatorsApi } from '../api';
 import { addLocalChallenge, updateLocalChallenge, getLocalChallenges, buildChallengeUrl } from '../lib/localSquads';
 import type { ChallengeContent, ChallengeSlot, Operator, OperatorClass, OperatorFilters } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
+import Modal from '../components/Modal';
 import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
 import OperatorFilter from '../components/OperatorFilter';
 import StageSelector from '../components/StageSelector';
@@ -89,47 +89,6 @@ export default function ChallengeBuilderPage() {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const modalContentRef = useRef<HTMLDivElement>(null);
-  const modalCloseRef = useRef<HTMLButtonElement>(null);
-  const modalPreviousFocusRef = useRef<HTMLElement | null>(null);
-
-  // Without this the modal opens with focus still wherever it was on the page
-  // (the ✎ button that opened it), forcing a keyboard user to tab through the
-  // rest of the page to reach it — move focus onto its close button as soon
-  // as it renders (the container itself is never a focus target: it isn't
-  // interactive, and a tabIndex on it would give it its own outline). On
-  // close — however it closes — hand focus back to whatever triggered it,
-  // same as any other dialog.
-  useEffect(() => {
-    if (editingSlotIndex === null) return;
-    modalPreviousFocusRef.current = document.activeElement as HTMLElement | null;
-    modalCloseRef.current?.focus();
-    return () => modalPreviousFocusRef.current?.focus();
-  }, [editingSlotIndex]);
-
-  // Tab/Shift+Tab must stay inside the modal while it's open, and Escape
-  // closes it — both are standard dialog keyboard behavior with no native
-  // equivalent here since this isn't a <dialog> element.
-  const handleModalKeyDown = (e: ReactKeyboardEvent) => {
-    if (e.key === 'Escape') {
-      setEditingSlotIndex(null);
-      return;
-    }
-    if (e.key !== 'Tab') return;
-    const focusable = modalContentRef.current?.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
-    );
-    if (!focusable || focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  };
 
   useEffect(() => {
     operatorsApi.list().then(setAllOperators).catch(() => {});
@@ -906,55 +865,37 @@ export default function ChallengeBuilderPage() {
 
       {/* ── rarity edit modal ── */}
       {editingSlotIndex !== null && editingSlot && (
-        <div className="modal-overlay" onClick={() => setEditingSlotIndex(null)}>
-          <div
-            className="modal-content"
-            ref={modalContentRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="rarity-modal-title"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={handleModalKeyDown}
-          >
-            <div className="modal-header">
-              <h3 id="rarity-modal-title">Individual Rarity Limit</h3>
-              <button ref={modalCloseRef} className="slot-editor-remove" onClick={() => setEditingSlotIndex(null)} aria-label="Close">
-                <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
-              </button>
-            </div>
-            <div className="modal-body">
-              <div className="slot-field">
-                <label>Rarity</label>
-                <select
-                  value={editingSlot.rarity ?? ''}
-                  onChange={(e) => {
-                    const rarity = e.target.value ? Number(e.target.value) : undefined;
-                    updateSlot(editingSlotIndex, {
-                      rarity,
-                      rarityMode: rarity === undefined ? undefined : (editingSlot.rarityMode ?? 'exact'),
-                    });
-                  }}
-                  className="filter-select"
-                >
-                  <option value="">—</option>
-                  {[1, 2, 3, 4, 5, 6].map((r) => <option key={r} value={r}>{r}*</option>)}
-                </select>
-              </div>
-              <div className={`slot-field${editingSlot.rarity === undefined ? ' slot-pin-disabled' : ''}`}>
-                <label>Specificity</label>
-                <select
-                  value={editingSlot.rarityMode ?? 'exact'}
-                  onChange={(e) => updateSlot(editingSlotIndex, { rarityMode: e.target.value as 'exact' | 'atMost' })}
-                  className="filter-select"
-                  disabled={editingSlot.rarity === undefined}
-                >
-                  <option value="exact">=</option>
-                  <option value="atMost">≤</option>
-                </select>
-              </div>
-            </div>
+        <Modal title="Individual Rarity Limit" onClose={() => setEditingSlotIndex(null)}>
+          <div className="slot-field">
+            <label>Rarity</label>
+            <select
+              value={editingSlot.rarity ?? ''}
+              onChange={(e) => {
+                const rarity = e.target.value ? Number(e.target.value) : undefined;
+                updateSlot(editingSlotIndex, {
+                  rarity,
+                  rarityMode: rarity === undefined ? undefined : (editingSlot.rarityMode ?? 'exact'),
+                });
+              }}
+              className="filter-select"
+            >
+              <option value="">—</option>
+              {[1, 2, 3, 4, 5, 6].map((r) => <option key={r} value={r}>{r}*</option>)}
+            </select>
           </div>
-        </div>
+          <div className={`slot-field${editingSlot.rarity === undefined ? ' slot-pin-disabled' : ''}`}>
+            <label>Specificity</label>
+            <select
+              value={editingSlot.rarityMode ?? 'exact'}
+              onChange={(e) => updateSlot(editingSlotIndex, { rarityMode: e.target.value as 'exact' | 'atMost' })}
+              className="filter-select"
+              disabled={editingSlot.rarity === undefined}
+            >
+              <option value="exact">=</option>
+              <option value="atMost">≤</option>
+            </select>
+          </div>
+        </Modal>
       )}
     </div>
   );
