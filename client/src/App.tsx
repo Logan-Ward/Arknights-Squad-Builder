@@ -43,7 +43,7 @@ export default function App() {
               <Route path="/my-squads" element={<MySquadsPage />} />
               <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
               <Route path="/challenge/view" element={<ChallengeReceivedPage />} />
-              <Route path="/challenge/:shareId" element={<ChallengeReceivedPage />} />
+              <Route path="/challenge/:id" element={<ChallengeReceivedPage />} />
               <Route path="/challenges/my" element={<MyChallengesPage />} />
               <Route path="/challenges/solutions" element={<MySolutionsPage />} />
               {DevSeedPage && (

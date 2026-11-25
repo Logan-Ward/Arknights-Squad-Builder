@@ -30,35 +30,34 @@ export default function MyChallengesPage() {
   }, [user]);
 
   const handleDelete = (challenge: LocalChallenge) => {
-    deleteLocalChallenge(challenge.shareId);
+    deleteLocalChallenge(challenge.id);
     setChallenges(getLocalChallenges());
-    // Best-effort: unclaims the challenge under this account server-side if it
-    // was ever synced (the challenge itself isn't deleted — its shareId may
-    // still be a public link someone else has open).
+    // Best-effort, and only if it was ever synced. Links already shared keep
+    // working, since they carry the whole challenge.
     if (user && challenge.syncedAt) {
-      challengesApi.remove(challenge.shareId).catch(() => {});
+      challengesApi.remove(challenge.id).catch(() => {});
     }
   };
 
   const handleCopy = (c: LocalChallenge) => {
-    navigator.clipboard.writeText(buildChallengeUrl({ name: c.name, stage: c.stage, constraints: c.constraints }));
-    setCopied(c.shareId);
+    navigator.clipboard.writeText(buildChallengeUrl(c));
+    setCopied(c.id);
   };
 
   const handleUpload = async (challenge: LocalChallenge) => {
-    setUploading((prev) => new Set(prev).add(challenge.shareId));
+    setUploading((prev) => new Set(prev).add(challenge.id));
     try {
-      await challengesApi.upsert(challenge.shareId, {
+      await challengesApi.upsert(challenge.id, {
         name: challenge.name,
         stage: challenge.stage,
         constraints: challenge.constraints,
       });
-      markChallengeSynced(challenge.shareId, challenge.updatedAt);
+      markChallengeSynced(challenge.id, challenge.updatedAt);
       setChallenges(getLocalChallenges());
     } catch {
       // Leave the challenge marked unsynced so the upload button stays available to retry.
     } finally {
-      setUploading((prev) => { const next = new Set(prev); next.delete(challenge.shareId); return next; });
+      setUploading((prev) => { const next = new Set(prev); next.delete(challenge.id); return next; });
     }
   };
 
@@ -83,7 +82,7 @@ export default function MyChallengesPage() {
             const savedSlots = c.constraints?.slots ?? [];
             const totalSlots = Math.max(savedSlots.length, c.constraints?.teamSize ?? 0);
             return (
-              <div key={c.shareId} className="squad-card">
+              <div key={c.id} className="squad-card">
                 <div className="squad-card-top">
                   <div className="squad-card-meta">
                     <strong className="squad-card-name" title={c.name}>{c.name}</strong>
@@ -93,20 +92,20 @@ export default function MyChallengesPage() {
                     {user && (
                       <SyncUploadButton
                         synced={isChallengeSynced(c)}
-                        uploading={uploading.has(c.shareId)}
+                        uploading={uploading.has(c.id)}
                         itemLabel="challenge"
                         onUpload={() => handleUpload(c)}
                       />
                     )}
-                    <Link to={`/challenge/${c.shareId}`} className="btn btn-secondary">Solve</Link>
-                    <Link to={`/challenge/create?edit=${c.shareId}`} className="btn btn-secondary">Edit</Link>
+                    <Link to={`/challenge/${c.id}`} className="btn btn-secondary">Solve</Link>
+                    <Link to={`/challenge/create?edit=${c.id}`} className="btn btn-secondary">Edit</Link>
                     <button
                       className="btn btn-secondary btn-stable"
                       onClick={() => handleCopy(c)}
                       onBlur={() => setCopied(null)}
                     >
                       <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
-                      <span>{copied === c.shareId ? 'Copied!' : 'Copy Link'}</span>
+                      <span>{copied === c.id ? 'Copied!' : 'Copy Link'}</span>
                     </button>
                     <button className="btn btn-danger" onClick={() => handleDelete(c)}>Delete</button>
                   </div>

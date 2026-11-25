@@ -1,4 +1,4 @@
-import type { ChallengeConstraints } from '../types';
+import type { ChallengeContent } from '../types';
 
 const KEY = 'arknights-squads';
 
@@ -129,12 +129,9 @@ export function isSolutionSynced(solution: LocalSolution): boolean {
 
 const CHALLENGES_KEY = 'arknights-challenges-created';
 
-export interface LocalChallenge {
-  shareId: string;
-  name: string;
-  stage?: string;
+export interface LocalChallenge extends ChallengeContent {
+  id: string;
   slotCount: number;
-  constraints: ChallengeConstraints;
   createdAt: string;
   updatedAt: string;
   // See LocalSquad.syncedAt — same convention.
@@ -143,7 +140,9 @@ export interface LocalChallenge {
 
 export function getLocalChallenges(): LocalChallenge[] {
   try {
-    return sortByRecency(JSON.parse(localStorage.getItem(CHALLENGES_KEY) ?? '[]'));
+    // Older records keep their id under `shareId`.
+    const records: (LocalChallenge & { shareId?: string })[] = JSON.parse(localStorage.getItem(CHALLENGES_KEY) ?? '[]');
+    return sortByRecency(records.map(({ shareId, ...c }) => ({ ...c, id: c.id ?? shareId! })));
   } catch {
     return [];
   }
@@ -153,34 +152,24 @@ export function saveLocalChallenges(challenges: LocalChallenge[]): void {
   localStorage.setItem(CHALLENGES_KEY, JSON.stringify(challenges));
 }
 
-// Doubles as the edit path (ChallengeBuilderPage re-saves via this same
-// function for both a brand-new challenge and an existing one), so an
-// existing shareId's original createdAt is preserved rather than stamped
-// over — only updatedAt should move on an edit.
-export function addLocalChallenge(data: Omit<LocalChallenge, 'createdAt' | 'updatedAt'>): LocalChallenge {
+export function addLocalChallenge(data: Omit<LocalChallenge, 'id' | 'createdAt' | 'updatedAt'>): LocalChallenge {
   const now = new Date().toISOString();
-  const existing = getLocalChallenges().find((c) => c.shareId === data.shareId);
-  const challenge: LocalChallenge = { ...data, createdAt: existing?.createdAt ?? now, updatedAt: now };
-  const deduped = getLocalChallenges().filter((c) => c.shareId !== data.shareId);
-  localStorage.setItem(CHALLENGES_KEY, JSON.stringify([challenge, ...deduped]));
+  const challenge: LocalChallenge = { ...data, id: genId(), createdAt: now, updatedAt: now };
+  saveLocalChallenges([challenge, ...getLocalChallenges()]);
   return challenge;
 }
 
-export function updateLocalChallenge(shareId: string, data: Omit<LocalChallenge, 'shareId' | 'createdAt' | 'updatedAt'>): void {
-  localStorage.setItem(CHALLENGES_KEY, JSON.stringify(
-    getLocalChallenges().map((c) => c.shareId === shareId ? { ...c, ...data, updatedAt: new Date().toISOString() } : c)
-  ));
+export function updateLocalChallenge(id: string, data: Omit<LocalChallenge, 'id' | 'createdAt' | 'updatedAt'>): void {
+  saveLocalChallenges(getLocalChallenges().map((c) => c.id === id ? { ...c, ...data, updatedAt: new Date().toISOString() } : c));
 }
 
-export function deleteLocalChallenge(shareId: string): void {
-  localStorage.setItem(CHALLENGES_KEY, JSON.stringify(getLocalChallenges().filter((c) => c.shareId !== shareId)));
+export function deleteLocalChallenge(id: string): void {
+  saveLocalChallenges(getLocalChallenges().filter((c) => c.id !== id));
 }
 
 // See markSquadSynced/isSquadSynced above — same convention.
-export function markChallengeSynced(shareId: string, syncedAt: string): void {
-  localStorage.setItem(CHALLENGES_KEY, JSON.stringify(
-    getLocalChallenges().map((c) => c.shareId === shareId ? { ...c, syncedAt } : c)
-  ));
+export function markChallengeSynced(id: string, syncedAt: string): void {
+  saveLocalChallenges(getLocalChallenges().map((c) => c.id === id ? { ...c, syncedAt } : c));
 }
 
 export function isChallengeSynced(challenge: LocalChallenge): boolean {
@@ -199,8 +188,8 @@ export function buildShareUrl(squad: Pick<LocalSquad, 'name' | 'operators' | 'st
 
 // ── Challenge share URLs ──────────────────────────────────────────────────────
 
-export function buildChallengeUrl(data: { name: string; stage?: string; constraints: ChallengeConstraints }): string {
-  const encoded = btoa(JSON.stringify(data));
+export function buildChallengeUrl({ name, stage, constraints }: ChallengeContent): string {
+  const encoded = btoa(JSON.stringify({ name, stage, constraints }));
   return `${window.location.origin}/challenge/view?d=${encodeURIComponent(encoded)}`;
 }
 
@@ -210,8 +199,8 @@ export function buildChallengeUrl(data: { name: string; stage?: string; constrai
  * buildShareUrl. ChallengeReceivedPage reads them back to open the solution
  * editor prefilled, as a new unsaved solution for whoever opens it.
  *
- * @param challengeUrl absolute link to the challenge itself — a
- *   buildChallengeUrl link, or `${origin}/challenge/${shareId}`
+ * @param challengeUrl absolute link to the challenge itself, from
+ *   buildChallengeUrl
  */
 export function buildSolutionUrl(
   challengeUrl: string,
@@ -222,7 +211,7 @@ export function buildSolutionUrl(
   url.searchParams.set('ops', solution.operators.map(gameIdToNum).join(','));
   return url.toString();
 }
-export function decodeChallengeUrl(d: string): { name: string; stage?: string; constraints: ChallengeConstraints } {
+export function decodeChallengeUrl(d: string): ChallengeContent {
   return JSON.parse(atob(decodeURIComponent(d)));
 }
 

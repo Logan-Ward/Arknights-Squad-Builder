@@ -18,3 +18,13 @@ export function isOptionalText(value: unknown): value is string | null | undefin
 export function isOptionalTextList(value: unknown): value is string[] | null | undefined {
   return value === undefined || value === null || (Array.isArray(value) && value.every((v) => typeof v === 'string'));
 }
+
+/**
+ * A challenge's constraints, as far as their overall shape. Mongoose casts a
+ * slot that isn't an object to `null`, which readers can't handle, so those
+ * are refused here.
+ */
+export function isConstraints(value: unknown): value is { slots: object[] } {
+  const slots = (value as { slots?: unknown } | null | undefined)?.slots;
+  return Array.isArray(slots) && slots.every((s) => s !== null && typeof s === 'object');
+}

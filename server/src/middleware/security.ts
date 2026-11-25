@@ -26,13 +26,11 @@ const ONE_HOUR = 60 * 60 * 1000;
 
 /**
  * Per-IP limiters for public endpoints that are expensive or abusable:
- * credential guessing (login), account/email spam (register, recover), and
- * anonymous writes (challenge creation). Generous enough that a real user
- * retrying a typo never hits them.
+ * credential guessing (login) and account/email spam (register, recover).
+ * Generous enough that a real user retrying a typo never hits them.
  */
 export const loginLimiter = limiter(FIFTEEN_MINUTES, 20, 'Too many login attempts. Wait 15 minutes and try again.');
 export const accountLimiter = limiter(ONE_HOUR, 10, 'Too many requests. Wait an hour and try again.');
-export const challengeCreateLimiter = limiter(ONE_HOUR, 60, 'Too many challenges created. Wait an hour and try again.');
 
 function limiter(windowMs: number, limit: number, error: string) {
   return rateLimit({

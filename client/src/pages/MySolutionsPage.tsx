@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { challenges as challengesApi, factions as factionsApi, solutions as solutionsApi } from '../api';
+import { factions as factionsApi, solutions as solutionsApi } from '../api';
 import {
   getLocalSolutions, deleteLocalSolution, markSolutionSynced, isSolutionSynced, getLocalChallenges,
   buildChallengeUrl, buildSolutionUrl, type LocalSolution,
 } from '../lib/localSquads';
 import { mergeSolutionsFromAccount } from '../lib/solutionSync';
 import { useAuth } from '../context/AuthContext';
-import type { ChallengeConstraints } from '../types';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 import SyncUploadButton from '../components/SyncUploadButton';
 
@@ -19,10 +18,6 @@ export default function MySolutionsPage() {
   const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
-  const [constraintsById, setConstraintsById] = useState<Record<string, ChallengeConstraints>>({});
-  // Challenge ids the server has, so Copy Link can link them by shareId
-  // rather than encoding them (see handleCopy).
-  const [serverIds, setServerIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     const loaded = getLocalSolutions();
@@ -34,52 +29,17 @@ export default function MySolutionsPage() {
     factionsApi.list().then((list) =>
       setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])))
     ).catch(() => {});
-
-    // A solution's parent challenge may be one this user created locally, one
-    // fetched from the server (received via someone else's share link), or —
-    // for a self-contained /challenge/view?d= link — never persisted anywhere,
-    // in which case its constraints just can't be recovered.
-    const localChallenges = getLocalChallenges();
-    const localById = new Map(localChallenges.map((c) => [c.shareId, c]));
-    const challengeIds = [...new Set(loaded.map((s) => s.challengeId))];
-
-    // Checks the server even for local challenges: one created while logged
-    // in exists in both places, and Copy Link prefers the server copy. The
-    // pills still prefer the local copy, which may hold unsynced edits.
-    Promise.all(challengeIds.map((id) =>
-      challengesApi.get(id)
-        .then((c) => ({ id, constraints: localById.get(id)?.constraints ?? c.constraints, onServer: true }))
-        .catch(() => {
-          const local = localById.get(id);
-          return local ? { id, constraints: local.constraints, onServer: false } : null;
-        })
-    )).then((results) => {
-      const map: Record<string, ChallengeConstraints> = {};
-      const onServer = new Set<string>();
-      for (const result of results) {
-        if (!result) continue;
-        map[result.id] = result.constraints;
-        if (result.onServer) onServer.add(result.id);
-      }
-      setConstraintsById(map);
-      setServerIds(onServer);
-    });
   }, [user]);
 
-  // The link needs the parent challenge to be loadable by whoever opens it:
-  // a server challenge is linked by shareId, and one only in this browser's
-  // storage is encoded into the link itself (as My Challenges' Copy Link
-  // does). Constraints having loaded for the challenge (see the effect above)
-  // means one of the two is available; a challenge from a /challenge/view?d=
-  // link was never stored, so its solutions can't be shared.
-  const canShare = (solution: LocalSolution) => Boolean(constraintsById[solution.challengeId]);
+  // A solution link includes its challenge, so it can only be made while that
+  // challenge is saved in this browser.
+  const challengesById = new Map(getLocalChallenges().map((c) => [c.id, c]));
+  const canShare = (solution: LocalSolution) => challengesById.has(solution.challengeId);
 
   const handleCopy = (solution: LocalSolution) => {
-    const local = getLocalChallenges().find((c) => c.shareId === solution.challengeId);
-    const challengeUrl = serverIds.has(solution.challengeId) || !local
-      ? `${window.location.origin}/challenge/${solution.challengeId}`
-      : buildChallengeUrl({ name: local.name, stage: local.stage, constraints: local.constraints });
-    navigator.clipboard.writeText(buildSolutionUrl(challengeUrl, solution));
+    const challenge = challengesById.get(solution.challengeId);
+    if (!challenge) return;
+    navigator.clipboard.writeText(buildSolutionUrl(buildChallengeUrl(challenge), solution));
     setCopied(solution.id);
   };
 
@@ -151,8 +111,8 @@ export default function MySolutionsPage() {
                   <button className="btn btn-danger" onClick={() => handleDelete(solution)}>Delete</button>
                 </div>
               </div>
-              {constraintsById[solution.challengeId] && (
-                <ChallengeConstraintsPills constraints={constraintsById[solution.challengeId]} factionNames={factionNames} />
+              {challengesById.has(solution.challengeId) && (
+                <ChallengeConstraintsPills constraints={challengesById.get(solution.challengeId)!.constraints} factionNames={factionNames} />
               )}
               <div className="squad-card-avatars">
                 {solution.operators.length > 0 ? (

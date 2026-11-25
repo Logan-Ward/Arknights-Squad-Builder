@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { challenges as challengesApi, factions as factionsApi, operators as operatorsApi } from '../api';
-import { addLocalChallenge, getLocalChallenges, buildChallengeUrl } from '../lib/localSquads';
-import { useAuth } from '../context/AuthContext';
-import type { ChallengeConstraints, ChallengeSlot, Operator, OperatorClass, OperatorFilters } from '../types';
+import { factions as factionsApi, operators as operatorsApi } from '../api';
+import { addLocalChallenge, updateLocalChallenge, getLocalChallenges, buildChallengeUrl } from '../lib/localSquads';
+import type { ChallengeContent, ChallengeSlot, Operator, OperatorClass, OperatorFilters } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
 import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
@@ -61,9 +60,12 @@ function ConstraintCard({ iconSlug, name, selected, onClick }: ConstraintCardPro
 // ── ChallengeBuilderPage ─────────────────────────────────────────────────────
 
 export default function ChallengeBuilderPage() {
-  const { user } = useAuth();
   const [searchParams] = useSearchParams();
-  const editShareId = searchParams.get('edit');
+  const editId = searchParams.get('edit');
+  // Only a challenge saved in this browser can be updated; any other id has
+  // nothing here to overwrite, so saving makes a new one.
+  const savedChallenge = useMemo(() => getLocalChallenges().find((c) => c.id === editId), [editId]);
+  const isEditing = !!savedChallenge;
 
   const [allOperators, setAllOperators] = useState<Operator[]>([]);
   const [allFactions, setAllFactions] = useState<{ id: string; name: string }[]>([]);
@@ -87,7 +89,6 @@ export default function ChallengeBuilderPage() {
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
   const modalContentRef = useRef<HTMLDivElement>(null);
   const modalCloseRef = useRef<HTMLButtonElement>(null);
   const modalPreviousFocusRef = useRef<HTMLElement | null>(null);
@@ -146,7 +147,8 @@ export default function ChallengeBuilderPage() {
     setSelectedSlotIndex(null);
     setEditingSlotIndex(null);
 
-    if (!editShareId) {
+    if (!savedChallenge) {
+      if (editId) setError('This challenge is not saved in this browser. Saving will create a new challenge.');
       setChallengeName('');
       setStage('');
       setStarLimit('');
@@ -158,28 +160,19 @@ export default function ChallengeBuilderPage() {
       setSlots([]);
       return;
     }
-    const populate = (c: { name: string; stage?: string; constraints: ChallengeConstraints }) => {
-      setChallengeName(c.name);
-      setStage(c.stage ?? '');
-      setStarLimit(c.constraints.starLimit ?? '');
-      setTeamSize(c.constraints.teamSize ?? '');
-      setTeamFaction(c.constraints.faction ?? '');
-      setTeamArtist(c.constraints.artist ?? '');
-      setTeamRarity(c.constraints.teamRarity ?? '');
-      setTeamRarityMode(c.constraints.teamRarityMode ?? 'exact');
-      // Legacy challenges saved before the maxRarity/minRarity → rarity/rarityMode
-      // rename can come back from the API with those slots cast to `null` —
-      // drop them rather than crashing the whole builder.
-      setSlots(c.constraints.slots.filter((s): s is ChallengeSlot => s != null));
-    };
-    challengesApi.get(editShareId)
-      .then(populate)
-      .catch(() => {
-        const local = getLocalChallenges().find((c) => c.shareId === editShareId);
-        if (local) populate(local);
-        else setError('Failed to load challenge for editing.');
-      });
-  }, [editShareId]);
+    const { name, stage: savedStage, constraints } = savedChallenge;
+    setChallengeName(name);
+    setStage(savedStage ?? '');
+    setStarLimit(constraints.starLimit ?? '');
+    setTeamSize(constraints.teamSize ?? '');
+    setTeamFaction(constraints.faction ?? '');
+    setTeamArtist(constraints.artist ?? '');
+    setTeamRarity(constraints.teamRarity ?? '');
+    setTeamRarityMode(constraints.teamRarityMode ?? 'exact');
+    // Records from before the maxRarity/minRarity → rarity/rarityMode rename
+    // can hold `null` slots — drop them rather than crashing the whole builder.
+    setSlots(constraints.slots.filter((s): s is ChallengeSlot => s != null));
+  }, [editId, savedChallenge]);
 
   const subclassesByClass = useMemo(() => {
     const map: Record<string, string[]> = {};
@@ -432,65 +425,30 @@ export default function ChallengeBuilderPage() {
     });
   };
 
-  // ── generate ────────────────────────────────────────────────────────────────
+  // ── save & share ────────────────────────────────────────────────────────────────
 
-  const handleGenerate = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      const name = challengeName.trim() || 'Untitled Challenge';
-      const constraints: ChallengeConstraints = {
-        slots,
-        ...(starLimit !== '' ? { starLimit: Number(starLimit) } : {}),
-        ...(teamSize !== '' ? { teamSize: Number(teamSize) } : {}),
-        ...(teamFaction ? { faction: teamFaction } : {}),
-        ...(teamArtist ? { artist: teamArtist } : {}),
-        ...(teamRarity !== '' ? { teamRarity: Number(teamRarity), teamRarityMode } : {}),
-      };
-      if (editShareId) {
-        // Editing an existing challenge: it may already have a server-side record (created
-        // while logged in, or by anonymous seeding) even if this session is anonymous, so
-        // always try to push the edit to the server first — PUT requires no auth, same as
-        // POST/GET — and only fall back to a local-only save if no server record exists.
-        let synced: { name: string; stage?: string; constraints: ChallengeConstraints } | null = null;
-        try {
-          synced = await challengesApi.update(editShareId, { name, stage: stage || undefined, constraints });
-        } catch {
-          // No server-side record for this challenge — keep the edit local-only.
-        }
-        addLocalChallenge({
-          shareId: editShareId,
-          name: synced?.name ?? name,
-          stage: synced?.stage ?? (stage || undefined),
-          slotCount: slots.length,
-          constraints: synced?.constraints ?? constraints,
-        });
-      } else if (user) {
-        const challenge = await challengesApi.create({ name, stage: stage || undefined, constraints });
-        addLocalChallenge({ shareId: challenge.shareId, name: challenge.name, stage: challenge.stage, slotCount: slots.length, constraints: challenge.constraints });
-      } else {
-        const localId = Date.now().toString(36) + Math.random().toString(36).slice(2);
-        addLocalChallenge({ shareId: localId, name, stage: stage || undefined, slotCount: slots.length, constraints });
-      }
-      setSaved(true);
-    } catch {
-      setError(`Failed to ${editShareId ? 'save' : 'create'} challenge. Please try again.`);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCopy = () => {
-    const name = challengeName.trim() || 'Untitled Challenge';
-    const constraints: ChallengeConstraints = {
+  const currentChallenge = (): ChallengeContent => ({
+    name: challengeName.trim() || 'Untitled Challenge',
+    stage: stage || undefined,
+    constraints: {
       slots,
       ...(starLimit !== '' ? { starLimit: Number(starLimit) } : {}),
       ...(teamSize !== '' ? { teamSize: Number(teamSize) } : {}),
       ...(teamFaction ? { faction: teamFaction } : {}),
       ...(teamArtist ? { artist: teamArtist } : {}),
       ...(teamRarity !== '' ? { teamRarity: Number(teamRarity), teamRarityMode } : {}),
-    };
-    navigator.clipboard.writeText(buildChallengeUrl({ name, stage: stage || undefined, constraints }));
+    },
+  });
+
+  const handleSave = () => {
+    const data = { ...currentChallenge(), slotCount: slots.length };
+    if (savedChallenge) updateLocalChallenge(savedChallenge.id, data);
+    else addLocalChallenge(data);
+    setSaved(true);
+  };
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(buildChallengeUrl(currentChallenge()));
     setCopied(true);
   };
 
@@ -602,18 +560,18 @@ export default function ChallengeBuilderPage() {
       <div className="builder-top">
         <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
-            eyebrowText={editShareId ? 'Editing Challenge' : 'New Challenge'}
-            tooltipLabel={editShareId
+            eyebrowText={isEditing ? 'Editing Challenge' : 'New Challenge'}
+            tooltipLabel={isEditing
               ? 'Saving will overwrite this challenge’s existing save.'
               : 'Saving will create a new challenge.'}
             countLabel="Challenge Squad"
             nameValue={challengeName}
             onNameChange={setChallengeName}
             namePlaceholder="Challenge name…"
-            saveLabel={loading ? 'Saving…' : saved ? 'Saved!' : 'Save'}
+            saveLabel={saved ? 'Saved!' : 'Save'}
             saveGhostLabel="Saved!"
-            onSave={handleGenerate}
-            saveDisabled={loading || infeasibleSlots.size > 0 || !!teamConstraintsError || starLimitExceeded}
+            onSave={handleSave}
+            saveDisabled={infeasibleSlots.size > 0 || !!teamConstraintsError || starLimitExceeded}
             copyLabel={copied ? 'Copied!' : 'Copy Link'}
             copyGhostLabel="Copy Link"
             onCopyLink={handleCopy}

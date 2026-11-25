@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { auth as authApi, challenges as challengesApi, operators as operatorsApi, stages as stagesApi } from '../api';
+import { auth as authApi, operators as operatorsApi, stages as stagesApi } from '../api';
 import { addLocalChallenge, addLocalSquad, addLocalSolution } from '../lib/localSquads';
-import type { Operator } from '../types';
+import type { ChallengeContent, Operator } from '../types';
 
 // ── Color & style reference ───────────────────────────────────────────────
 // A living swatch sheet for doing a color pass: every token in the design
@@ -227,8 +227,8 @@ export default function DevSeedPage() {
       // ── challenges ─────────────────────────────────────────────────────────
       addLog('Creating challenges…');
 
-      const [ch1, ch2, ch3, ch4, ch5, ch6] = await Promise.all([
-        challengesApi.create({
+      const seedChallenges: ChallengeContent[] = [
+        {
           name: 'Stage Clear Challenge',
           stage: stageCode(6),
           constraints: {
@@ -239,16 +239,16 @@ export default function DevSeedPage() {
             ],
             teamSize: 8,
           },
-        }),
-        challengesApi.create({
+        },
+        {
           name: 'Budget Run',
           stage: stageCode(10),
           constraints: {
             slots: [{ rarity: 4, rarityMode: 'atMost' }, { rarity: 4, rarityMode: 'atMost' }],
             starLimit: 20,
           },
-        }),
-        challengesApi.create({
+        },
+        {
           name: 'Vanguard Rush',
           stage: stageCode(20),
           constraints: {
@@ -259,9 +259,9 @@ export default function DevSeedPage() {
             ],
             teamSize: 6,
           },
-        }),
+        },
         // Global faction constraint + a subclass-specific slot.
-        challengesApi.create({
+        {
           name: 'Faction Lockdown',
           stage: stageCode(15),
           constraints: {
@@ -273,9 +273,9 @@ export default function DevSeedPage() {
             teamSize: 6,
             ...(commonFaction ? { faction: commonFaction } : {}),
           },
-        }),
+        },
         // Global artist constraint.
-        challengesApi.create({
+        {
           name: 'Master Artisan',
           stage: stageCode(25),
           constraints: {
@@ -286,9 +286,9 @@ export default function DevSeedPage() {
             teamSize: 5,
             ...(commonArtist ? { artist: commonArtist } : {}),
           },
-        }),
+        },
         // Pinned operator + exact rarity match.
-        challengesApi.create({
+        {
           name: 'VIP Escort',
           stage: stageCode(30),
           constraints: {
@@ -299,27 +299,19 @@ export default function DevSeedPage() {
             ],
             teamSize: 6,
           },
-        }),
-      ]);
-
-      const seededChallenges = [
-        { ch: ch1, label: 'Stage Clear Challenge' },
-        { ch: ch2, label: 'Budget Run' },
-        { ch: ch3, label: 'Vanguard Rush' },
-        { ch: ch4, label: 'Faction Lockdown' },
-        { ch: ch5, label: 'Master Artisan' },
-        { ch: ch6, label: 'VIP Escort' },
+        },
       ];
-      for (const { ch, label } of seededChallenges) {
-        addLocalChallenge({ shareId: ch.shareId, name: ch.name, stage: ch.stage, slotCount: ch.constraints.slots.length, constraints: ch.constraints });
-        addLog(`  ✓ ${label} (${ch.shareId})`);
-      }
+      const [ch1, ch2, ch3, ch4, ch5, ch6] = seedChallenges.map((c) =>
+        addLocalChallenge({ ...c, slotCount: c.constraints.slots.length })
+      );
+
+      for (const ch of [ch1, ch2, ch3, ch4, ch5, ch6]) addLog(`  ✓ ${ch.name} (${ch.id})`);
 
       // ── solutions ──────────────────────────────────────────────────────────
       addLog('Adding challenge solutions…');
 
       addLocalSolution({
-        challengeId: ch1.shareId,
+        challengeId: ch1.id,
         name: 'Stage Clear Solution',
         stage: ch1.stage,
         operators: [
@@ -334,7 +326,7 @@ export default function DevSeedPage() {
       addLog('  ✓ Stage Clear Solution (fully solved)');
 
       addLocalSolution({
-        challengeId: ch2.shareId,
+        challengeId: ch2.id,
         name: 'Budget Solution',
         stage: ch2.stage,
         operators: ops
@@ -352,7 +344,7 @@ export default function DevSeedPage() {
         subclassVanguard.length ? 1 : 2
       );
       addLocalSolution({
-        challengeId: ch3.shareId,
+        challengeId: ch3.id,
         name: 'Vanguard Rush Solution',
         stage: ch3.stage,
         operators: [
@@ -366,7 +358,7 @@ export default function DevSeedPage() {
       addLog('  ✓ Vanguard Rush Solution (fully solved)');
 
       addLocalSolution({
-        challengeId: ch4.shareId,
+        challengeId: ch4.id,
         name: 'Faction Lockdown Solution',
         stage: ch4.stage,
         operators: (() => {
@@ -382,7 +374,7 @@ export default function DevSeedPage() {
       addLog('  ✓ Faction Lockdown Solution');
 
       addLocalSolution({
-        challengeId: ch5.shareId,
+        challengeId: ch5.id,
         name: 'Master Artisan Solution',
         stage: ch5.stage,
         operators: commonArtist ? pickByArtist(ops, commonArtist, 5) : pickByClass(ops, 'Guard', 3),
@@ -390,7 +382,7 @@ export default function DevSeedPage() {
       addLog('  ✓ Master Artisan Solution');
 
       addLocalSolution({
-        challengeId: ch6.shareId,
+        challengeId: ch6.id,
         name: 'VIP Escort Solution',
         stage: ch6.stage,
         operators: [

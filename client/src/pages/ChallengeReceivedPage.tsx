@@ -6,7 +6,6 @@ import {
   Link,
 } from 'react-router-dom';
 import {
-  challenges as challengesApi,
   factions as factionsApi,
   operators as operatorsApi,
   stages as stagesApi,
@@ -23,7 +22,7 @@ import {
   challengeUrlId,
 } from '../lib/localSquads';
 import type {
-  Challenge,
+  ChallengeContent,
   ChallengeSlot,
   Operator,
   OperatorFilters,
@@ -114,14 +113,14 @@ function placeOperators(fills: (string | null)[], operators: string[]): void {
 }
 
 export default function ChallengeReceivedPage() {
-  const { shareId } = useParams<{ shareId: string }>();
+  const { id } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const { state } = useLocation();
 
   const encodedData = searchParams.get('d');
-  const challengeId = encodedData ? challengeUrlId(encodedData) : shareId;
+  const challengeId = encodedData ? challengeUrlId(encodedData) : id;
 
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [challenge, setChallenge] = useState<ChallengeContent | null>(null);
   const [stage, setStage] = useState<Stage | null>(null);
   const [allOperators, setAllOperators] = useState<Operator[]>([]);
   const [fills, setFills] = useState<(string | null)[]>([]);
@@ -136,9 +135,6 @@ export default function ChallengeReceivedPage() {
     { id: string; name: string }[]
   >([]);
   const [notFound, setNotFound] = useState(false);
-  // Whether the server has this challenge, so a copied link can point at it
-  // by shareId instead of encoding it (see handleCopyLink).
-  const [onServer, setOnServer] = useState(false);
 
   useEffect(() => {
     operatorsApi
@@ -155,37 +151,17 @@ export default function ChallengeReceivedPage() {
 
     if (encodedData) {
       try {
-        const data = decodeChallengeUrl(encodedData);
-        setChallenge({
-          _id: challengeId!,
-          shareId: challengeId!,
-          createdAt: '',
-          updatedAt: '',
-          ...data,
-        });
+        setChallenge(decodeChallengeUrl(encodedData));
       } catch {
         setNotFound(true);
       }
-    } else if (shareId) {
-      challengesApi
-        .get(shareId)
-        .then((c) => {
-          setChallenge(c);
-          setOnServer(true);
-        })
-        .catch(() => {
-          // No server-side record — e.g. this challenge was created anonymously
-          // (ChallengeBuilderPage only POSTs to the server when logged in), so
-          // check the local-only store before giving up.
-          const local = getLocalChallenges().find((c) => c.shareId === shareId);
-          if (local) {
-            setChallenge({ _id: local.shareId, ...local });
-          } else {
-            setNotFound(true);
-          }
-        });
+    } else {
+      // A bare id is one of this browser's own challenges.
+      const local = getLocalChallenges().find((c) => c.id === id);
+      if (local) setChallenge(local);
+      else setNotFound(true);
     }
-  }, [shareId, encodedData]);
+  }, [id, encodedData]);
 
   useEffect(() => {
     if (challenge?.stage)
@@ -527,18 +503,14 @@ export default function ChallengeReceivedPage() {
     setSaved(true);
   };
 
-  // Copies a solution link (buildSolutionUrl) for the squad as it stands. The
-  // challenge part must be loadable by whoever opens it: an encoded link is
-  // reused as-is (same `d`, so the same challengeUrlId on their end), a
-  // server challenge is linked by shareId, and one that exists only in this
-  // browser's storage is encoded into the link.
+  // Copies a solution link (buildSolutionUrl) for the squad as it stands. An
+  // encoded challenge is reused as-is, so it keeps the same challengeUrlId on
+  // the recipient's end.
   const handleCopyLink = () => {
     if (!challenge) return;
     const challengeUrl = encodedData
       ? `${window.location.origin}/challenge/view?d=${encodeURIComponent(encodedData)}`
-      : onServer
-        ? `${window.location.origin}/challenge/${shareId}`
-        : buildChallengeUrl({ name: challenge.name, stage: challenge.stage, constraints: challenge.constraints });
+      : buildChallengeUrl(challenge);
     const ops = fills.filter(Boolean) as string[];
     navigator.clipboard.writeText(buildSolutionUrl(challengeUrl, { name: squadName, operators: ops }));
     setCopied(true);

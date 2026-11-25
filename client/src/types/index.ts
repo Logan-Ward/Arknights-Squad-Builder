@@ -83,12 +83,17 @@ export interface ChallengeConstraints {
   slots: ChallengeSlot[];
 }
 
-export interface Challenge {
-  _id: string;
-  shareId: string;
+/** Everything needed to show, solve or share a challenge; what a challenge link carries. */
+export interface ChallengeContent {
   name: string;
   stage?: string;
   constraints: ChallengeConstraints;
+}
+
+/** An account's synced copy of a challenge. */
+export interface Challenge extends ChallengeContent {
+  _id: string;
+  clientId: string;
   createdAt: string;
   updatedAt: string;
 }

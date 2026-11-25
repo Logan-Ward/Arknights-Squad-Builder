@@ -1,19 +1,17 @@
 import { challenges as challengesApi } from '../api';
 import { getLocalChallenges, saveLocalChallenges, type LocalChallenge } from './localSquads';
 
-// See squadSync.ts's mergeSquadsFromAccount — identical merge rules, keyed by
-// shareId instead of a separate clientId since shareId is already the challenge's
-// stable, meaningful id.
+// See squadSync.ts's mergeSquadsFromAccount — identical merge rules.
 export async function mergeChallengesFromAccount(): Promise<LocalChallenge[]> {
   const serverChallenges = await challengesApi.my();
   const local = getLocalChallenges();
-  const byShareId = new Map(local.map((c) => [c.shareId, c]));
+  const byId = new Map(local.map((c) => [c.id, c]));
 
   for (const c of serverChallenges) {
-    const existing = byShareId.get(c.shareId);
+    const existing = byId.get(c.clientId);
     if (!existing || new Date(c.updatedAt) > new Date(existing.updatedAt)) {
-      byShareId.set(c.shareId, {
-        shareId: c.shareId,
+      byId.set(c.clientId, {
+        id: c.clientId,
         name: c.name,
         stage: c.stage,
         slotCount: c.constraints.slots.length,
@@ -25,7 +23,7 @@ export async function mergeChallengesFromAccount(): Promise<LocalChallenge[]> {
     }
   }
 
-  const merged = Array.from(byShareId.values());
+  const merged = Array.from(byId.values());
   saveLocalChallenges(merged);
   return merged;
 }

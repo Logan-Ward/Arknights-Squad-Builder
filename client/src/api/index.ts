@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AuthResponse, Challenge, ChallengeConstraints, Operator, OperatorFilters, SessionDuration, Solution, Squad, Stage, User } from '../types';
+import type { AuthResponse, Challenge, ChallengeContent, Operator, OperatorFilters, SessionDuration, Solution, Squad, Stage, User } from '../types';
 
 const api = axios.create({ baseURL: '/api' });
 
@@ -77,24 +77,14 @@ export const squads = {
 };
 
 export const challenges = {
-  create: (data: { name: string; stage?: string; constraints: ChallengeConstraints }) =>
-    api.post<Challenge>('/challenges', data).then((r) => r.data),
-
-  update: (shareId: string, data: { name: string; stage?: string; constraints: ChallengeConstraints }) =>
-    api.put<Challenge>(`/challenges/${shareId}`, data).then((r) => r.data),
-
-  get: (shareId: string) =>
-    api.get<Challenge>(`/challenges/${shareId}`).then((r) => r.data),
-
   my: () =>
     api.get<Challenge[]>('/challenges/my').then((r) => r.data),
 
-  // Upserts and claims by shareId — the challenge may already exist anonymously.
-  upsert: (shareId: string, data: { name: string; stage?: string; constraints: ChallengeConstraints }) =>
-    api.put<Challenge>(`/challenges/my/${shareId}`, data).then((r) => r.data),
+  upsert: (clientId: string, data: ChallengeContent) =>
+    api.put<Challenge>(`/challenges/my/by-client/${clientId}`, data).then((r) => r.data),
 
-  remove: (shareId: string) =>
-    api.delete<{ success: boolean }>(`/challenges/my/${shareId}`).then((r) => r.data),
+  remove: (clientId: string) =>
+    api.delete<{ success: boolean }>(`/challenges/my/by-client/${clientId}`).then((r) => r.data),
 };
 
 export const solutions = {

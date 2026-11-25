@@ -70,7 +70,7 @@ mongoose
  * Serves the built client (client/dist) from this same origin. Production
  * only: in dev the Vite server serves the client and proxies /api here.
  * Every non-API GET that isn't a file returns index.html so client-side
- * routes (/challenge/:shareId, /my-squads, ...) survive a refresh or a
+ * routes (/challenge/view, /my-squads, ...) survive a refresh or a
  * pasted link; React Router then renders the page, or NotFoundPage.
  */
 function serveClient(server: express.Express): void {
