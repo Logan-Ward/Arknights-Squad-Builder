@@ -33,15 +33,14 @@ function recoveryText({ username, resetUrl, validMinutes }: RecoveryEmailInput):
   ].join('\n');
 }
 
-// A plain light layout, because mail apps in dark mode (Outlook especially)
-// invert an email's colors themselves: a light design comes out as a coherent
-// dark one, while dark elements on it come out light. The amber button carries
-// the site's look. Styles are inline and layout is tables, since many clients
-// drop stylesheets; each font falls back to a system face.
+// A plain light layout in neutral colors, because mail apps in dark mode
+// (Outlook especially) invert an email's colors themselves: a light design
+// comes out as a coherent dark one, while dark or bright elements on it get
+// recolored. Styles are inline and layout is tables, since many clients drop
+// stylesheets; each font falls back to a system face.
 const C = {
   panel: '#FFFFFF', subtle: '#F4F4F5', border: '#DCDCE0',
   ink: '#1C1C1F', inkDim: '#5C5C64',
-  amber: '#FFB300', onAmber: '#0B0B0C',
 };
 const DISPLAY = "'Chakra Petch', 'Segoe UI', Arial, sans-serif";
 const BODY = "'Inter', 'Segoe UI', Arial, sans-serif";
@@ -67,9 +66,9 @@ function recoveryHtml({ username, resetUrl, validMinutes }: RecoveryEmailInput):
     ${heading()}
     <p style="margin:0 0 24px;">We received a request to recover the account linked to this email address.</p>
     ${usernameBlock(username)}
-    ${button(url)}
+    <p style="margin:0 0 24px;"><a href="${url}" style="color:${C.ink};font-weight:600;text-decoration:underline;">Set a new password</a></p>
     <p style="margin:0 0 24px;color:${C.inkDim};font-size:13px;">The link works once and expires in ${validMinutes} minutes.
-      If the button doesn't work, paste this into your browser:<br>
+      If it doesn't open, paste this into your browser:<br>
       <a href="${url}" style="color:${C.inkDim};font-family:${DATA};font-size:12px;word-break:break-all;">${url}</a></p>
     <p style="margin:0;padding-top:20px;border-top:1px solid ${C.border};color:${C.inkDim};font-size:13px;">
       If you didn't ask for this, ignore this email. Your password stays the same until the link is used.</p>
@@ -93,18 +92,6 @@ function usernameBlock(username: string): string {
     <tr><td bgcolor="${C.subtle}" style="background:${C.subtle};border:1px solid ${C.border};padding:12px 16px;">
       <div style="font-family:${DISPLAY};font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:${C.inkDim};">Your username</div>
       <div style="font-family:${DATA};font-size:18px;color:${C.ink};">${escapeHtml(username)}</div>
-    </td></tr></table>`;
-}
-
-// Amber is the email's one accent, as on the site: only the main action uses it.
-// The fill sits on the table cell so clients that ignore link padding still show
-// it. It's painted twice: bgcolor/background-color for every client, and a
-// one-color gradient on top, which some Outlook dark modes leave unrecolored
-// where they would dim a plain background color.
-function button(url: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-    <tr><td bgcolor="${C.amber}" style="background-color:${C.amber};background-image:linear-gradient(${C.amber}, ${C.amber});">
-      <a href="${url}" style="display:inline-block;padding:14px 28px;font-family:${DISPLAY};font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:${C.onAmber};text-decoration:none;">Set a new password</a>
     </td></tr></table>`;
 }
 
