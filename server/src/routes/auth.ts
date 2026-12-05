@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import User, { type IUser } from '../models/User';
 import { sendMail } from '../lib/mailer';
+import { recoveryEmail } from '../lib/recoveryEmail';
 import { requireAuth, AuthRequest } from '../middleware/auth';
 import { loginLimiter, accountLimiter } from '../middleware/security';
 import { jwtSecret } from '../lib/config';
@@ -122,7 +123,14 @@ router.post('/recover', accountLimiter, asyncRoute(async (req: Request, res: Res
     user.resetTokenExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
     await user.save();
 
-    await sendMail({ to: user.email, ...recoveryEmail(user.username, token) });
+    await sendMail({
+      to: user.email,
+      ...recoveryEmail({
+        username: user.username,
+        resetUrl: resetUrl(token),
+        validMinutes: RESET_TOKEN_TTL_MS / 60_000,
+      }),
+    });
   } catch (err) {
     console.error(err);
     if (!res.headersSent) res.status(500).json({ error: 'Server error' });
@@ -170,22 +178,9 @@ function hashResetToken(token: string): string {
 
 // APP_URL is the client's public origin; the reset link points at its
 // /reset-password page, not at this API.
-function recoveryEmail(username: string, token: string): { subject: string; text: string } {
+function resetUrl(token: string): string {
   const appUrl = (process.env.APP_URL ?? 'http://localhost:3000').replace(/\/$/, '');
-  const resetUrl = `${appUrl}/reset-password?token=${token}`;
-  return {
-    subject: 'Arknights Squad Builder account recovery',
-    text: [
-      'Someone asked to recover the Arknights Squad Builder account registered to this email.',
-      '',
-      `Your username is: ${username}`,
-      '',
-      `To set a new password, open this link within ${RESET_TOKEN_TTL_MS / 60000} minutes:`,
-      resetUrl,
-      '',
-      "If you didn't ask for this, ignore this email. Your password stays the same until the link is used.",
-    ].join('\n'),
-  };
+  return `${appUrl}/reset-password?token=${token}`;
 }
 
 router.get('/me', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {

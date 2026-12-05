@@ -14,7 +14,10 @@
 export interface MailMessage {
   to: string;
   subject: string;
+  /** Plain-text body; always sent, as the fallback for clients without HTML. */
   text: string;
+  /** Optional HTML body, shown instead of `text` where the client supports it. */
+  html?: string;
 }
 
 const RESEND_ENDPOINT = 'https://api.resend.com/emails';
@@ -23,6 +26,7 @@ const SEND_TIMEOUT_MS = 10_000;
 export async function sendMail(message: MailMessage): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
+    // Only the text body is printed; an HTML body would bury the reset link.
     console.log(`[mailer] RESEND_API_KEY unset, printing email instead of sending:\nTo: ${message.to}\nSubject: ${message.subject}\n\n${message.text}\n`);
     return;
   }
