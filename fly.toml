@@ -7,7 +7,7 @@ primary_region = "iad"
 
 [env]
   PORT = "8080"
-  APP_URL = "https://arknights-squad-builder.fly.dev"
+  APP_URL = "https://abyssal-doctor.team"
 
 [http_service]
   internal_port = 8080
