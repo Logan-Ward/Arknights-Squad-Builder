@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { auth } from '../api';
 import { rateLimitMessage } from '../lib/apiError';
+import Icon from '../components/Icon';
 
 /**
  * Requests a recovery email containing the account's username and a
@@ -43,7 +44,7 @@ export default function RecoverPage() {
             <p>Enter the email you registered with. We'll send your username and a link to set a new password.</p>
             {error && (
               <p className="error-msg">
-                <span className="material-symbols-sharp" aria-hidden="true">warning</span>
+                <Icon name="warning" />
                 {error}
               </p>
             )}

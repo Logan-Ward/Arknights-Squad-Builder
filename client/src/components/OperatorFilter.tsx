@@ -1,4 +1,5 @@
 import type { OperatorClass, OperatorFilters } from '../types';
+import Icon from './Icon';
 
 const CLASSES: OperatorClass[] = [
   'Vanguard', 'Guard', 'Defender', 'Sniper', 'Caster', 'Medic', 'Supporter', 'Specialist',
@@ -35,7 +36,7 @@ export default function OperatorFilter({ filters, onChange, onEnter, factionOpti
           disabled={!filters.search}
           aria-label="Clear search"
         >
-          <span className="material-symbols-sharp" aria-hidden="true">close</span>
+          <Icon name="close" />
         </button>
       </div>
 

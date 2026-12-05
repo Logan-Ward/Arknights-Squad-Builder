@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Operator } from '../types';
+import Icon from './Icon';
 
 interface Props {
   operator: Operator;
@@ -31,7 +32,7 @@ export function RarityStars({ rarity }: { rarity: number }) {
   return (
     <>
       {Array.from({ length: rarity }, (_, i) => (
-        <span key={i} className="material-symbols-sharp" aria-hidden="true">star</span>
+        <Icon key={i} name="star" filled />
       ))}
     </>
   );

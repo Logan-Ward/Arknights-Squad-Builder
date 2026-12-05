@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import Icon from './Icon';
 
 interface Props {
   title: string;
@@ -51,7 +52,7 @@ export default function Modal({ title, onClose, children }: Props) {
         <div className="modal-header">
           <h3 id={titleId}>{title}</h3>
           <button type="button" ref={closeRef} className="slot-editor-remove" onClick={onClose} aria-label="Close">
-            <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
+            <Icon name="dangerous" />
           </button>
         </div>
         <div className="modal-body">{children}</div>

@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { auth as authApi, operators as operatorsApi, stages as stagesApi } from '../api';
 import { addLocalChallenge, addLocalSquad, addLocalSolution } from '../lib/localSquads';
 import type { ChallengeContent, Operator } from '../types';
+import Icon from '../components/Icon';
 
 // ── Color & style reference ───────────────────────────────────────────────
 // A living swatch sheet for doing a color pass: every token in the design
@@ -645,17 +646,17 @@ export default function DevSeedPage() {
             usage="Class/subclass/faction emblems — always ink-dim, never colored by rarity or state."
           />
           <ColorRefRow
-            swatch={<span className="material-symbols-sharp" aria-hidden="true" style={{ fontSize: 28, color: 'var(--ink-faint)' }}>man_3</span>}
+            swatch={<Icon name="man_3" style={{ fontSize: 28, color: 'var(--ink-faint)' }} />}
             label="man_3 (ink-faint)"
             usage="Generic placeholder — unfilled squad slot, 'Any Operator' slot before it's given a constraint."
           />
           <ColorRefRow
-            swatch={<span className="material-symbols-sharp" aria-hidden="true" style={{ fontSize: 28, color: 'var(--alert)' }}>dangerous</span>}
+            swatch={<Icon name="dangerous" style={{ fontSize: 28, color: 'var(--alert)' }} />}
             label="dangerous (alert)"
             usage="Remove-slot / remove-operator buttons — the only place a plain icon takes the alert color."
           />
           <ColorRefRow
-            swatch={<span className="material-symbols-sharp" aria-hidden="true" style={{ fontSize: 28, color: 'var(--ink-faint)' }}>block</span>}
+            swatch={<Icon name="block" style={{ fontSize: 28, color: 'var(--ink-faint)' }} />}
             label="block (ink-faint, 25% opacity slot)"
             usage="Disabled slots beyond the max team size — dimmed further by squad-slot-disabled's opacity."
           />

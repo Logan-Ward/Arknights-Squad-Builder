@@ -11,6 +11,7 @@ import OperatorFilter from '../components/OperatorFilter';
 import StageSelector from '../components/StageSelector';
 import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import { CLASS_ICONS, SUBCLASS_DISPLAY_NAMES, subclassToSlug, slotIconSlug, rarityLabel } from '../components/SlotCard';
+import Icon from '../components/Icon';
 
 const MAX_CHALLENGE_SLOTS = 12;
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
@@ -597,7 +598,7 @@ export default function ChallengeBuilderPage() {
                         label="Pinned operator — not subject to this challenge's team-wide constraints"
                       />
                       <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
-                        <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
+                        <Icon name="dangerous" />
                       </button>
                     </div>
                   );
@@ -611,7 +612,7 @@ export default function ChallengeBuilderPage() {
                   return (
                     <div key={i} className="operator-card squad-slot squad-slot-empty squad-slot-disabled" aria-disabled="true">
                       <div className="operator-avatar-placeholder">
-                        <span className="material-symbols-sharp" aria-hidden="true">block</span>
+                        <Icon name="block" />
                       </div>
                       <div className="operator-info">
                         <span className="operator-name">Disabled</span>
@@ -669,7 +670,7 @@ export default function ChallengeBuilderPage() {
                       ) : (
                         // Any Operator — same generic icon the solution builder uses
                         // for an unfilled/unconstrained slot.
-                        <span className="material-symbols-sharp" aria-hidden="true">man_3</span>
+                        <Icon name="man_3" />
                       )}
                     </div>
                     <div className="operator-info">
@@ -683,7 +684,7 @@ export default function ChallengeBuilderPage() {
                     </div>
                     {slotHasConstraint && (
                       <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
-                        <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
+                        <Icon name="dangerous" />
                       </button>
                     )}
                     <button

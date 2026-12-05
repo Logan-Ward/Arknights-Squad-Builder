@@ -15,9 +15,12 @@ export default function CreditsModal({ onClose }: { onClose: () => void }) {
         <Credit label="Operator, stage and faction data">
           <Source href="https://github.com/HellaOrg/HellaAPI">HellaAPI</Source> by HellaOrg
         </Credit>
-        <Credit label="Fonts and interface icons">
-          Chakra Petch, Inter, Azeret Mono and Material Symbols Sharp, via{' '}
-          <Source href="https://fonts.google.com">Google Fonts</Source>
+        <Credit label="Fonts">
+          Chakra Petch, Inter and Azeret Mono, via <Source href="https://fonts.google.com">Google Fonts</Source>
+        </Credit>
+        <Credit label="Interface icons">
+          <Source href="https://github.com/google/material-design-icons">Material Symbols</Source> Sharp by Google
+          (Apache 2.0)
         </Credit>
         <Credit label="Arknights">
           This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or Yostar. Arknights and its

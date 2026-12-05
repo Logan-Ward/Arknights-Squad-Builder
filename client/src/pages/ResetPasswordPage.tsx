@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { auth } from '../api';
 import { useAuth } from '../context/AuthContext';
+import Icon from '../components/Icon';
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -54,7 +55,7 @@ export default function ResetPasswordPage() {
           <>
             {error && (
               <p className="error-msg">
-                <span className="material-symbols-sharp" aria-hidden="true">warning</span>
+                <Icon name="warning" />
                 {error}
               </p>
             )}

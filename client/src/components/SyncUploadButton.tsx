@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTooltipBubble } from './useTooltipBubble';
+import Icon from './Icon';
 
 interface Props {
   synced: boolean;
@@ -40,9 +41,7 @@ export default function SyncUploadButton({ synced, uploading, itemLabel, onUploa
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
       >
-        <span className="material-symbols-sharp" aria-hidden="true">
-          {synced ? 'cloud_done' : 'cloud_upload'}
-        </span>
+        <Icon name={synced ? 'cloud_done' : 'cloud_upload'} filled={synced} />
       </button>
       {bubble}
     </span>

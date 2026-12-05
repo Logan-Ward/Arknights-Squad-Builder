@@ -247,8 +247,8 @@ h1, h2, h3 {
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-/* Scoped under .navbar-brand to outrank the later .material-symbols-sharp
-   rule, which would otherwise force display: inline-block. */
+/* Scoped under .navbar-brand to outrank the later .icon rule, which would
+   otherwise force display: inline-block. */
 .navbar-brand .navbar-brand-icon { display: none; font-size: var(--text-28); }
 @media (max-width: 768px) {
   .navbar-brand .navbar-brand-title { display: none; }
@@ -339,7 +339,7 @@ h1, h2, h3 {
   cursor: pointer;
 }
 .navbar-menu-toggle:hover { color: var(--amber); }
-.navbar-menu-toggle .material-symbols-sharp { font-size: var(--text-28); }
+.navbar-menu-toggle .icon { font-size: var(--text-28); }
 /* Challenge links as plain panel rows; the dropdown covers them on wide screens. */
 .navbar-links .navbar-panel-only { display: none; }
 @media (max-width: 768px) {
@@ -608,7 +608,7 @@ button.btn::-moz-focus-inner {
 .auth-form input:focus, .auth-form select:focus { outline: none; border-color: var(--amber); }
 .auth-form input.input-error, .auth-form input.input-error:focus { border-color: var(--alert); }
 .error-msg { display: flex; align-items: center; gap: 6px; color: var(--alert); margin-bottom: 8px; font-size: var(--text-13); }
-.error-msg .material-symbols-sharp { font-size: var(--text-20); flex-shrink: 0; }
+.error-msg .icon { font-size: var(--text-20); flex-shrink: 0; }
 .auth-card p:not(.error-msg) { color: var(--ink-dim); font-size: var(--text-13); }
 /* A little extra breathing room past the single space the JSX text already
    has before these links — without it, the focus ring's 2px offset crowds
@@ -673,10 +673,10 @@ button.btn::-moz-focus-inner {
 /* Only a disabled (beyond-team-size) slot dims — an empty/constrained/active
    slot otherwise reads at full opacity everywhere a squad grid appears. */
 .squad-slot-disabled { opacity: 0.25; pointer-events: none; }
-.operator-avatar-placeholder .material-symbols-sharp { font-size: var(--text-28); color: var(--ink-faint); }
+.operator-avatar-placeholder .icon { font-size: var(--text-28); color: var(--ink-faint); }
 /* Solution editor's disabled (beyond-team-size) slot icon reads a step
    brighter than the shared default. */
-.challenge-received-page .squad-slot-disabled .operator-avatar-placeholder .material-symbols-sharp { color: var(--ink-dim); }
+.challenge-received-page .squad-slot-disabled .operator-avatar-placeholder .icon { color: var(--ink-dim); }
 .squad-slot.squad-slot-clickable { cursor: pointer; }
 /* Selecting/deselecting these cards by clicking is the normal way to use
    the Solution and Challenge builders — text highlighting is just an
@@ -707,7 +707,7 @@ button.btn::-moz-focus-inner {
   justify-content: center;
   line-height: 1;
 }
-.slot-remove .material-symbols-sharp { font-size: 28px; }
+.slot-remove .icon { font-size: 28px; }
 
 /* Per-slot feasibility warning — mirrors .slot-remove's position/size on the
    opposite corner; the reason text lives in the hover/tap popup, not inline. */
@@ -723,7 +723,7 @@ button.btn::-moz-focus-inner {
 .slot-warning .info-tooltip-trigger { width: 32px; height: 32px; color: var(--alert); }
 .slot-warning .info-tooltip-trigger:hover,
 .slot-warning .info-tooltip-trigger:focus { color: var(--alert); }
-.slot-warning .info-tooltip-trigger .material-symbols-sharp { font-size: 28px; }
+.slot-warning .info-tooltip-trigger .icon { font-size: 28px; }
 .slot-locked { background: var(--raised); color: var(--ink-dim); font-size: var(--text-11); }
 /* Pinned badge sits opposite the remove button, in the same corner as
    .slot-warning — safe to share since a pinned slot never carries a
@@ -834,19 +834,18 @@ button.btn::-moz-focus-inner {
 .operator-class { font-size: var(--text-13); color: var(--ink-dim); }
 .operator-rarity { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: var(--text-13); color: var(--amber); }
 /* OperatorCard's rarity stars specifically (SquadSlot's plain-text "N*" is
-   untouched) — filled, not outline, since a value indicator reads better
-   solid at this size; color comes from .operator-rarity's amber via
-   currentColor. Sized at 70% of the default 16px icon step (11.2px). */
-.operator-rarity .material-symbols-sharp {
-  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+   untouched) — filled (RarityStars passes `filled`), since a value indicator
+   reads better solid at this size; color comes from .operator-rarity's amber
+   via currentColor. */
+.operator-rarity .icon {
   font-size: 14px;
   transform: rotate(15deg);
 }
-/* The glyph's own side-bearing already reads as a gap with zero explicit
-   spacing — pull consecutive stars closer with a negative margin (scoped via
+/* The icon's own side-bearing (empty space inside its viewBox) already reads
+   as a gap with zero explicit spacing — pull consecutive stars closer with a negative margin (scoped via
    the adjacent-sibling combinator, so it only ever matches star-to-star, not
    SquadSlot's unrelated icons elsewhere). */
-.operator-rarity .material-symbols-sharp + .material-symbols-sharp { margin-left: -4px; }
+.operator-rarity .icon + .icon { margin-left: -4px; }
 .selected-badge {
   position: absolute;
   top: 4px;
@@ -1099,16 +1098,11 @@ button.btn::-moz-focus-inner {
 }
 .sync-upload-btn:hover:not(:disabled) { color: var(--amber); }
 .sync-upload-btn:disabled { color: var(--ink-faint); cursor: default; }
-/* 100cqh + line-height:1 puts the icon's own em-box exactly flush with the
-   wrapper's top and bottom edge — i.e. its sibling .btn's top/bottom border —
-   instead of a fixed px guess that could over- or under-shoot that height. */
-.sync-upload-btn .material-symbols-sharp {
-  font-size: 100cqh;
-  line-height: 1;
-}
-.sync-upload-btn.is-synced .material-symbols-sharp {
-  font-variation-settings: 'FILL' 1, 'wght' 300, 'GRAD' 0, 'opsz' 20;
-}
+/* 100cqh puts the icon's 1em box exactly flush with the wrapper's top and
+   bottom edge — i.e. its sibling .btn's top/bottom border — instead of a
+   fixed px guess that could over- or under-shoot that height. The synced
+   state's filled cloud comes from SyncUploadButton passing `filled`. */
+.sync-upload-btn .icon { font-size: 100cqh; }
 /* Squads have no constraints row, so instead of a fixed ConstraintsRowSpacer
    block pinning the avatars to the bottom (all reserved height sitting above
    them), this region reserves roughly that same total height itself and
@@ -1143,7 +1137,7 @@ button.btn::-moz-focus-inner {
   flex-shrink: 0;
 }
 .slot-avatar-icon .ak { font-size: var(--text-28); color: var(--ink-dim); }
-.slot-avatar-icon .material-symbols-sharp { font-size: var(--text-28); color: var(--ink-dim); }
+.slot-avatar-icon .icon { font-size: var(--text-28); color: var(--ink-dim); }
 .slot-avatar-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block; }
 .slot-rarity-label { font-size: var(--text-13); line-height: 1; color: var(--amber); }
 
@@ -1191,23 +1185,14 @@ button.btn::-moz-focus-inner {
 .label-warning .info-tooltip-trigger:hover,
 .label-warning .info-tooltip-trigger:focus { color: var(--alert); }
 .label-warning .info-tooltip-trigger { width: calc(var(--text-13) * 1.6); height: calc(var(--text-13) * 1.6); }
-.label-warning .info-tooltip-trigger .material-symbols-sharp { font-size: calc(var(--text-13) * 1.6); }
+.label-warning .info-tooltip-trigger .icon { font-size: calc(var(--text-13) * 1.6); }
 
-/* Material Symbols Sharp (functional icon tier) */
-.material-symbols-sharp {
-  font-family: 'Material Symbols Sharp';
-  font-weight: normal;
-  font-style: normal;
+/* Functional-tier icons (Icon.tsx). The SVG is 1em square, so font-size
+   sets its size; flex-shrink keeps it square inside tight flex rows. */
+.icon {
   font-size: 16px;
-  line-height: 1;
-  letter-spacing: normal;
-  text-transform: none;
   display: inline-block;
-  white-space: nowrap;
-  word-wrap: normal;
-  direction: ltr;
-  -webkit-font-smoothing: antialiased;
-  font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20;
+  flex-shrink: 0;
 }
 
 /* Info tooltip: hover shows it (desktop); tap/focus shows it (touch/keyboard),
@@ -1276,7 +1261,7 @@ button.btn::-moz-focus-inner {
   display: flex; align-items: center; justify-content: center;
   flex-shrink: 0;
 }
-.slot-editor-remove .material-symbols-sharp { font-size: 28px; }
+.slot-editor-remove .icon { font-size: 28px; }
 .slot-editor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .slot-field { display: flex; flex-direction: column; gap: 4px; }
 .slot-field label {
@@ -1343,7 +1328,7 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
 }
 .constraint-icon .ak { font-size: var(--text-28); color: var(--ink-dim); }
-.constraint-icon .material-symbols-sharp { font-size: var(--text-28); color: var(--ink-dim); }
+.constraint-icon .icon { font-size: var(--text-28); color: var(--ink-dim); }
 
 /* Challenge builder (visual picker layout) */
 .challenge-builder-hint { color: var(--ink-dim); font-size: var(--text-13); padding: 16px 0; }
@@ -1507,16 +1492,16 @@ button.btn::-moz-focus-inner {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .squad-grid .operator-rarity .material-symbols-sharp { font-size: 11px; }
-  .squad-grid .operator-rarity .material-symbols-sharp + .material-symbols-sharp { margin-left: -3px; }
+  .squad-grid .operator-rarity .icon { font-size: 11px; }
+  .squad-grid .operator-rarity .icon + .icon { margin-left: -3px; }
   .squad-grid .slot-remove,
   .squad-grid .slot-warning.info-tooltip,
   .squad-grid .slot-warning .info-tooltip-trigger { width: 24px; height: 24px; }
   .squad-grid .slot-remove { top: 2px; right: 2px; }
   .squad-grid .slot-remove.slot-locked,
   .squad-grid .slot-warning.info-tooltip { top: 2px; left: 2px; }
-  .squad-grid .slot-remove .material-symbols-sharp,
-  .squad-grid .slot-warning .info-tooltip-trigger .material-symbols-sharp { font-size: var(--text-20); }
+  .squad-grid .slot-remove .icon,
+  .squad-grid .slot-warning .info-tooltip-trigger .icon { font-size: var(--text-20); }
 }
 
 /* Builders on phones (Squad Builder, Challenge Builder, Solution editor all

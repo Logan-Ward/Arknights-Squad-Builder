@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTooltipBubble } from './useTooltipBubble';
+import Icon, { type IconName } from './Icon';
 
 interface Props {
   label: string;
-  icon?: string;
+  icon?: IconName;
   className?: string;
 }
 
@@ -34,7 +35,7 @@ export default function InfoTooltip({ label, icon = 'info', className }: Props) 
         // own action and shouldn't also fire the card's onClick underneath it.
         onClick={(e) => { e.stopPropagation(); setLocked((l) => !l); }}
       >
-        <span className="material-symbols-sharp" aria-hidden="true">{icon}</span>
+        <Icon name={icon} />
       </button>
       {bubble}
     </span>

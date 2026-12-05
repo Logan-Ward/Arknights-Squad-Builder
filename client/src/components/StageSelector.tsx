@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { stages as stagesApi } from '../api';
 import type { Stage } from '../types';
+import Icon from './Icon';
 
 const MAP_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/map';
 
@@ -131,7 +132,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
         )}
         {selected && !readOnly && (
           <button className="slot-remove" onClick={handleClear} aria-label="Clear stage">
-            <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
+            <Icon name="dangerous" />
           </button>
         )}
       </div>
@@ -160,7 +161,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
             disabled={!query}
             aria-label="Clear search"
           >
-            <span className="material-symbols-sharp" aria-hidden="true">close</span>
+            <Icon name="close" />
           </button>
           {open && filtered.length > 0 && dropdownPos && createPortal(
             <ul

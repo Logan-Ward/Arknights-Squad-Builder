@@ -128,6 +128,7 @@ The server sends security headers, limits repeated login and account requests by
 - **Class and branch icons:** [ak-branch-icons](https://github.com/tohmatosauce/ak-branch-icons) by tohmatosauce
 - **Operator and stage images:** [ArknightsGameResource](https://github.com/yuanyan3060/ArknightsGameResource) by yuanyan3060
 - **Operator, stage and faction data:** [HellaAPI](https://github.com/HellaOrg/HellaAPI) by HellaOrg
-- **Fonts and interface icons:** Chakra Petch, Inter, Azeret Mono and Material Symbols Sharp, via [Google Fonts](https://fonts.google.com)
+- **Fonts:** Chakra Petch, Inter and Azeret Mono, via [Google Fonts](https://fonts.google.com)
+- **Interface icons:** [Material Symbols](https://github.com/google/material-design-icons) Sharp by Google (Apache 2.0)
 
 This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or Yostar. Arknights and its artwork belong to their respective owners.

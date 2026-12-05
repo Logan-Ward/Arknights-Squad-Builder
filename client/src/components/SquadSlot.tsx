@@ -1,6 +1,7 @@
 import type { Operator } from '../types';
 import InfoTooltip from './InfoTooltip';
 import { RarityStars, RARITY_COLORS } from './OperatorCard';
+import Icon from './Icon';
 
 interface Props {
   index: number;
@@ -33,7 +34,7 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
     return (
       <div className="operator-card squad-slot squad-slot-empty squad-slot-disabled" aria-disabled="true">
         <div className="operator-avatar-placeholder">
-          <span className="material-symbols-sharp" aria-hidden="true">block</span>
+          <Icon name="block" />
         </div>
         <div className="operator-info">
           <span className="operator-name">Disabled</span>
@@ -116,7 +117,7 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
           ) : (
             // Any Operator — same generic icon the challenge builder uses for
             // an unconstrained slot.
-            <span className="material-symbols-sharp" aria-hidden="true">man_3</span>
+            <Icon name="man_3" />
           )}
         </div>
       )}
@@ -152,7 +153,7 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
           onClick={(e) => { e.stopPropagation(); onRemove(); }}
           aria-label="Remove operator"
         >
-          <span className="material-symbols-sharp" aria-hidden="true">dangerous</span>
+          <Icon name="dangerous" />
         </button>
       )}
     </div>

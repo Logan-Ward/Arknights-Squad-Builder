@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import InfoTooltip from '../components/InfoTooltip';
 import type { SessionDuration } from '../types';
+import Icon from '../components/Icon';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -39,7 +40,7 @@ export default function RegisterPage() {
         <h2>Create Account</h2>
         {error && (
           <p className="error-msg">
-            <span className="material-symbols-sharp" aria-hidden="true">warning</span>
+            <Icon name="warning" />
             {error}
           </p>
         )}

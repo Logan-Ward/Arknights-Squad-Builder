@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import Icon from './Icon';
 
 // Shown two ways: under the "Challenge" dropdown on wide screens (short
 // labels, since the trigger already says "Challenge"), and as plain rows in
@@ -68,7 +69,7 @@ export default function Navbar() {
           The aria-label matches the visible title so both widths share one name. */}
       <Link to="/" className="navbar-brand" aria-label="Arknights Squad Builder">
         <span className="navbar-brand-title" aria-hidden="true">Arknights Squad Builder</span>
-        <span className="navbar-brand-icon material-symbols-sharp" aria-hidden="true">home</span>
+        <Icon name="home" className="navbar-brand-icon" />
       </Link>
       <button
         ref={menuToggleRef}
@@ -79,7 +80,7 @@ export default function Navbar() {
         aria-controls="navbar-links"
         aria-label={menuOpen ? 'Close menu' : 'Open menu'}
       >
-        <span className="material-symbols-sharp" aria-hidden="true">{menuOpen ? 'close' : 'menu'}</span>
+        <Icon name={menuOpen ? 'close' : 'menu'} />
       </button>
       <div id="navbar-links" className={`navbar-links${menuOpen ? ' is-open' : ''}`}>
         <Link to="/builder">Builder</Link>

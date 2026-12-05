@@ -1,4 +1,5 @@
 import type { ChallengeSlot } from '../types';
+import Icon from './Icon';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
@@ -88,7 +89,7 @@ export default function SlotCard({ slot }: SlotCardProps) {
         ) : (
           // Any Operator — same generic icon the solution builder uses for an
           // unfilled/unconstrained slot.
-          <span className="material-symbols-sharp" aria-hidden="true">man_3</span>
+          <Icon name="man_3" />
         )}
       </div>
       <span className="slot-rarity-label data-value" style={{ visibility: rarity ? 'visible' : 'hidden' }}>
