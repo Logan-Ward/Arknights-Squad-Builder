@@ -813,6 +813,17 @@ button.btn::-moz-focus-inner {
   text-align: center;
 }
 
+/* The picker grid holds every operator (~420 cards) and they all arrive in one
+   render; laying out and painting them at once made Firefox briefly blank
+   text across the whole page. Off-screen cards skip rendering until scrolled
+   near. The intrinsic size is only a placeholder height for unrendered cards
+   (`auto` swaps in each card's real height once it has rendered), so the
+   scrollbar length stays roughly right. */
+.operator-grid .operator-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 180px;
+}
+
 .operator-card[role="button"] { cursor: pointer; }
 .operator-card.selected { outline: 2px solid var(--amber); outline-offset: 2px; }
 .operator-card[role="button"]:not(.squad-slot):hover .operator-name { color: var(--amber); }
