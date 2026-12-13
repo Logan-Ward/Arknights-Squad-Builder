@@ -1,6 +1,7 @@
-# Checks that every push to main and every pull request compiles and builds.
-# There's no test suite or linter, so type checks and builds are the whole
-# signal. The Docker image is built here because it can't be built locally.
+# Checks that every push to main and every pull request compiles and builds,
+# then deploys main to Fly once both checks pass. There's no test suite or
+# linter, so type checks and builds are the whole signal. The Docker image is
+# built here because it can't be built locally.
 name: CI
 
 on:
@@ -8,14 +9,15 @@ on:
     branches: [main]
   pull_request:
 
-# Read-only: this workflow never writes to the repo or needs secrets.
+# Read-only: no job writes to the repo. Only the deploy job sees a secret.
 permissions:
   contents: read
 
-# A newer push to the same branch or PR makes an in-progress run pointless.
+# A newer push to a PR makes an in-progress run pointless. Runs on main are
+# never cancelled, so a deploy isn't cut off partway through.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -44,3 +46,32 @@ jobs:
       # third-party action, so there's nothing external to pin or trust.
       - name: Build image
         run: docker build .
+
+  deploy:
+    needs: [build, docker]
+    # Pull requests never reach this job, so they never see the token.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    # FLY_API_TOKEN is a secret of this environment, which is limited to
+    # main in the repo settings: a second guard if the `if` above is edited.
+    environment: production
+    # One deploy at a time; a queued one waits rather than cancelling.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+      # Third-party code in a job holding a secret: pinned to a commit so a
+      # moved tag can't swap in different code. Bump the SHA deliberately.
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
+      # --ha=false: the default adds a second machine, exceeding the Free plan.
+      - run: flyctl deploy --remote-only --ha=false
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      # flyctl already waits on fly.toml's internal health check; this also
+      # proves the public domain, TLS certificate and routing all work.
+      - name: Check the live site
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 10 \
+            --retry-all-errors https://abyssal-doctor.team/api/health \
+            | grep -q '"status":"ok"'
