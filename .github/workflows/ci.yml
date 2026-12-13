@@ -49,8 +49,11 @@ jobs:
 
   deploy:
     needs: [build, docker]
-    # Pull requests never reach this job, so they never see the token.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Pull requests never reach this job, so they never see the token. Forks
+    # skip it too, since they have no token or `production` environment.
+    if: >-
+      github.repository == 'Logan-Ward/Arknights-Squad-Builder' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # FLY_API_TOKEN is a secret of this environment, which is limited to
     # main in the repo settings: a second guard if the `if` above is edited.
