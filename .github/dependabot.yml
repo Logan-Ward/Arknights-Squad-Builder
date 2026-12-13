@@ -1,0 +1,27 @@
+# Opens pull requests that bump outdated dependencies; each one goes through
+# CI like any other change. Monthly, with minor and patch bumps grouped into
+# one PR per ecosystem, so a small project isn't flooded. Major bumps still
+# arrive one per PR, since those are the ones that can break things.
+version: 2
+updates:
+  # Root lockfile, which covers both workspaces (client and server).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(deps)
+
+  # Keeps commit-SHA pins in ci.yml current, updating the `# vX` comment too.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: chore(ci)
