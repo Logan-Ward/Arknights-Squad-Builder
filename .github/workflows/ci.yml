@@ -1,0 +1,46 @@
+# Checks that every push to main and every pull request compiles and builds.
+# There's no test suite or linter, so type checks and builds are the whole
+# signal. The Docker image is built here because it can't be built locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Read-only: this workflow never writes to the repo or needs secrets.
+permissions:
+  contents: read
+
+# A newer push to the same branch or PR makes an in-progress run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24 # matches engines.node in package.json
+          cache: npm
+      - run: npm ci
+      # Separate steps so a failure names the package; `npm run build` would
+      # also fail on a type error, but with less obvious output.
+      - name: Type check server
+        run: npx tsc -p server/tsconfig.json --noEmit
+      - name: Type check client
+        run: npx tsc --noEmit
+        working-directory: client
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      # Plain `docker build` (preinstalled on the runner) rather than a
+      # third-party action, so there's nothing external to pin or trust.
+      - name: Build image
+        run: docker build .
