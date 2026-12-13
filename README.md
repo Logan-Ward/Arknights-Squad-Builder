@@ -114,6 +114,10 @@ The repository is set up for [Fly.io](https://fly.io), with one machine serving 
    fly deploy --ha=false
    ```
 7. Connect the domain with `fly certs add <domain>`, then add the DNS records Fly gives you.
+8. Optional: deploy automatically from GitHub. `.github/workflows/ci.yml` type-checks and builds every push and pull request, and deploys each push to `main` once those checks pass. To turn it on:
+   - In `ci.yml`, set the repository in the `deploy` job's `if` to yours, and the health-check URL to your domain.
+   - Create a deploy token with `fly tokens create deploy`, and copy all of it, including the leading `FlyV1 `.
+   - In the repository's settings, create an environment named `production` limited to the `main` branch, and add the token to it as the secret `FLY_API_TOKEN`.
 
 The server sends security headers, limits repeated login and account requests by visitor address, and refuses to start in production with missing or unsafe settings.
 
