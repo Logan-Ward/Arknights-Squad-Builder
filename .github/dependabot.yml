@@ -1,7 +1,8 @@
 # Opens pull requests that bump outdated dependencies; each one goes through
 # CI like any other change. Monthly, with minor and patch bumps grouped into
 # one PR per ecosystem, so a small project isn't flooded. Major bumps still
-# arrive one per PR, since those are the ones that can break things.
+# arrive one per PR, since those are the ones that can break things. Security
+# updates (enabled in the repo settings) run whenever an advisory lands.
 version: 2
 updates:
   # Root lockfile, which covers both workspaces (client and server).
@@ -12,6 +13,11 @@ updates:
     groups:
       npm-minor-and-patch:
         update-types: [minor, patch]
+      # Security fixes otherwise arrive one PR per advisory, and a single
+      # audit can raise a dozen at once that all touch package-lock.json.
+      npm-security:
+        applies-to: security-updates
+        patterns: ["*"]
     commit-message:
       prefix: chore(deps)
 
