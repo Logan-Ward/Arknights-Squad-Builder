@@ -2,7 +2,14 @@ import type { OperatorClass, OperatorFilters } from '../types';
 import Icon from './Icon';
 
 const CLASSES: OperatorClass[] = [
-  'Vanguard', 'Guard', 'Defender', 'Sniper', 'Caster', 'Medic', 'Supporter', 'Specialist',
+  'Vanguard',
+  'Guard',
+  'Defender',
+  'Sniper',
+  'Caster',
+  'Medic',
+  'Supporter',
+  'Specialist',
 ];
 
 interface Props {
@@ -18,7 +25,15 @@ interface Props {
   onShowClassesChange?: (show: boolean) => void;
 }
 
-export default function OperatorFilter({ filters, onChange, onEnter, factionOptions, artistOptions, showClasses, onShowClassesChange }: Props) {
+export default function OperatorFilter({
+  filters,
+  onChange,
+  onEnter,
+  factionOptions,
+  artistOptions,
+  showClasses,
+  onShowClassesChange,
+}: Props) {
   return (
     <div className="operator-filter">
       <div className="filter-search-wrap">
@@ -42,23 +57,31 @@ export default function OperatorFilter({ filters, onChange, onEnter, factionOpti
 
       <select
         value={filters.operatorClass ?? ''}
-        onChange={(e) => onChange({ ...filters, operatorClass: e.target.value as OperatorClass | '' })}
+        onChange={(e) =>
+          onChange({ ...filters, operatorClass: e.target.value as OperatorClass | '' })
+        }
         className="filter-select"
       >
         <option value="">All Classes</option>
         {CLASSES.map((c) => (
-          <option key={c} value={c}>{c}</option>
+          <option key={c} value={c}>
+            {c}
+          </option>
         ))}
       </select>
 
       <select
         value={filters.rarity ?? ''}
-        onChange={(e) => onChange({ ...filters, rarity: e.target.value ? Number(e.target.value) : '' })}
+        onChange={(e) =>
+          onChange({ ...filters, rarity: e.target.value ? Number(e.target.value) : '' })
+        }
         className="filter-select"
       >
         <option value="">All Rarities</option>
         {[6, 5, 4, 3, 2, 1].map((r) => (
-          <option key={r} value={r}>{r}*</option>
+          <option key={r} value={r}>
+            {r}*
+          </option>
         ))}
       </select>
 
@@ -70,7 +93,9 @@ export default function OperatorFilter({ filters, onChange, onEnter, factionOpti
         >
           <option value="">All Factions</option>
           {factionOptions.map((f) => (
-            <option key={f.id} value={f.id}>{f.name}</option>
+            <option key={f.id} value={f.id}>
+              {f.name}
+            </option>
           ))}
         </select>
       )}
@@ -83,7 +108,9 @@ export default function OperatorFilter({ filters, onChange, onEnter, factionOpti
         >
           <option value="">All Artists</option>
           {artistOptions.map((a) => (
-            <option key={a} value={a}>{a}</option>
+            <option key={a} value={a}>
+              {a}
+            </option>
           ))}
         </select>
       )}

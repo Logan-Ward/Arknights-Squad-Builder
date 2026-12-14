@@ -36,15 +36,28 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} className="auth-form">
           <label>
             Username
-            <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required />
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+            />
           </label>
           <label>
             Password
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
           </label>
           <label>
             Stay logged in
-            <select value={sessionDuration} onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}>
+            <select
+              value={sessionDuration}
+              onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}
+            >
               <option value="30d">30 days</option>
               <option value="90d">90 days</option>
               <option value="forever">Indefinitely</option>
@@ -54,7 +67,9 @@ export default function LoginPage() {
             {submitting ? 'Logging in...' : 'Log In'}
           </button>
         </form>
-        <p>Forgot username/password? <Link to="/recover">Recover</Link></p>
+        <p>
+          Forgot username/password? <Link to="/recover">Recover</Link>
+        </p>
       </div>
     </div>
   );

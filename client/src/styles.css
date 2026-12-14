@@ -1,35 +1,45 @@
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 /* The page itself never scrolls — only main-content does. This keeps the
    navbar's full-width panel background from ever bordering a reserved
    scrollbar gutter painted in body's background color. */
-html, body { height: 100%; overflow: hidden; }
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+}
 
 :root {
   /* Surfaces — flat, no gradients */
-  --void:        #0B0B0C;
-  --panel:       #141416;
-  --raised:      #1C1C1F;
-  --inset:       #08080A;
+  --void: #0b0b0c;
+  --panel: #141416;
+  --raised: #1c1c1f;
+  --inset: #08080a;
 
   /* Structure */
-  --hairline:    #26262A;
-  --edge:        #3A3A40;
+  --hairline: #26262a;
+  --edge: #3a3a40;
 
   /* Text */
-  --ink:         #E6E6E8;
-  --ink-dim:     #8B8B92;
-  --ink-faint:   #55555C;
+  --ink: #e6e6e8;
+  --ink-dim: #8b8b92;
+  --ink-faint: #55555c;
 
   /* Accent — the only chromatic color in default states */
-  --amber:       #FFB300;
-  --amber-dim:   #A87400;
-  --on-amber:    #0B0B0C;
+  --amber: #ffb300;
+  --amber-dim: #a87400;
+  --on-amber: #0b0b0c;
 
   /* Semantic — states only, never decoration */
-  --alert:       #E23B2E;
-  --alert-dim:   #93261E;
-  --signal:      #38C3DE;
+  --alert: #e23b2e;
+  --alert-dim: #93261e;
+  --signal: #38c3de;
 
   /* Type */
   --font-display: 'Chakra Petch', 'Saira Condensed', sans-serif;
@@ -47,8 +57,22 @@ html, body { height: 100%; overflow: hidden; }
 
   /* Chamfer geometry: cut two opposite corners (top-right, bottom-left). */
   --chamfer-8: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  --chamfer-14: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
-  --chamfer-24: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+  --chamfer-14: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  --chamfer-24: polygon(
+    0 0,
+    calc(100% - 24px) 0,
+    100% 24px,
+    100% 100%,
+    24px 100%,
+    0 calc(100% - 24px)
+  );
 
   /* Enlarging (or shrinking) a chamfered box uniformly in x and y — what
      `inset: -Npx` does, and what every polygon below does internally to
@@ -87,8 +111,21 @@ html, body { height: 100%; overflow: hidden; }
      `evenodd` fill-rule support here), not a mistake if you're eyeballing
      the point list. */
   --chamfer-8-ring: polygon(
-    0 0, calc(100% - 10.343px) 0, 100% 10.343px, 100% 100%, 10.343px 100%, 0 calc(100% - 10.343px), 0 0,
-    2px 2px, 2px calc(100% - 11.172px), 11.172px calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 11.172px, calc(100% - 11.172px) 2px, 2px 2px, 0 0
+    0 0,
+    calc(100% - 10.343px) 0,
+    100% 10.343px,
+    100% 100%,
+    10.343px 100%,
+    0 calc(100% - 10.343px),
+    0 0,
+    2px 2px,
+    2px calc(100% - 11.172px),
+    11.172px calc(100% - 2px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 2px) 11.172px,
+    calc(100% - 11.172px) 2px,
+    2px 2px,
+    0 0
   );
 
   /* Same hollow-polygon idea as --chamfer-8-ring, flush against the edge
@@ -127,8 +164,21 @@ html, body { height: 100%; overflow: hidden; }
      8 + 2(−1.5) + 1.5√2 ≈ 7.121px (shrinking flips the sign per the note on
      --chamfer-8-ring above) — a true 1.5px border width all the way around. */
   --chamfer-8-border: polygon(
-    0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px), 0 0,
-    1.5px 1.5px, 1.5px calc(100% - 8.621px), 8.621px calc(100% - 1.5px), calc(100% - 1.5px) calc(100% - 1.5px), calc(100% - 1.5px) 8.621px, calc(100% - 8.621px) 1.5px, 1.5px 1.5px, 0 0
+    0 0,
+    calc(100% - 8px) 0,
+    100% 8px,
+    100% 100%,
+    8px 100%,
+    0 calc(100% - 8px),
+    0 0,
+    1.5px 1.5px,
+    1.5px calc(100% - 8.621px),
+    8.621px calc(100% - 1.5px),
+    calc(100% - 1.5px) calc(100% - 1.5px),
+    calc(100% - 1.5px) 8.621px,
+    calc(100% - 8.621px) 1.5px,
+    1.5px 1.5px,
+    0 0
   );
 
   --gap: 12px;
@@ -140,10 +190,16 @@ body {
   font-family: var(--font-body);
 }
 
-#root { height: 100%; display: flex; flex-direction: column; }
+#root {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 
 /* Display role: headings, nav, labels — always uppercase, tracked */
-h1, h2, h3 {
+h1,
+h2,
+h3 {
   font-family: var(--font-display);
   font-weight: 500;
   text-transform: uppercase;
@@ -178,7 +234,7 @@ h1, h2, h3 {
 .slot-editor-remove:focus-visible,
 .info-tooltip-trigger:focus-visible,
 .sync-upload-btn:focus-visible,
-[role="button"]:focus-visible {
+[role='button']:focus-visible {
   outline: 2px solid var(--amber);
   outline-offset: 2px;
 }
@@ -239,7 +295,9 @@ h1, h2, h3 {
   color: var(--ink);
   text-decoration: none;
 }
-.navbar-brand:hover { color: var(--amber); }
+.navbar-brand:hover {
+  color: var(--amber);
+}
 .navbar-brand-title {
   font-family: var(--font-display);
   font-size: var(--text-16);
@@ -249,10 +307,17 @@ h1, h2, h3 {
 }
 /* Scoped under .navbar-brand to outrank the later .icon rule, which would
    otherwise force display: inline-block. */
-.navbar-brand .navbar-brand-icon { display: none; font-size: var(--text-28); }
+.navbar-brand .navbar-brand-icon {
+  display: none;
+  font-size: var(--text-28);
+}
 @media (max-width: 768px) {
-  .navbar-brand .navbar-brand-title { display: none; }
-  .navbar-brand .navbar-brand-icon { display: inline-block; }
+  .navbar-brand .navbar-brand-title {
+    display: none;
+  }
+  .navbar-brand .navbar-brand-icon {
+    display: inline-block;
+  }
 }
 .navbar-links {
   display: flex;
@@ -267,7 +332,9 @@ h1, h2, h3 {
   letter-spacing: 0.08em;
   font-size: var(--text-13);
 }
-.navbar-links a:hover { color: var(--amber); }
+.navbar-links a:hover {
+  color: var(--amber);
+}
 .navbar-links button {
   position: relative;
   z-index: 0;
@@ -299,7 +366,9 @@ h1, h2, h3 {
   background: var(--edge);
   transition: background-color 120ms cubic-bezier(0.2, 0, 0, 1);
 }
-.navbar-links button:hover::before { background: var(--amber); }
+.navbar-links button:hover::before {
+  background: var(--amber);
+}
 /* Chamfered focus ring: --chamfer-8-ring is a hollow compound shape (see
    :root), so this needs no opaque layer behind it — 2px gap, then a 2px
    ring, matching the site's standard outline offset+width exactly, instead
@@ -314,14 +383,21 @@ h1, h2, h3 {
   pointer-events: none;
   transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
 }
-.navbar-links button:focus-visible::after { opacity: 1; }
+.navbar-links button:focus-visible::after {
+  opacity: 1;
+}
 /* Being left out of the shared plain-outline rule only stops US from adding
    an outline — the browser's own default focus ring is a separate, always-on
    fallback that still applies to any focusable element with no `outline`
    set, so it has to be silenced explicitly here or it renders on top of the
    chamfered ring above instead of being replaced by it. */
-.navbar-links button:focus-visible { outline: none; }
-.navbar-user { color: var(--ink-dim); font-size: var(--text-13); }
+.navbar-links button:focus-visible {
+  outline: none;
+}
+.navbar-user {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+}
 
 /* Narrow screens: the links collapse into a full-width panel under the bar,
    opened by .navbar-menu-toggle (Navbar.tsx). Hidden on wide screens. */
@@ -338,15 +414,29 @@ h1, h2, h3 {
   color: var(--ink);
   cursor: pointer;
 }
-.navbar-menu-toggle:hover { color: var(--amber); }
-.navbar-menu-toggle .icon { font-size: var(--text-28); }
+.navbar-menu-toggle:hover {
+  color: var(--amber);
+}
+.navbar-menu-toggle .icon {
+  font-size: var(--text-28);
+}
 /* Challenge links as plain panel rows; the dropdown covers them on wide screens. */
-.navbar-links .navbar-panel-only { display: none; }
+.navbar-links .navbar-panel-only {
+  display: none;
+}
 @media (max-width: 768px) {
-  .navbar { padding: 0 16px; }
-  .navbar-menu-toggle { display: inline-flex; }
-  .navbar-links { display: none; }
-  .navbar-links .nav-dropdown { display: none; }
+  .navbar {
+    padding: 0 16px;
+  }
+  .navbar-menu-toggle {
+    display: inline-flex;
+  }
+  .navbar-links {
+    display: none;
+  }
+  .navbar-links .nav-dropdown {
+    display: none;
+  }
   .navbar-links.is-open {
     display: flex;
     position: absolute;
@@ -368,14 +458,22 @@ h1, h2, h3 {
     align-items: center;
     min-height: 44px;
   }
-  .navbar-links.is-open .navbar-user { border-top: 1px solid var(--hairline); margin-top: 8px; }
+  .navbar-links.is-open .navbar-user {
+    border-top: 1px solid var(--hairline);
+    margin-top: 8px;
+  }
   /* The chamfered Logout button keeps its natural width so its outline
      doesn't stretch across the whole panel. */
-  .navbar-links.is-open button { align-self: flex-start; min-height: 44px; }
+  .navbar-links.is-open button {
+    align-self: flex-start;
+    min-height: 44px;
+  }
 }
 
 /* Nav dropdown */
-.nav-dropdown { position: relative; }
+.nav-dropdown {
+  position: relative;
+}
 .nav-dropdown-trigger {
   background: none;
   border: none;
@@ -387,7 +485,9 @@ h1, h2, h3 {
   cursor: pointer;
   padding: 0;
 }
-.nav-dropdown-trigger:hover { color: var(--amber); }
+.nav-dropdown-trigger:hover {
+  color: var(--amber);
+}
 .nav-dropdown-menu {
   /* Deliberately not chamfered — the items are dense enough (no padding
      between the menu's own edge and the first/last link) that a chamfer cut
@@ -413,7 +513,10 @@ h1, h2, h3 {
   font-size: var(--text-13);
   white-space: nowrap;
 }
-.nav-dropdown-menu a:hover { background: var(--raised); color: var(--amber); }
+.nav-dropdown-menu a:hover {
+  background: var(--raised);
+  color: var(--amber);
+}
 
 /* Buttons */
 .btn {
@@ -450,10 +553,19 @@ button.btn::-moz-focus-inner {
   border: 0;
   padding: 0;
 }
-.btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-primary { color: var(--on-amber); }
-.btn-primary::before { background: var(--amber); }
-.btn-primary:hover:not(:disabled)::before { background: var(--amber-dim); }
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-primary {
+  color: var(--on-amber);
+}
+.btn-primary::before {
+  background: var(--amber);
+}
+.btn-primary:hover:not(:disabled)::before {
+  background: var(--amber-dim);
+}
 /* Filled (not `border`) via --chamfer-8-border — see that token's comment
    in :root for why: a real `border` plus a separate clip-path/gradient tick
    are two independently rasterized systems that don't reliably agree on
@@ -462,15 +574,25 @@ button.btn::-moz-focus-inner {
    some displays than others. One filled hollow shape has no such seam.
    That leaves ::after free for the chamfered focus ring below, since a
    pseudo-element can only do one job's worth of background at a time. */
-.btn-secondary { color: var(--ink); }
+.btn-secondary {
+  color: var(--ink);
+}
 .btn-secondary::before {
   clip-path: var(--chamfer-8-border);
   background: var(--edge);
 }
-.btn-secondary:hover:not(:disabled)::before { background: var(--amber); }
-.btn-danger { color: var(--ink); }
-.btn-danger::before { background: var(--alert); }
-.btn-danger:hover:not(:disabled)::before { background: var(--alert-dim); }
+.btn-secondary:hover:not(:disabled)::before {
+  background: var(--amber);
+}
+.btn-danger {
+  color: var(--ink);
+}
+.btn-danger::before {
+  background: var(--alert);
+}
+.btn-danger:hover:not(:disabled)::before {
+  background: var(--alert-dim);
+}
 /* Chamfered focus ring, all .btn variants alike: --chamfer-8-ring is a
    hollow compound shape (see :root), so this needs no opaque layer behind
    it to mask its center — 2px gap, then a 2px ring, matching the site's
@@ -487,21 +609,31 @@ button.btn::-moz-focus-inner {
   pointer-events: none;
   transition: opacity 120ms cubic-bezier(0.2, 0, 0, 1);
 }
-.btn:focus-visible::after { opacity: 1; }
+.btn:focus-visible::after {
+  opacity: 1;
+}
 /* Being left out of the shared plain-outline rule only stops US from adding
    an outline — the browser's own default focus ring is a separate, always-on
    fallback that still applies to any focusable element with no `outline`
    set, so it has to be silenced explicitly here or it renders on top of the
    chamfered ring above instead of being replaced by it. */
-.btn:focus-visible { outline: none; }
+.btn:focus-visible {
+  outline: none;
+}
 
 /* Reserve width for a button's longer label state so text swaps (e.g.
    "Copy Link" <-> "Copied!", "Save" <-> "Saved!") never resize it. The
    hidden ghost span (set per-instance to the longer string) sets the grid
    track width; both spans share the same cell so only the visible one shows. */
-.btn-stable { display: inline-grid; }
-.btn-stable > * { grid-area: 1 / 1; }
-.btn-stable-ghost { visibility: hidden; }
+.btn-stable {
+  display: inline-grid;
+}
+.btn-stable > * {
+  grid-area: 1 / 1;
+}
+.btn-stable-ghost {
+  visibility: hidden;
+}
 /* Touch screens: every button meets the 44px touch-target minimum. Link
    buttons (<a>) and the stacked-label .btn-stable don't vertically center
    their text the way a plain <button> does, so center it explicitly. */
@@ -512,20 +644,38 @@ button.btn::-moz-focus-inner {
     align-items: center;
     justify-content: center;
   }
-  .btn-stable { display: inline-grid; place-content: center; }
+  .btn-stable {
+    display: inline-grid;
+    place-content: center;
+  }
 }
 
 /* Main layout — this is the sole scroll container; the page itself doesn't
    scroll (see html, body above), so its scrollbar sits flush against the
    true viewport edge instead of inset next to a centered max-width column. */
-.main-content { flex: 1; overflow-y: auto; scrollbar-gutter: stable; display: flex; flex-direction: column; }
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  display: flex;
+  flex-direction: column;
+}
 /* Grows to push the footer to the bottom of a short page. It can't shrink, so
    a long page scrolls instead of overlapping the footer. */
-.main-content-inner { flex: 1 0 auto; width: 100%; padding: 24px; max-width: 1400px; margin: 0 auto; }
+.main-content-inner {
+  flex: 1 0 auto;
+  width: 100%;
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
 
 /* Footer: scrolls with the page rather than being pinned, so it never takes
    up space on a phone screen. */
-.site-footer { flex-shrink: 0; border-top: 1px solid var(--hairline); }
+.site-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--hairline);
+}
 .site-footer-inner {
   max-width: 1400px;
   margin: 0 auto;
@@ -534,7 +684,8 @@ button.btn::-moz-focus-inner {
   flex-wrap: wrap;
   gap: 8px 24px;
 }
-.site-footer-inner > a, .site-footer-inner > button {
+.site-footer-inner > a,
+.site-footer-inner > button {
   display: inline-flex;
   align-items: center;
   background: none;
@@ -547,29 +698,76 @@ button.btn::-moz-focus-inner {
   text-decoration: none;
   cursor: pointer;
 }
-.site-footer-inner > a:hover, .site-footer-inner > button:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--amber); }
+.site-footer-inner > a:hover,
+.site-footer-inner > button:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--amber);
+}
 /* Touch screens: the 44px touch-target minimum. */
 @media (pointer: coarse) {
-  .site-footer-inner { padding-top: 4px; padding-bottom: 4px; }
-  .site-footer-inner > a, .site-footer-inner > button { min-width: 44px; min-height: 44px; }
+  .site-footer-inner {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+  .site-footer-inner > a,
+  .site-footer-inner > button {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* Home page */
-.home-page { text-align: center; padding: 64px 24px; }
-.home-hero { margin-bottom: 64px; }
-.home-hero .eyebrow { text-align: center; }
-.home-page h1 { font-size: var(--text-40); color: var(--amber); margin-bottom: 40px; }
-.home-actions { display: flex; gap: 12px; justify-content: center; }
+.home-page {
+  text-align: center;
+  padding: 64px 24px;
+}
+.home-hero {
+  margin-bottom: 64px;
+}
+.home-hero .eyebrow {
+  text-align: center;
+}
+.home-page h1 {
+  font-size: var(--text-40);
+  color: var(--amber);
+  margin-bottom: 40px;
+}
+.home-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
 /* Phones: one full-width button per row, so neither label wraps. */
 @media (max-width: 600px) {
-  .home-actions { flex-direction: column; }
+  .home-actions {
+    flex-direction: column;
+  }
 }
 
 /* Auth */
-.auth-page { display: flex; justify-content: center; padding: 40px 16px; }
-.auth-card { background: var(--panel); padding: 24px; border-radius: 0; width: 100%; max-width: 400px; clip-path: var(--chamfer-14); }
-.auth-card h2 { margin-bottom: 16px; }
-.auth-form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.auth-page {
+  display: flex;
+  justify-content: center;
+  padding: 40px 16px;
+}
+.auth-card {
+  background: var(--panel);
+  padding: 24px;
+  border-radius: 0;
+  width: 100%;
+  max-width: 400px;
+  clip-path: var(--chamfer-14);
+}
+.auth-card h2 {
+  margin-bottom: 16px;
+}
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
 .auth-form label {
   display: flex;
   flex-direction: column;
@@ -580,7 +778,8 @@ button.btn::-moz-focus-inner {
   font-size: var(--text-13);
   color: var(--ink-dim);
 }
-.auth-form label input, .auth-form label select {
+.auth-form label input,
+.auth-form label select {
   font-family: var(--font-body);
   text-transform: none;
   letter-spacing: normal;
@@ -591,13 +790,22 @@ button.btn::-moz-focus-inner {
    activation to the icon instead of the field. This field-group div takes
    over the flex-column layout .auth-form label otherwise provides, and the
    label (text + icon only) is linked to its input via htmlFor/id instead. */
-.auth-form-field { display: flex; flex-direction: column; gap: 4px; }
-.auth-form label.label-with-info { display: inline-block; }
+.auth-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.auth-form label.label-with-info {
+  display: inline-block;
+}
 /* Nudged above label-with-info's default vertical center — sitting on the
    uppercase display-face text's exact midline reads as low relative to the
    glyph's own visual weight. */
-.auth-form label.label-with-info .info-tooltip { top: 30%; }
-.auth-form input, .auth-form select {
+.auth-form label.label-with-info .info-tooltip {
+  top: 30%;
+}
+.auth-form input,
+.auth-form select {
   background: var(--void);
   border: 1px solid var(--raised);
   color: var(--ink);
@@ -605,22 +813,52 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-16);
 }
-.auth-form input:focus, .auth-form select:focus { outline: none; border-color: var(--amber); }
-.auth-form input.input-error, .auth-form input.input-error:focus { border-color: var(--alert); }
-.error-msg { display: flex; align-items: center; gap: 6px; color: var(--alert); margin-bottom: 8px; font-size: var(--text-13); }
-.error-msg .icon { font-size: var(--text-20); flex-shrink: 0; }
-.auth-card p:not(.error-msg) { color: var(--ink-dim); font-size: var(--text-13); }
+.auth-form input:focus,
+.auth-form select:focus {
+  outline: none;
+  border-color: var(--amber);
+}
+.auth-form input.input-error,
+.auth-form input.input-error:focus {
+  border-color: var(--alert);
+}
+.error-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--alert);
+  margin-bottom: 8px;
+  font-size: var(--text-13);
+}
+.error-msg .icon {
+  font-size: var(--text-20);
+  flex-shrink: 0;
+}
+.auth-card p:not(.error-msg) {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+}
 /* A little extra breathing room past the single space the JSX text already
    has before these links — without it, the focus ring's 2px offset crowds
    right up against the preceding "?" character. */
-.auth-card a { color: var(--ink); margin-left: 4px; }
-.auth-card a:hover { text-decoration-color: var(--amber); }
+.auth-card a {
+  color: var(--ink);
+  margin-left: 4px;
+}
+.auth-card a:hover {
+  text-decoration-color: var(--amber);
+}
 /* Touch screens: the 44px touch-target minimum. Fields grow to 44px; the
    text links keep their look, and an invisible ::before extends their tap
    area to 44px tall. */
 @media (pointer: coarse) {
-  .auth-form input, .auth-form select { min-height: 44px; }
-  .auth-card a { position: relative; }
+  .auth-form input,
+  .auth-form select {
+    min-height: 44px;
+  }
+  .auth-card a {
+    position: relative;
+  }
   .auth-card a::before {
     content: '';
     position: absolute;
@@ -631,17 +869,54 @@ button.btn::-moz-focus-inner {
    there unpredictably, and without the left margin, which only spaces it
    from the prompt on the same line. */
 @media (max-width: 600px) {
-  .auth-card a { display: table; margin-left: 0; }
+  .auth-card a {
+    display: table;
+    margin-left: 0;
+  }
 }
 
 /* Builder layout */
-.builder-page { display: flex; flex-direction: column; gap: 16px; }
-.builder-top { display: flex; gap: 16px; align-items: flex-start; }
-.builder-panel { background: var(--panel); padding: 16px; border-radius: 0; flex: 1; min-width: 0; clip-path: var(--chamfer-14); }
-.stage-panel { background: var(--panel); padding: 16px; border-radius: 0; width: 432px; flex-shrink: 0; clip-path: var(--chamfer-14); }
-.squad-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.squad-header h2, .squad-header h3 { margin: 0; }
-.squad-meta { display: flex; gap: 8px; margin-bottom: 8px; }
+.builder-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.builder-top {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.builder-panel {
+  background: var(--panel);
+  padding: 16px;
+  border-radius: 0;
+  flex: 1;
+  min-width: 0;
+  clip-path: var(--chamfer-14);
+}
+.stage-panel {
+  background: var(--panel);
+  padding: 16px;
+  border-radius: 0;
+  width: 432px;
+  flex-shrink: 0;
+  clip-path: var(--chamfer-14);
+}
+.squad-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.squad-header h2,
+.squad-header h3 {
+  margin: 0;
+}
+.squad-meta {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
 .squad-meta input {
   background: var(--void);
   border: 1px solid var(--raised);
@@ -662,22 +937,54 @@ button.btn::-moz-focus-inner {
   outline: none;
   border-color: var(--amber);
 }
-.squad-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-bottom: 12px; }
-.squad-action-btns { display: flex; gap: 8px; }
-.share-link { display: flex; gap: 8px; align-items: center; word-break: break-all; margin-top: 8px; }
-.share-link a { color: var(--ink); font-size: var(--text-13); flex: 1; }
-.share-link a:hover { text-decoration-color: var(--amber); }
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+  margin-bottom: 12px;
+}
+.squad-action-btns {
+  display: flex;
+  gap: 8px;
+}
+.share-link {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  word-break: break-all;
+  margin-top: 8px;
+}
+.share-link a {
+  color: var(--ink);
+  font-size: var(--text-13);
+  flex: 1;
+}
+.share-link a:hover {
+  text-decoration-color: var(--amber);
+}
 
 /* Squad slot overrides (uses operator-card as base) */
-.operator-card.squad-slot { cursor: default; }
+.operator-card.squad-slot {
+  cursor: default;
+}
 /* Only a disabled (beyond-team-size) slot dims — an empty/constrained/active
    slot otherwise reads at full opacity everywhere a squad grid appears. */
-.squad-slot-disabled { opacity: 0.25; pointer-events: none; }
-.operator-avatar-placeholder .icon { font-size: var(--text-28); color: var(--ink-faint); }
+.squad-slot-disabled {
+  opacity: 0.25;
+  pointer-events: none;
+}
+.operator-avatar-placeholder .icon {
+  font-size: var(--text-28);
+  color: var(--ink-faint);
+}
 /* Solution editor's disabled (beyond-team-size) slot icon reads a step
    brighter than the shared default. */
-.challenge-received-page .squad-slot-disabled .operator-avatar-placeholder .icon { color: var(--ink-dim); }
-.squad-slot.squad-slot-clickable { cursor: pointer; }
+.challenge-received-page .squad-slot-disabled .operator-avatar-placeholder .icon {
+  color: var(--ink-dim);
+}
+.squad-slot.squad-slot-clickable {
+  cursor: pointer;
+}
 /* Selecting/deselecting these cards by clicking is the normal way to use
    the Solution and Challenge builders — text highlighting is just an
    unwanted side effect of that many clicks, not a feature anyone needs
@@ -707,7 +1014,9 @@ button.btn::-moz-focus-inner {
   justify-content: center;
   line-height: 1;
 }
-.slot-remove .icon { font-size: 28px; }
+.slot-remove .icon {
+  font-size: 28px;
+}
 
 /* Per-slot feasibility warning — mirrors .slot-remove's position/size on the
    opposite corner; the reason text lives in the hover/tap popup, not inline. */
@@ -720,11 +1029,23 @@ button.btn::-moz-focus-inner {
   height: 32px;
   z-index: 1;
 }
-.slot-warning .info-tooltip-trigger { width: 32px; height: 32px; color: var(--alert); }
+.slot-warning .info-tooltip-trigger {
+  width: 32px;
+  height: 32px;
+  color: var(--alert);
+}
 .slot-warning .info-tooltip-trigger:hover,
-.slot-warning .info-tooltip-trigger:focus { color: var(--alert); }
-.slot-warning .info-tooltip-trigger .icon { font-size: 28px; }
-.slot-locked { background: var(--raised); color: var(--ink-dim); font-size: var(--text-11); }
+.slot-warning .info-tooltip-trigger:focus {
+  color: var(--alert);
+}
+.slot-warning .info-tooltip-trigger .icon {
+  font-size: 28px;
+}
+.slot-locked {
+  background: var(--raised);
+  color: var(--ink-dim);
+  font-size: var(--text-11);
+}
 /* Pinned badge sits opposite the remove button, in the same corner as
    .slot-warning — safe to share since a pinned slot never carries a
    feasibility warning (pinned slots are exempt from constraint checks). */
@@ -734,24 +1055,40 @@ button.btn::-moz-focus-inner {
    drop this badge out of its corner into normal flow. The extra .slot-locked
    class here bumps specificity so this rule wins regardless of source
    order, restoring the actual corner position. */
-.slot-remove.slot-locked { position: absolute; top: 4px; left: 4px; right: auto; margin-left: 0; }
+.slot-remove.slot-locked {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  right: auto;
+  margin-left: 0;
+}
 /* The lock badge is now an InfoTooltip trigger (keyboard-accessible, real
    popup) instead of a static title-attribute span — let it fill the same
    32x32 corner box the plain span used to occupy, instead of InfoTooltip's
    default 20x20 icon-button sizing. */
-.slot-locked .info-tooltip-trigger { width: 100%; height: 100%; color: inherit; }
+.slot-locked .info-tooltip-trigger {
+  width: 100%;
+  height: 100%;
+  color: inherit;
+}
 .slot-locked .info-tooltip-trigger:hover,
-.slot-locked .info-tooltip-trigger:focus { color: inherit; }
+.slot-locked .info-tooltip-trigger:focus {
+  color: inherit;
+}
 /* In the solution builder specifically, this badge's job is purely
    informational (hover/focus to see why the slot is pinned) — pinning the
    tooltip open by clicking is incidental, not its main purpose, so a pointer
    cursor here would overstate what it does. The challenge builder's own
    lock badge is left alone: there, the whole card is legitimately clickable
    to reassign the pin, so pointer is correct on it too. */
-.challenge-received-page .slot-locked .info-tooltip-trigger { cursor: default; }
+.challenge-received-page .slot-locked .info-tooltip-trigger {
+  cursor: default;
+}
 /* Same tight-corner reasoning as .slot-remove:focus-visible — smaller offset
    so the ring doesn't overrun the card corner this badge sits flush in. */
-.slot-locked .info-tooltip-trigger:focus-visible { outline-offset: 1px; }
+.slot-locked .info-tooltip-trigger:focus-visible {
+  outline-offset: 1px;
+}
 
 /* Stage section */
 .stage-display {
@@ -763,26 +1100,50 @@ button.btn::-moz-focus-inner {
   overflow: hidden;
   margin-bottom: 8px;
 }
-.stage-display-map { width: 100%; height: 100%; object-fit: cover; display: block; }
-.stage-display-placeholder { width: 100%; height: 100%; }
+.stage-display-map {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.stage-display-placeholder {
+  width: 100%;
+  height: 100%;
+}
 .stage-display-info {
   position: absolute;
-  bottom: 0; left: 0; right: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
   padding: 8px 12px 8px;
-  background: linear-gradient(transparent, rgba(0,0,0,0.82));
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.82));
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-.stage-display-code { font-weight: 700; color: var(--amber); font-size: var(--text-16); }
-.stage-display-name { color: var(--ink); font-size: var(--text-13); }
-.stage-display-meta { color: rgba(255,255,255,0.7); font-size: var(--text-13); }
+.stage-display-code {
+  font-weight: 700;
+  color: var(--amber);
+  font-size: var(--text-16);
+}
+.stage-display-name {
+  color: var(--ink);
+  font-size: var(--text-13);
+}
+.stage-display-meta {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: var(--text-13);
+}
 /* Dark vignette behind the remove icon so it stays legible sitting on top of
    a photo (stage map or operator avatar) instead of a flat surface. */
-.stage-display .slot-remove, .operator-card .slot-remove {
-  background: radial-gradient(circle, rgba(0,0,0,0.82) 0%, transparent 70%);
+.stage-display .slot-remove,
+.operator-card .slot-remove {
+  background: radial-gradient(circle, rgba(0, 0, 0, 0.82) 0%, transparent 70%);
 }
-.stage-search-wrap { position: relative; display: flex; }
+.stage-search-wrap {
+  position: relative;
+  display: flex;
+}
 .stage-search-input {
   flex: 1;
   min-width: 0;
@@ -793,14 +1154,31 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-13);
 }
-.stage-search-input:disabled { opacity: 0.5; }
-.stage-search-input:focus { outline: none; border-color: var(--amber); }
+.stage-search-input:disabled {
+  opacity: 0.5;
+}
+.stage-search-input:focus {
+  outline: none;
+  border-color: var(--amber);
+}
 
 /* Operator panel */
-.operator-panel { min-width: 0; }
-.operator-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--gap); margin-top: 12px; }
-.no-results { color: var(--ink-dim); grid-column: 1/-1; }
-.select-slot-tip { text-align: center; }
+.operator-panel {
+  min-width: 0;
+}
+.operator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--gap);
+  margin-top: 12px;
+}
+.no-results {
+  color: var(--ink-dim);
+  grid-column: 1/-1;
+}
+.select-slot-tip {
+  text-align: center;
+}
 
 /* Operator card */
 .operator-card {
@@ -824,10 +1202,23 @@ button.btn::-moz-focus-inner {
   contain-intrinsic-size: auto 180px;
 }
 
-.operator-card[role="button"] { cursor: pointer; }
-.operator-card.selected { outline: 2px solid var(--amber); outline-offset: 2px; }
-.operator-card[role="button"]:not(.squad-slot):hover .operator-name { color: var(--amber); }
-.operator-avatar { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0; display: block; }
+.operator-card[role='button'] {
+  cursor: pointer;
+}
+.operator-card.selected {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
+}
+.operator-card[role='button']:not(.squad-slot):hover .operator-name {
+  color: var(--amber);
+}
+.operator-avatar {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
+}
 .operator-avatar-placeholder {
   width: 100%;
   aspect-ratio: 1;
@@ -840,10 +1231,29 @@ button.btn::-moz-focus-inner {
   color: var(--ink-dim);
   border-radius: 0;
 }
-.operator-info { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
-.operator-name { font-size: var(--text-13); font-weight: 600; line-height: 1.2; height: 3.6em; overflow: hidden; }
-.operator-class { font-size: var(--text-13); color: var(--ink-dim); }
-.operator-rarity { font-family: var(--font-data); font-variant-numeric: tabular-nums; font-size: var(--text-13); color: var(--amber); }
+.operator-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+.operator-name {
+  font-size: var(--text-13);
+  font-weight: 600;
+  line-height: 1.2;
+  height: 3.6em;
+  overflow: hidden;
+}
+.operator-class {
+  font-size: var(--text-13);
+  color: var(--ink-dim);
+}
+.operator-rarity {
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-13);
+  color: var(--amber);
+}
 /* OperatorCard's rarity stars specifically (SquadSlot's plain-text "N*" is
    untouched) — filled (RarityStars passes `filled`), since a value indicator
    reads better solid at this size; color comes from .operator-rarity's amber
@@ -856,7 +1266,9 @@ button.btn::-moz-focus-inner {
    as a gap with zero explicit spacing — pull consecutive stars closer with a negative margin (scoped via
    the adjacent-sibling combinator, so it only ever matches star-to-star, not
    SquadSlot's unrelated icons elsewhere). */
-.operator-rarity .icon + .icon { margin-left: -4px; }
+.operator-rarity .icon + .icon {
+  margin-left: -4px;
+}
 .selected-badge {
   position: absolute;
   top: 4px;
@@ -882,7 +1294,8 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   clip-path: var(--chamfer-14);
 }
-.filter-search, .filter-select {
+.filter-search,
+.filter-select {
   background: var(--void);
   border: 1px solid var(--raised);
   color: var(--ink);
@@ -892,11 +1305,29 @@ button.btn::-moz-focus-inner {
   height: 37px;
   box-sizing: border-box;
 }
-.filter-select { flex-shrink: 0; }
-.filter-select:disabled { opacity: 0.5; cursor: not-allowed; }
-.filter-search:focus, .filter-select:focus { outline: none; border-color: var(--amber); }
-.filter-search-wrap { position: relative; flex: 1; min-width: 160px; display: flex; }
-.filter-search { flex: 1; min-width: 0; padding-right: 24px; }
+.filter-select {
+  flex-shrink: 0;
+}
+.filter-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.filter-search:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: var(--amber);
+}
+.filter-search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+}
+.filter-search {
+  flex: 1;
+  min-width: 0;
+  padding-right: 24px;
+}
 .filter-search-clear {
   position: absolute;
   right: 6px;
@@ -913,8 +1344,13 @@ button.btn::-moz-focus-inner {
   align-items: center;
   justify-content: center;
 }
-.filter-search-clear:hover:not(:disabled) { color: var(--ink); }
-.filter-search-clear:disabled { opacity: 0.3; cursor: default; }
+.filter-search-clear:hover:not(:disabled) {
+  color: var(--ink);
+}
+.filter-search-clear:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
 
 /* Slide toggle — angular alternative to a rounded switch, per the design
    system's ban on pill/circle shapes. Track is a solid fill (clips cleanly
@@ -936,8 +1372,13 @@ button.btn::-moz-focus-inner {
   transition: color 280ms cubic-bezier(0.2, 0, 0, 1);
 }
 /* The label is part of the click target, so it lights up with the track. */
-.slide-toggle[aria-checked="true"] { color: var(--amber); }
-.slide-toggle:focus { outline: none; border-color: var(--amber); }
+.slide-toggle[aria-checked='true'] {
+  color: var(--amber);
+}
+.slide-toggle:focus {
+  outline: none;
+  border-color: var(--amber);
+}
 .slide-toggle-track {
   position: relative;
   width: 42px;
@@ -949,7 +1390,9 @@ button.btn::-moz-focus-inner {
   clip-path: var(--chamfer-8);
   transition: background-color 280ms cubic-bezier(0.2, 0, 0, 1);
 }
-.slide-toggle[aria-checked="true"] .slide-toggle-track { background: var(--amber); }
+.slide-toggle[aria-checked='true'] .slide-toggle-track {
+  background: var(--amber);
+}
 .slide-toggle-knob {
   display: block;
   width: 16px;
@@ -957,18 +1400,47 @@ button.btn::-moz-focus-inner {
   background: var(--ink-dim);
   clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
   transform: translateX(0);
-  transition: transform 280ms cubic-bezier(0.2, 0, 0, 1), background-color 280ms cubic-bezier(0.2, 0, 0, 1);
+  transition:
+    transform 280ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 280ms cubic-bezier(0.2, 0, 0, 1);
 }
-.slide-toggle[aria-checked="true"] .slide-toggle-knob { background: var(--on-amber); transform: translateX(20px); }
+.slide-toggle[aria-checked='true'] .slide-toggle-knob {
+  background: var(--on-amber);
+  transform: translateX(20px);
+}
 @media (prefers-reduced-motion: reduce) {
-  .slide-toggle, .slide-toggle-track, .slide-toggle-knob { transition: none; }
+  .slide-toggle,
+  .slide-toggle-track,
+  .slide-toggle-knob {
+    transition: none;
+  }
 }
 
 /* My squads */
-.my-squads-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-.my-squads-header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.sync-status { color: var(--ink-dim); font-size: var(--text-13); margin-bottom: 12px; }
-.squads-list { display: flex; flex-direction: column; gap: 12px; margin-top: 16px; }
+.my-squads-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.my-squads-header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sync-status {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+  margin-bottom: 12px;
+}
+.squads-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
 .squad-card {
   background: var(--panel);
   padding: 12px 16px;
@@ -1015,8 +1487,15 @@ button.btn::-moz-focus-inner {
   padding: 4px 8px;
   border-radius: 0;
 }
-.squad-count { color: var(--ink-dim); font-size: var(--text-13); }
-.squad-row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.squad-count {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+}
+.squad-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
 /* Same nominal width for every action button in a row, not just whatever its
    own label needs — see --chamfer-8-border's comment in :root for why: two
    buttons using the identical chamfered-border rule can still round
@@ -1039,7 +1518,9 @@ button.btn::-moz-focus-inner {
 /* Touch screens: the sync icon's wrapper matches the buttons' 44px touch
    height (see .btn), and its icon scales with it. */
 @media (pointer: coarse) {
-  .squad-row-actions .sync-upload-btn-wrap { width: 44px; }
+  .squad-row-actions .sync-upload-btn-wrap {
+    width: 44px;
+  }
 }
 /* Phones: the buttons take their own full-width row under the name, all
    the same width (flex: 1 1 0), which keeps the equal-width rounding
@@ -1048,8 +1529,13 @@ button.btn::-moz-focus-inner {
    row and pins to the card's top-right, beside the name, so it doesn't take
    a share of the button row. */
 @media (max-width: 600px) {
-  .squad-card { position: relative; }
-  .squad-row-actions { width: 100%; flex-wrap: nowrap; }
+  .squad-card {
+    position: relative;
+  }
+  .squad-row-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
   .squad-row-actions .btn {
     flex: 1 1 0;
     min-width: 0;
@@ -1057,8 +1543,12 @@ button.btn::-moz-focus-inner {
     padding-right: 4px;
     letter-spacing: 0.08em;
   }
-  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) { flex-wrap: wrap; }
-  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) .btn { flex-basis: calc(50% - 4px); }
+  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) {
+    flex-wrap: wrap;
+  }
+  .squad-row-actions:has(> .btn ~ .btn ~ .btn ~ .btn) .btn {
+    flex-basis: calc(50% - 4px);
+  }
   .squad-row-actions .sync-upload-btn-wrap {
     position: absolute;
     top: 12px;
@@ -1107,13 +1597,20 @@ button.btn::-moz-focus-inner {
   color: var(--ink);
   cursor: pointer;
 }
-.sync-upload-btn:hover:not(:disabled) { color: var(--amber); }
-.sync-upload-btn:disabled { color: var(--ink-faint); cursor: default; }
+.sync-upload-btn:hover:not(:disabled) {
+  color: var(--amber);
+}
+.sync-upload-btn:disabled {
+  color: var(--ink-faint);
+  cursor: default;
+}
 /* 100cqh puts the icon's 1em box exactly flush with the wrapper's top and
    bottom edge — i.e. its sibling .btn's top/bottom border — instead of a
    fixed px guess that could over- or under-shoot that height. The synced
    state's filled cloud comes from SyncUploadButton passing `filled`. */
-.sync-upload-btn .icon { font-size: 100cqh; }
+.sync-upload-btn .icon {
+  font-size: 100cqh;
+}
 /* Squads have no constraints row, so instead of a fixed ConstraintsRowSpacer
    block pinning the avatars to the bottom (all reserved height sitting above
    them), this region reserves roughly that same total height itself and
@@ -1122,8 +1619,18 @@ button.btn::-moz-focus-inner {
    pill's own ~32px, matching a typical Challenge/Solution card's total
    height at 177px including padding) rather than a measured value — nudge it
    if it doesn't land flush with those cards in the browser. */
-.squad-card-avatars-region { min-height: 109px; display: flex; flex-direction: column; justify-content: center; }
-.squad-card-avatars { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.squad-card-avatars-region {
+  min-height: 109px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.squad-card-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: flex-start;
+}
 .squad-avatar-thumb {
   width: 48px;
   height: 48px;
@@ -1147,10 +1654,26 @@ button.btn::-moz-focus-inner {
   justify-content: center;
   flex-shrink: 0;
 }
-.slot-avatar-icon .ak { font-size: var(--text-28); color: var(--ink-dim); }
-.slot-avatar-icon .icon { font-size: var(--text-28); color: var(--ink-dim); }
-.slot-avatar-icon img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block; }
-.slot-rarity-label { font-size: var(--text-13); line-height: 1; color: var(--amber); }
+.slot-avatar-icon .ak {
+  font-size: var(--text-28);
+  color: var(--ink-dim);
+}
+.slot-avatar-icon .icon {
+  font-size: var(--text-28);
+  color: var(--ink-dim);
+}
+.slot-avatar-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+  display: block;
+}
+.slot-rarity-label {
+  font-size: var(--text-13);
+  line-height: 1;
+  color: var(--amber);
+}
 
 /* Stage selector */
 .stage-dropdown {
@@ -1172,31 +1695,80 @@ button.btn::-moz-focus-inner {
   cursor: pointer;
   font-size: var(--text-13);
 }
-.stage-dropdown li:hover { background: var(--raised); }
-.stage-dd-code { color: var(--amber); font-weight: 600; min-width: 36px; }
-.stage-dd-name { color: var(--ink-dim); }
+.stage-dropdown li:hover {
+  background: var(--raised);
+}
+.stage-dd-code {
+  color: var(--amber);
+  font-weight: 600;
+  min-width: 36px;
+}
+.stage-dd-name {
+  color: var(--ink-dim);
+}
 
 /* Challenge received page container */
-.shared-page { max-width: 900px; margin: 0 auto; }
-.shared-page h2 { margin-bottom: 8px; }
+.shared-page {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.shared-page h2 {
+  margin-bottom: 8px;
+}
 
-.eyebrow { font-family: var(--font-display); font-size: var(--text-11); text-transform: uppercase; letter-spacing: 0.16em; color: var(--ink-faint); margin-bottom: 4px; }
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--text-11);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--ink-faint);
+  margin-bottom: 4px;
+}
 
 /* Detach the info icon from inline text flow entirely — pin it as a corner
    badge instead of trying to vertically align two different-sized glyphs. */
-.eyebrow-with-info { position: relative; display: inline-block; color: var(--ink-dim); }
-.eyebrow-with-info .info-tooltip { position: absolute; top: 0; left: 100%; margin-left: 4px; transform: translateY(-50%); }
+.eyebrow-with-info {
+  position: relative;
+  display: inline-block;
+  color: var(--ink-dim);
+}
+.eyebrow-with-info .info-tooltip {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  margin-left: 4px;
+  transform: translateY(-50%);
+}
 
 /* Same corner-badge treatment for a squad-wide constraint that conflicts with
    others — sits beside the field's label instead of the slot corner. */
-.label-with-info { position: relative; display: inline-block; align-self: flex-start; }
-.label-with-info .info-tooltip { position: absolute; top: 50%; left: 100%; margin-left: 4px; transform: translateY(-50%); }
-.label-warning.info-tooltip { transform: translateY(-60%); }
+.label-with-info {
+  position: relative;
+  display: inline-block;
+  align-self: flex-start;
+}
+.label-with-info .info-tooltip {
+  position: absolute;
+  top: 50%;
+  left: 100%;
+  margin-left: 4px;
+  transform: translateY(-50%);
+}
+.label-warning.info-tooltip {
+  transform: translateY(-60%);
+}
 .label-warning .info-tooltip-trigger,
 .label-warning .info-tooltip-trigger:hover,
-.label-warning .info-tooltip-trigger:focus { color: var(--alert); }
-.label-warning .info-tooltip-trigger { width: calc(var(--text-13) * 1.6); height: calc(var(--text-13) * 1.6); }
-.label-warning .info-tooltip-trigger .icon { font-size: calc(var(--text-13) * 1.6); }
+.label-warning .info-tooltip-trigger:focus {
+  color: var(--alert);
+}
+.label-warning .info-tooltip-trigger {
+  width: calc(var(--text-13) * 1.6);
+  height: calc(var(--text-13) * 1.6);
+}
+.label-warning .info-tooltip-trigger .icon {
+  font-size: calc(var(--text-13) * 1.6);
+}
 
 /* Functional-tier icons (Icon.tsx). The SVG is 1em square, so font-size
    sets its size; flex-shrink keeps it square inside tight flex rows. */
@@ -1210,7 +1782,13 @@ button.btn::-moz-focus-inner {
    closing on blur/mouseleave — see InfoTooltip.tsx. The bubble itself is
    portaled to <body> and positioned fixed in viewport coordinates, since
    several triggers live inside clip-path'd panels that would otherwise clip it. */
-.info-tooltip { position: relative; display: inline-flex; align-items: center; vertical-align: middle; margin-left: 4px; }
+.info-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-left: 4px;
+}
 .info-tooltip-trigger {
   display: flex;
   align-items: center;
@@ -1224,7 +1802,9 @@ button.btn::-moz-focus-inner {
   cursor: pointer;
 }
 .info-tooltip-trigger:hover,
-.info-tooltip-trigger:focus { color: var(--ink); }
+.info-tooltip-trigger:focus {
+  color: var(--ink);
+}
 .info-tooltip-bubble {
   position: fixed;
   z-index: 200;
@@ -1256,25 +1836,52 @@ button.btn::-moz-focus-inner {
   background: var(--edge);
 }
 
-
 /* Slot editor */
-.slot-editor { background: var(--raised); border-radius: 0; padding: 12px; clip-path: var(--chamfer-14); }
-.slot-editor-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.slot-editor-label { font-weight: 600; color: var(--amber); font-size: var(--text-13); }
+.slot-editor {
+  background: var(--raised);
+  border-radius: 0;
+  padding: 12px;
+  clip-path: var(--chamfer-14);
+}
+.slot-editor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.slot-editor-label {
+  font-weight: 600;
+  color: var(--amber);
+  font-size: var(--text-13);
+}
 .slot-editor-remove {
   background: none;
   border: none;
   color: var(--alert);
   border-radius: 0;
-  width: 32px; height: 32px;
+  width: 32px;
+  height: 32px;
   font-size: var(--text-13);
   cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
-.slot-editor-remove .icon { font-size: 28px; }
-.slot-editor-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
-.slot-field { display: flex; flex-direction: column; gap: 4px; }
+.slot-editor-remove .icon {
+  font-size: 28px;
+}
+.slot-editor-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.slot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .slot-field label {
   font-family: var(--font-display);
   text-transform: uppercase;
@@ -1282,12 +1889,29 @@ button.btn::-moz-focus-inner {
   font-size: var(--text-13);
   color: var(--ink-dim);
 }
-.slot-faction-field { margin-top: 4px; }
-.slot-pin-field { margin-top: 4px; }
-.slot-pin-disabled { opacity: 0.45; cursor: not-allowed; }
-.slot-pin-disabled input, .slot-pin-disabled select { cursor: not-allowed; }
-.slot-pin-blocked { font-size: var(--text-13); color: var(--ink-dim); font-weight: 400; margin-left: 4px; }
-.slot-select, .slot-text-input, .slot-number-input {
+.slot-faction-field {
+  margin-top: 4px;
+}
+.slot-pin-field {
+  margin-top: 4px;
+}
+.slot-pin-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.slot-pin-disabled input,
+.slot-pin-disabled select {
+  cursor: not-allowed;
+}
+.slot-pin-blocked {
+  font-size: var(--text-13);
+  color: var(--ink-dim);
+  font-weight: 400;
+  margin-left: 4px;
+}
+.slot-select,
+.slot-text-input,
+.slot-number-input {
   background: var(--void);
   border: 1px solid #3a3a50;
   color: var(--ink);
@@ -1298,19 +1922,38 @@ button.btn::-moz-focus-inner {
   height: 34px;
   box-sizing: border-box;
 }
-.slot-select:disabled, .slot-text-input:disabled, .slot-number-input:disabled { opacity: 0.5; cursor: not-allowed; }
-.slot-select:focus, .slot-text-input:focus, .slot-number-input:focus { outline: none; border-color: var(--amber); }
-.slot-number-input { max-width: 100%; }
+.slot-select:disabled,
+.slot-text-input:disabled,
+.slot-number-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.slot-select:focus,
+.slot-text-input:focus,
+.slot-number-input:focus {
+  outline: none;
+  border-color: var(--amber);
+}
+.slot-number-input {
+  max-width: 100%;
+}
 /* Read-only counterpart to .slot-number-input/.slot-select — same .slot-field
    label-above-value pairing, but plain text instead of a boxed control: a
    bordered input-look would imply the solver could edit a challenge's
    constraints, which they can't. */
-.slot-value-text { color: var(--ink); font-size: var(--text-13); line-height: 1.4; }
-.slot-operator-search { position: relative; }
+.slot-value-text {
+  color: var(--ink);
+  font-size: var(--text-13);
+  line-height: 1.4;
+}
+.slot-operator-search {
+  position: relative;
+}
 .slot-operator-dropdown {
   position: absolute;
   top: calc(100% + 2px);
-  left: 0; right: 0;
+  left: 0;
+  right: 0;
   background: var(--panel);
   border: 1px solid var(--raised);
   border-radius: 0;
@@ -1320,13 +1963,46 @@ button.btn::-moz-focus-inner {
   max-height: 200px;
   overflow-y: auto;
 }
-.slot-operator-dropdown li { padding: 4px 8px; cursor: pointer; font-size: var(--text-13); display: flex; align-items: baseline; gap: 4px; }
-.slot-operator-dropdown li:hover { background: var(--raised); }
-.slot-dd-class { color: var(--ink-dim); font-size: var(--text-13); }
-.slot-dd-rarity { color: var(--amber); font-size: var(--text-13); margin-left: 4px; }
-.pinned-op-display { display: flex; align-items: center; gap: 8px; background: var(--void); border-radius: 0; padding: 4px 8px; }
-.pinned-op-avatar { width: 32px; height: 32px; border-radius: 0; object-fit: cover; flex-shrink: 0; }
-.pinned-op-name { flex: 1; font-size: var(--text-13); font-weight: 600; }
+.slot-operator-dropdown li {
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: var(--text-13);
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+.slot-operator-dropdown li:hover {
+  background: var(--raised);
+}
+.slot-dd-class {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+}
+.slot-dd-rarity {
+  color: var(--amber);
+  font-size: var(--text-13);
+  margin-left: 4px;
+}
+.pinned-op-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--void);
+  border-radius: 0;
+  padding: 4px 8px;
+}
+.pinned-op-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 0;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.pinned-op-name {
+  flex: 1;
+  font-size: var(--text-13);
+  font-weight: 600;
+}
 
 /* Branch icon font (tohmatosauce/ak-branch-icons) */
 .constraint-icon {
@@ -1338,12 +2014,23 @@ button.btn::-moz-focus-inner {
   background: var(--void);
   border-radius: 0;
 }
-.constraint-icon .ak { font-size: var(--text-28); color: var(--ink-dim); }
-.constraint-icon .icon { font-size: var(--text-28); color: var(--ink-dim); }
+.constraint-icon .ak {
+  font-size: var(--text-28);
+  color: var(--ink-dim);
+}
+.constraint-icon .icon {
+  font-size: var(--text-28);
+  color: var(--ink-dim);
+}
 
 /* Challenge builder (visual picker layout) */
-.challenge-builder-hint { color: var(--ink-dim); font-size: var(--text-13); padding: 16px 0; }
-.challenge-constraints-inputs, .challenge-constraints-readout {
+.challenge-builder-hint {
+  color: var(--ink-dim);
+  font-size: var(--text-13);
+  padding: 16px 0;
+}
+.challenge-constraints-inputs,
+.challenge-constraints-readout {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -1351,14 +2038,19 @@ button.btn::-moz-focus-inner {
   padding-top: 12px;
   border-top: 1px solid var(--raised);
 }
-.challenge-constraint-row { display: flex; gap: 8px; }
-.challenge-constraint-row .slot-field { flex: 1; }
-.challenge-constraints-inputs input[type="number"]::-webkit-inner-spin-button,
-.challenge-constraints-inputs input[type="number"]::-webkit-outer-spin-button {
+.challenge-constraint-row {
+  display: flex;
+  gap: 8px;
+}
+.challenge-constraint-row .slot-field {
+  flex: 1;
+}
+.challenge-constraints-inputs input[type='number']::-webkit-inner-spin-button,
+.challenge-constraints-inputs input[type='number']::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
-.challenge-constraints-inputs input[type="number"] {
+.challenge-constraints-inputs input[type='number'] {
   appearance: textfield;
   -moz-appearance: textfield;
 }
@@ -1380,7 +2072,10 @@ button.btn::-moz-focus-inner {
   padding: 0;
   line-height: 1;
 }
-.slot-edit-rarity:hover { color: var(--ink); border-color: var(--amber); }
+.slot-edit-rarity:hover {
+  color: var(--ink);
+  border-color: var(--amber);
+}
 
 /* Modal (components/Modal.tsx) */
 .modal-overlay {
@@ -1420,14 +2115,32 @@ button.btn::-moz-focus-inner {
   margin-bottom: 16px;
   flex-shrink: 0;
 }
-.modal-header h3 { margin: 0; font-size: var(--text-16); }
+.modal-header h3 {
+  margin: 0;
+  font-size: var(--text-16);
+}
 /* Scrolls on its own so the close button stays in view. The 4px of padding
    leaves room for a focus ring, which scrolling would otherwise cut off. */
-.modal-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow-y: auto; padding: 4px; margin: -4px; }
-.modal-body > * { flex-shrink: 0; }
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+}
+.modal-body > * {
+  flex-shrink: 0;
+}
 
 /* Credits modal */
-.credits-list { max-width: 480px; display: flex; flex-direction: column; gap: 16px; }
+.credits-list {
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .credits-list dt {
   margin-bottom: 4px;
   color: var(--ink-dim);
@@ -1436,12 +2149,22 @@ button.btn::-moz-focus-inner {
   text-transform: uppercase;
   letter-spacing: 0.14em;
 }
-.credits-list dd { font-size: var(--text-13); line-height: 1.6; overflow-wrap: anywhere; }
-.credits-list a { color: var(--ink); }
-.credits-list a:hover { text-decoration-color: var(--amber); }
+.credits-list dd {
+  font-size: var(--text-13);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.credits-list a {
+  color: var(--ink);
+}
+.credits-list a:hover {
+  text-decoration-color: var(--amber);
+}
 /* Touch screens: ::before extends each link's tap area to 44px tall. */
 @media (pointer: coarse) {
-  .credits-list a { position: relative; }
+  .credits-list a {
+    position: relative;
+  }
   .credits-list a::before {
     content: '';
     position: absolute;
@@ -1450,7 +2173,12 @@ button.btn::-moz-focus-inner {
 }
 
 /* Challenge received page */
-.challenge-constraints-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.challenge-constraints-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
 .challenge-constraint-pill {
   background: var(--raised);
   color: var(--ink);
@@ -1458,7 +2186,10 @@ button.btn::-moz-focus-inner {
   padding: 4px 12px;
   font-size: var(--text-13);
 }
-.challenge-constraint-pill.over-limit { background: var(--alert); color: var(--ink); }
+.challenge-constraint-pill.over-limit {
+  background: var(--alert);
+  color: var(--ink);
+}
 .squad-name-input {
   flex: 1;
   min-width: 140px;
@@ -1469,15 +2200,25 @@ button.btn::-moz-focus-inner {
   border-radius: 0;
   font-size: var(--text-13);
 }
-.squad-name-input:focus { outline: none; border-color: var(--amber); }
+.squad-name-input:focus {
+  outline: none;
+  border-color: var(--amber);
+}
 @media (max-width: 768px) {
   /* stretch, not the desktop flex-start: in a column, flex-start would size
      each panel to its content's width instead of the full row. */
-  .builder-top { flex-direction: column; align-items: stretch; }
-  .stage-panel { width: 100%; }
+  .builder-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .stage-panel {
+    width: 100%;
+  }
   /* Stacked, the empty 16:9 map box is just a tall blank block above the
      search; it appears once a stage is picked. */
-  .stage-display-empty { display: none; }
+  .stage-display-empty {
+    display: none;
+  }
 }
 
 /* Builders below 768px (shared by all three builders). */
@@ -1485,8 +2226,12 @@ button.btn::-moz-focus-inner {
   /* Compact squad slots, still 6 across down to 601px (4 below that):
      names cap at two lines; class, stars and corner badges shrink to fit a
      64–100px slot without the 6-star rating wrapping. */
-  .squad-grid { gap: 8px; }
-  .squad-grid .operator-card { padding: 4px; }
+  .squad-grid {
+    gap: 8px;
+  }
+  .squad-grid .operator-card {
+    padding: 4px;
+  }
   .squad-grid .operator-name {
     font-size: var(--text-11);
     height: 2.4em;
@@ -1503,34 +2248,66 @@ button.btn::-moz-focus-inner {
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .squad-grid .operator-rarity .icon { font-size: 11px; }
-  .squad-grid .operator-rarity .icon + .icon { margin-left: -3px; }
+  .squad-grid .operator-rarity .icon {
+    font-size: 11px;
+  }
+  .squad-grid .operator-rarity .icon + .icon {
+    margin-left: -3px;
+  }
   .squad-grid .slot-remove,
   .squad-grid .slot-warning.info-tooltip,
-  .squad-grid .slot-warning .info-tooltip-trigger { width: 24px; height: 24px; }
-  .squad-grid .slot-remove { top: 2px; right: 2px; }
+  .squad-grid .slot-warning .info-tooltip-trigger {
+    width: 24px;
+    height: 24px;
+  }
+  .squad-grid .slot-remove {
+    top: 2px;
+    right: 2px;
+  }
   .squad-grid .slot-remove.slot-locked,
-  .squad-grid .slot-warning.info-tooltip { top: 2px; left: 2px; }
+  .squad-grid .slot-warning.info-tooltip {
+    top: 2px;
+    left: 2px;
+  }
   .squad-grid .slot-remove .icon,
-  .squad-grid .slot-warning .info-tooltip-trigger .icon { font-size: var(--text-20); }
+  .squad-grid .slot-warning .info-tooltip-trigger .icon {
+    font-size: var(--text-20);
+  }
 }
 
 /* Builders on phones (Squad Builder, Challenge Builder, Solution editor all
    share these classes). */
 @media (max-width: 600px) {
   /* Header: title on its own row, then Save / Copy Link sharing a row. */
-  .squad-header { flex-wrap: wrap; gap: 8px; }
-  .squad-header > :first-child { flex: 1 1 100%; }
-  .squad-action-btns { flex: 1 1 100%; }
-  .squad-action-btns .btn { flex: 1 1 0; min-width: 0; }
+  .squad-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .squad-header > :first-child {
+    flex: 1 1 100%;
+  }
+  .squad-action-btns {
+    flex: 1 1 100%;
+  }
+  .squad-action-btns .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
 
   /* Squad slots: 4 across so all 12 fit in three short rows (the compact
      slot styling itself starts at 768px, above). */
-  .squad-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .squad-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 
   /* Operator picker: 3 across instead of 2, names capped at two lines. */
-  .operator-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .operator-grid .operator-card { padding: 4px; }
+  .operator-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .operator-grid .operator-card {
+    padding: 4px;
+  }
   .operator-grid .operator-name {
     height: 2.4em;
     display: -webkit-box;
@@ -1542,24 +2319,49 @@ button.btn::-moz-focus-inner {
   /* The Squad Builder hides every card's class, so its reserved (invisible)
      class row is just a blank gap here. The other builders show the class on
      some cards, so they keep the row for alignment across a grid row. */
-  .squad-builder-page .operator-class-hidden { display: none; }
+  .squad-builder-page .operator-class-hidden {
+    display: none;
+  }
 
   /* Filters: search on its own row, the dropdowns in an even 2-column grid
      instead of wrapping to whatever width each happens to need. */
-  .operator-filter { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .operator-filter .filter-search-wrap { grid-column: 1 / -1; min-width: 0; }
-  .operator-filter .filter-select { width: 100%; min-width: 0; }
-  .operator-filter .slide-toggle { grid-column: 1 / -1; }
+  .operator-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .operator-filter .filter-search-wrap {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .operator-filter .filter-select {
+    width: 100%;
+    min-width: 0;
+  }
+  .operator-filter .slide-toggle {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Builders on touch screens: the 44px touch-target minimum. Icon buttons
    keep their look; an invisible ::before extends their tappable area. */
 @media (pointer: coarse) {
-  .filter-search, .filter-select { height: 44px; }
-  .stage-search-input { min-height: 44px; }
+  .filter-search,
+  .filter-select {
+    height: 44px;
+  }
+  .stage-search-input {
+    min-height: 44px;
+  }
   /* The clear button fills the input's full height at its right edge. */
-  .filter-search-clear { right: 0; width: 44px; height: 44px; }
-  .filter-search, .stage-search-input { padding-right: 44px; }
+  .filter-search-clear {
+    right: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .filter-search,
+  .stage-search-input {
+    padding-right: 44px;
+  }
   button.slot-remove::before {
     content: '';
     position: absolute;
@@ -1567,7 +2369,9 @@ button.btn::-moz-focus-inner {
   }
   /* Corner badges inside a squad slot keep their own size, since a larger
      area would swallow taps meant for the (clickable) slot itself. */
-  .info-tooltip:not(.slot-warning):not(.slot-locked) .info-tooltip-trigger { position: relative; }
+  .info-tooltip:not(.slot-warning):not(.slot-locked) .info-tooltip-trigger {
+    position: relative;
+  }
   .info-tooltip:not(.slot-warning):not(.slot-locked) .info-tooltip-trigger::before {
     content: '';
     position: absolute;
@@ -1576,19 +2380,29 @@ button.btn::-moz-focus-inner {
 }
 /* Compact slots start at 768px (see above), where the remove X is 24px. */
 @media (pointer: coarse) and (max-width: 768px) {
-  .squad-grid button.slot-remove::before { inset: -10px; }
+  .squad-grid button.slot-remove::before {
+    inset: -10px;
+  }
 }
 /* Challenge Builder controls on touch screens. The rarity pencil and the
    rarity popup's close X keep their look; ::before extends the tap area. */
 @media (pointer: coarse) {
-  .slot-select, .slot-text-input, .slot-number-input { min-height: 44px; }
-  .slide-toggle { min-height: 44px; }
+  .slot-select,
+  .slot-text-input,
+  .slot-number-input {
+    min-height: 44px;
+  }
+  .slide-toggle {
+    min-height: 44px;
+  }
   .slot-edit-rarity::before {
     content: '';
     position: absolute;
     inset: -14px -13px;
   }
-  .slot-editor-remove { position: relative; }
+  .slot-editor-remove {
+    position: relative;
+  }
   .slot-editor-remove::before {
     content: '';
     position: absolute;
@@ -1599,7 +2413,9 @@ button.btn::-moz-focus-inner {
 /* SquadStrip (phones only): pinned to the top of the scroll area while the
    operator picker scrolls beneath it. Sticky within .operator-panel, so it
    lets go once the picker itself scrolls out of view. */
-.squad-strip { display: none; }
+.squad-strip {
+  display: none;
+}
 @media (max-width: 600px) {
   .squad-strip {
     position: sticky;
@@ -1635,20 +2451,46 @@ button.btn::-moz-focus-inner {
     font-size: var(--text-11);
     color: var(--ink-dim);
   }
-  .squad-strip-slot img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .squad-strip-count { font-size: var(--text-13); }
-  .squad-strip-slot .ak { font-size: var(--text-16); }
+  .squad-strip-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .squad-strip-count {
+    font-size: var(--text-13);
+  }
+  .squad-strip-slot .ak {
+    font-size: var(--text-16);
+  }
   /* Beyond the team size, matching the grid's dimmed Disabled slots. */
-  .squad-strip-slot-disabled { opacity: 0.25; }
+  .squad-strip-slot-disabled {
+    opacity: 0.25;
+  }
   /* The slot the next pick will fill or replace. Drawn inward so it can't
      overlap the neighbouring cells across the 2px gap. */
-  .squad-strip-slot-active { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .squad-strip-slot-active {
+    outline: 2px solid var(--amber);
+    outline-offset: -2px;
+  }
 }
 
 /* ── Color & style reference (Dev Seed page) ─────────────────────────────── */
-.color-ref-page { margin-top: 64px; display: flex; flex-direction: column; gap: 40px; }
-.color-ref-section-title { margin-bottom: 16px; }
-.color-ref-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.color-ref-page {
+  margin-top: 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+.color-ref-section-title {
+  margin-bottom: 16px;
+}
+.color-ref-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
 .color-ref-card {
   display: flex;
   gap: 12px;
@@ -1659,15 +2501,67 @@ button.btn::-moz-focus-inner {
   flex: 1 1 300px;
   max-width: 380px;
 }
-.color-ref-swatch-slot { display: flex; align-items: center; justify-content: center; flex-shrink: 0; min-width: 40px; }
-.color-ref-card-wide { max-width: 640px; flex-basis: 640px; }
-.color-ref-swatch { width: 40px; height: 40px; border: 1px solid var(--edge); }
-.color-ref-border-demo { width: 40px; height: 40px; background: var(--void); }
-.color-ref-meta { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.color-ref-token { font-family: var(--font-data); font-size: var(--text-13); color: var(--ink); }
-.color-ref-hex { font-family: var(--font-data); font-size: var(--text-11); color: var(--ink-faint); }
-.color-ref-usage { font-family: var(--font-body); font-size: var(--text-13); color: var(--ink-dim); line-height: 1.6; }
-.color-ref-rarity-strip { display: flex; gap: 8px; }
-.color-ref-rarity-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.color-ref-rarity-label { font-family: var(--font-data); font-size: var(--text-11); color: var(--ink-faint); }
-.color-ref-type-sample { background: var(--panel); border: 1px solid var(--hairline); padding: 16px 24px; max-width: 480px; }
+.color-ref-swatch-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 40px;
+}
+.color-ref-card-wide {
+  max-width: 640px;
+  flex-basis: 640px;
+}
+.color-ref-swatch {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--edge);
+}
+.color-ref-border-demo {
+  width: 40px;
+  height: 40px;
+  background: var(--void);
+}
+.color-ref-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.color-ref-token {
+  font-family: var(--font-data);
+  font-size: var(--text-13);
+  color: var(--ink);
+}
+.color-ref-hex {
+  font-family: var(--font-data);
+  font-size: var(--text-11);
+  color: var(--ink-faint);
+}
+.color-ref-usage {
+  font-family: var(--font-body);
+  font-size: var(--text-13);
+  color: var(--ink-dim);
+  line-height: 1.6;
+}
+.color-ref-rarity-strip {
+  display: flex;
+  gap: 8px;
+}
+.color-ref-rarity-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.color-ref-rarity-label {
+  font-family: var(--font-data);
+  font-size: var(--text-11);
+  color: var(--ink-faint);
+}
+.color-ref-type-sample {
+  background: var(--panel);
+  border: 1px solid var(--hairline);
+  padding: 16px 24px;
+  max-width: 480px;
+}

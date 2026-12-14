@@ -129,7 +129,7 @@ async function main() {
       operators.map((op) => ({
         updateOne: { filter: { gameId: op.gameId }, update: { $set: op }, upsert: true },
       })),
-      { ordered: false }
+      { ordered: false },
     );
     console.log(describeUpsert('Operators', result));
   } finally {

@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { squads as squadsApi } from '../api';
 import {
-  getLocalSquads, deleteLocalSquad, markSquadSynced, isSquadSynced, buildShareUrl,
+  getLocalSquads,
+  deleteLocalSquad,
+  markSquadSynced,
+  isSquadSynced,
+  buildShareUrl,
   type LocalSquad,
 } from '../lib/localSquads';
 import { mergeSquadsFromAccount } from '../lib/squadSync';
@@ -10,7 +14,8 @@ import { useAuth } from '../context/AuthContext';
 import SyncUploadButton from '../components/SyncUploadButton';
 import { copyText } from '../lib/clipboard';
 
-const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
+const AVATAR_BASE =
+  'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 export default function MySquadsPage() {
   const { user } = useAuth();
@@ -26,7 +31,9 @@ export default function MySquadsPage() {
       // newer than (or absent from) this device — never overwrites a fresher
       // local edit, so there's nothing here that needs a status message or a
       // manual trigger.
-      mergeSquadsFromAccount().then(setSquads).catch(() => {});
+      mergeSquadsFromAccount()
+        .then(setSquads)
+        .catch(() => {});
     }
   }, [user]);
 
@@ -58,7 +65,11 @@ export default function MySquadsPage() {
     } catch {
       // Leave the squad marked unsynced so the upload button stays available to retry.
     } finally {
-      setUploading((prev) => { const next = new Set(prev); next.delete(squad.id); return next; });
+      setUploading((prev) => {
+        const next = new Set(prev);
+        next.delete(squad.id);
+        return next;
+      });
     }
   };
 
@@ -78,7 +89,9 @@ export default function MySquadsPage() {
             <div key={squad.id} className="squad-card">
               <div className="squad-card-top">
                 <div className="squad-card-meta">
-                  <strong className="squad-card-name" title={squad.name}>{squad.name}</strong>
+                  <strong className="squad-card-name" title={squad.name}>
+                    {squad.name}
+                  </strong>
                   {squad.stage && <span className="squad-stage">{squad.stage}</span>}
                 </div>
                 <div className="squad-row-actions">
@@ -101,7 +114,9 @@ export default function MySquadsPage() {
                     onClick={() => handleCopy(squad)}
                     onBlur={() => setCopied(null)}
                   >
-                    <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
+                    <span className="btn-stable-ghost" aria-hidden="true">
+                      Copy Link
+                    </span>
                     <span>{copied === squad.id ? 'Copied!' : 'Copy Link'}</span>
                   </button>
                   <button className="btn btn-danger" onClick={() => handleDelete(squad)}>
@@ -118,9 +133,13 @@ export default function MySquadsPage() {
                           src={`${AVATAR_BASE}/${gameId}.png`}
                           alt={gameId}
                           className="squad-avatar-thumb"
-                          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                          onError={(e) => {
+                            (e.currentTarget as HTMLImageElement).style.display = 'none';
+                          }}
                         />
-                        <span className="slot-rarity-label" style={{ visibility: 'hidden' }}>6*</span>
+                        <span className="slot-rarity-label" style={{ visibility: 'hidden' }}>
+                          6*
+                        </span>
                       </div>
                     ))
                   ) : (

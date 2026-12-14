@@ -16,7 +16,7 @@ export default function NotFoundPage() {
         <h2>Page Not Found</h2>
         <p>Nothing exists at {pathname}. Check the link for typos.</p>
         <p>
-          Start over from{' '}<Link to="/">Home</Link>{' '}or the{' '}<Link to="/builder">Squad Builder</Link>.
+          Start over from <Link to="/">Home</Link> or the <Link to="/builder">Squad Builder</Link>.
         </p>
       </div>
     </div>

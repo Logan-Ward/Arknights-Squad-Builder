@@ -19,7 +19,11 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Stage | null>(null);
   const [mapImgFailed, setMapImgFailed] = useState(false);
-  const [dropdownPos, setDropdownPos] = useState<{ top: number; left: number; width: number } | null>(null);
+  const [dropdownPos, setDropdownPos] = useState<{
+    top: number;
+    left: number;
+    width: number;
+  } | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLUListElement>(null);
@@ -88,14 +92,15 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
     return -1;
   };
 
-  const filtered = open && query
-    ? allStages
-        .map((s) => ({ stage: s, rank: matchRank(s, query.toLowerCase()) }))
-        .filter(({ rank }) => rank !== -1)
-        .sort((a, b) => a.rank - b.rank)
-        .slice(0, 20)
-        .map(({ stage }) => stage)
-    : [];
+  const filtered =
+    open && query
+      ? allStages
+          .map((s) => ({ stage: s, rank: matchRank(s, query.toLowerCase()) }))
+          .filter(({ rank }) => rank !== -1)
+          .sort((a, b) => a.rank - b.rank)
+          .slice(0, 20)
+          .map(({ stage }) => stage)
+      : [];
 
   const handleSelect = (stage: Stage) => {
     setSelected(stage);
@@ -128,7 +133,9 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
           <div className="stage-display-info">
             <span className="stage-display-code data-value">{selected.code}</span>
             <span className="stage-display-name">{selected.name}</span>
-            <span className="stage-display-meta"><span className="data-value">{selected.apCost}</span> Sanity</span>
+            <span className="stage-display-meta">
+              <span className="data-value">{selected.apCost}</span> Sanity
+            </span>
           </div>
         )}
         {selected && !readOnly && (
@@ -144,13 +151,16 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
             className="stage-search-input"
             placeholder={allStages.length ? 'Search stages (e.g. 1-7)…' : 'Loading stages…'}
             value={query}
-            onChange={(e) => { setQuery(e.target.value); setOpen(true); }}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setOpen(true);
+            }}
             onFocus={() => setOpen(true)}
             onKeyDown={(e) => {
               if (e.key !== 'Enter') return;
               const q = query.trim().toLowerCase();
               const match = allStages.find(
-                (s) => s.code.toLowerCase() === q || s.name.toLowerCase() === q
+                (s) => s.code.toLowerCase() === q || s.name.toLowerCase() === q,
               );
               if (match) handleSelect(match);
             }}
@@ -158,27 +168,33 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
           />
           <button
             className="filter-search-clear"
-            onClick={() => { setQuery(''); setOpen(false); }}
+            onClick={() => {
+              setQuery('');
+              setOpen(false);
+            }}
             disabled={!query}
             aria-label="Clear search"
           >
             <Icon name="close" />
           </button>
-          {open && filtered.length > 0 && dropdownPos && createPortal(
-            <ul
-              ref={dropdownRef}
-              className="stage-dropdown"
-              style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
-            >
-              {filtered.map((s) => (
-                <li key={s.code} onMouseDown={() => handleSelect(s)}>
-                  <span className="stage-dd-code data-value">{s.code}</span>
-                  <span className="stage-dd-name">{s.name}</span>
-                </li>
-              ))}
-            </ul>,
-            document.body
-          )}
+          {open &&
+            filtered.length > 0 &&
+            dropdownPos &&
+            createPortal(
+              <ul
+                ref={dropdownRef}
+                className="stage-dropdown"
+                style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
+              >
+                {filtered.map((s) => (
+                  <li key={s.code} onMouseDown={() => handleSelect(s)}>
+                    <span className="stage-dd-code data-value">{s.code}</span>
+                    <span className="stage-dd-name">{s.name}</span>
+                  </li>
+                ))}
+              </ul>,
+              document.body,
+            )}
         </div>
       )}
     </div>

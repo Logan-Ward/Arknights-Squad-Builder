@@ -38,7 +38,12 @@ interface Props {
  */
 export default function SquadStrip({ cells, count, label, activeIndex, onClick }: Props) {
   return (
-    <button type="button" className="squad-strip" onClick={onClick} aria-label={`${label}. Go to squad`}>
+    <button
+      type="button"
+      className="squad-strip"
+      onClick={onClick}
+      aria-label={`${label}. Go to squad`}
+    >
       <span className="squad-strip-slots" aria-hidden="true">
         {cells.map((cell, i) => (
           <span
@@ -47,13 +52,17 @@ export default function SquadStrip({ cells, count, label, activeIndex, onClick }
               'squad-strip-slot',
               cell.disabled ? 'squad-strip-slot-disabled' : '',
               activeIndex === i ? 'squad-strip-slot-active' : '',
-            ].filter(Boolean).join(' ')}
+            ]
+              .filter(Boolean)
+              .join(' ')}
           >
             {cell.content}
           </span>
         ))}
       </span>
-      <span className="squad-strip-count data-value" aria-hidden="true">{count}</span>
+      <span className="squad-strip-count data-value" aria-hidden="true">
+        {count}
+      </span>
     </button>
   );
 }

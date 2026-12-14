@@ -29,11 +29,17 @@ export default function InfoTooltip({ label, icon = 'info', className }: Props) 
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
         onFocus={() => setFocused(true)}
-        onBlur={() => { setFocused(false); setLocked(false); }}
+        onBlur={() => {
+          setFocused(false);
+          setLocked(false);
+        }}
         // A trigger often sits inside a clickable card (a slot's warning icon,
         // the pinned lock badge) — locking the tooltip open is this button's
         // own action and shouldn't also fire the card's onClick underneath it.
-        onClick={(e) => { e.stopPropagation(); setLocked((l) => !l); }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setLocked((l) => !l);
+        }}
       >
         <Icon name={icon} />
       </button>

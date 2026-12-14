@@ -51,7 +51,13 @@ export default function Modal({ title, onClose, children }: Props) {
       >
         <div className="modal-header">
           <h3 id={titleId}>{title}</h3>
-          <button type="button" ref={closeRef} className="slot-editor-remove" onClick={onClose} aria-label="Close">
+          <button
+            type="button"
+            ref={closeRef}
+            className="slot-editor-remove"
+            onClick={onClose}
+            aria-label="Close"
+          >
             <Icon name="dangerous" />
           </button>
         </div>

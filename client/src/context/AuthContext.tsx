@@ -17,7 +17,12 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   login: (username: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
-  register: (username: string, email: string, password: string, sessionDuration: SessionDuration) => Promise<void>;
+  register: (
+    username: string,
+    email: string,
+    password: string,
+    sessionDuration: SessionDuration,
+  ) => Promise<void>;
   logout: () => void;
   loading: boolean;
 }
@@ -34,7 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    auth.me()
+    auth
+      .me()
       .then((u) => {
         setUser(u);
         mergeAllFromAccount();
@@ -54,7 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mergeAllFromAccount();
   };
 
-  const register = async (username: string, email: string, password: string, sessionDuration: SessionDuration) => {
+  const register = async (
+    username: string,
+    email: string,
+    password: string,
+    sessionDuration: SessionDuration,
+  ) => {
     const data = await auth.register(username, email, password, sessionDuration);
     localStorage.setItem('token', data.token);
     setToken(data.token);

@@ -1,12 +1,5 @@
 export type OperatorClass =
-  | 'Vanguard'
-  | 'Guard'
-  | 'Defender'
-  | 'Sniper'
-  | 'Caster'
-  | 'Medic'
-  | 'Supporter'
-  | 'Specialist';
+  'Vanguard' | 'Guard' | 'Defender' | 'Sniper' | 'Caster' | 'Medic' | 'Supporter' | 'Specialist';
 
 export interface Operator {
   _id: string;

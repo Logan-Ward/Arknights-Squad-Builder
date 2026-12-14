@@ -12,7 +12,11 @@ export interface RecoveryEmailInput {
   validMinutes: number;
 }
 
-export function recoveryEmail(input: RecoveryEmailInput): { subject: string; text: string; html: string } {
+export function recoveryEmail(input: RecoveryEmailInput): {
+  subject: string;
+  text: string;
+  html: string;
+} {
   return {
     subject: 'Arknights Squad Builder account recovery',
     text: recoveryText(input),
@@ -39,8 +43,11 @@ function recoveryText({ username, resetUrl, validMinutes }: RecoveryEmailInput):
 // recolored. Styles are inline and layout is tables, since many clients drop
 // stylesheets; each font falls back to a system face.
 const C = {
-  panel: '#FFFFFF', subtle: '#F4F4F5', border: '#DCDCE0',
-  ink: '#1C1C1F', inkDim: '#5C5C64',
+  panel: '#FFFFFF',
+  subtle: '#F4F4F5',
+  border: '#DCDCE0',
+  ink: '#1C1C1F',
+  inkDim: '#5C5C64',
 };
 const DISPLAY = "'Chakra Petch', 'Segoe UI', Arial, sans-serif";
 const BODY = "'Inter', 'Segoe UI', Arial, sans-serif";

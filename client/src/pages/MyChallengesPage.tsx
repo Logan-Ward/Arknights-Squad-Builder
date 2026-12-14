@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { challenges as challengesApi, factions as factionsApi } from '../api';
 import {
-  getLocalChallenges, deleteLocalChallenge, markChallengeSynced, isChallengeSynced, buildChallengeUrl,
+  getLocalChallenges,
+  deleteLocalChallenge,
+  markChallengeSynced,
+  isChallengeSynced,
+  buildChallengeUrl,
   type LocalChallenge,
 } from '../lib/localSquads';
 import { mergeChallengesFromAccount } from '../lib/challengeSync';
@@ -23,11 +27,14 @@ export default function MyChallengesPage() {
     setChallenges(getLocalChallenges());
     if (user) {
       // Silent background pull — see MySquadsPage's identical effect.
-      mergeChallengesFromAccount().then(setChallenges).catch(() => {});
+      mergeChallengesFromAccount()
+        .then(setChallenges)
+        .catch(() => {});
     }
-    factionsApi.list().then((list) =>
-      setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name])))
-    ).catch(() => {});
+    factionsApi
+      .list()
+      .then((list) => setFactionNames(Object.fromEntries(list.map((f) => [f.id, f.name]))))
+      .catch(() => {});
   }, [user]);
 
   const handleDelete = (challenge: LocalChallenge) => {
@@ -57,7 +64,11 @@ export default function MyChallengesPage() {
     } catch {
       // Leave the challenge marked unsynced so the upload button stays available to retry.
     } finally {
-      setUploading((prev) => { const next = new Set(prev); next.delete(challenge.id); return next; });
+      setUploading((prev) => {
+        const next = new Set(prev);
+        next.delete(challenge.id);
+        return next;
+      });
     }
   };
 
@@ -85,7 +96,9 @@ export default function MyChallengesPage() {
               <div key={c.id} className="squad-card">
                 <div className="squad-card-top">
                   <div className="squad-card-meta">
-                    <strong className="squad-card-name" title={c.name}>{c.name}</strong>
+                    <strong className="squad-card-name" title={c.name}>
+                      {c.name}
+                    </strong>
                     {c.stage && <span className="squad-stage">{c.stage}</span>}
                   </div>
                   <div className="squad-row-actions">
@@ -97,20 +110,31 @@ export default function MyChallengesPage() {
                         onUpload={() => handleUpload(c)}
                       />
                     )}
-                    <Link to={`/challenge/${c.id}`} className="btn btn-secondary">Solve</Link>
-                    <Link to={`/challenge/create?edit=${c.id}`} className="btn btn-secondary">Edit</Link>
+                    <Link to={`/challenge/${c.id}`} className="btn btn-secondary">
+                      Solve
+                    </Link>
+                    <Link to={`/challenge/create?edit=${c.id}`} className="btn btn-secondary">
+                      Edit
+                    </Link>
                     <button
                       className="btn btn-secondary btn-stable"
                       onClick={() => handleCopy(c)}
                       onBlur={() => setCopied(null)}
                     >
-                      <span className="btn-stable-ghost" aria-hidden="true">Copy Link</span>
+                      <span className="btn-stable-ghost" aria-hidden="true">
+                        Copy Link
+                      </span>
                       <span>{copied === c.id ? 'Copied!' : 'Copy Link'}</span>
                     </button>
-                    <button className="btn btn-danger" onClick={() => handleDelete(c)}>Delete</button>
+                    <button className="btn btn-danger" onClick={() => handleDelete(c)}>
+                      Delete
+                    </button>
                   </div>
                 </div>
-                <ChallengeConstraintsPills constraints={c.constraints} factionNames={factionNames} />
+                <ChallengeConstraintsPills
+                  constraints={c.constraints}
+                  factionNames={factionNames}
+                />
 
                 <div className="squad-card-avatars">
                   {totalSlots > 0 ? (

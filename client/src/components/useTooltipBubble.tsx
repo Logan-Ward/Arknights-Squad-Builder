@@ -29,7 +29,10 @@ export function useTooltipBubble<T extends HTMLElement>(label: string, visible: 
       const rect = triggerRef.current?.getBoundingClientRect();
       if (!rect) return;
       const above = window.innerHeight - rect.bottom < 120 && rect.top > 120;
-      const left = Math.min(Math.max(rect.left, BUBBLE_MARGIN), window.innerWidth - BUBBLE_MAX_WIDTH - BUBBLE_MARGIN);
+      const left = Math.min(
+        Math.max(rect.left, BUBBLE_MARGIN),
+        window.innerWidth - BUBBLE_MAX_WIDTH - BUBBLE_MARGIN,
+      );
       const top = above ? rect.top - BUBBLE_GAP : rect.bottom + BUBBLE_GAP;
       setCoords({ top, left, above });
     };
@@ -42,16 +45,23 @@ export function useTooltipBubble<T extends HTMLElement>(label: string, visible: 
     };
   }, [visible]);
 
-  const bubble = visible && coords ? createPortal(
-    <span
-      className="info-tooltip-bubble info-tooltip-bubble-open"
-      style={{ top: coords.top, left: coords.left, transform: coords.above ? 'translateY(-100%)' : undefined }}
-      role="tooltip"
-    >
-      {label}
-    </span>,
-    document.body
-  ) : null;
+  const bubble =
+    visible && coords
+      ? createPortal(
+          <span
+            className="info-tooltip-bubble info-tooltip-bubble-open"
+            style={{
+              top: coords.top,
+              left: coords.left,
+              transform: coords.above ? 'translateY(-100%)' : undefined,
+            }}
+            role="tooltip"
+          >
+            {label}
+          </span>,
+          document.body,
+        )
+      : null;
 
   return { triggerRef: triggerRef as RefObject<T>, bubble };
 }

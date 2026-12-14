@@ -48,7 +48,10 @@ export default function ResetPasswordPage() {
         <p className="eyebrow">Account</p>
         <h2>Set New Password</h2>
         {!token ? (
-          <p>This reset link is missing its token. Open the link from your recovery email again, or request a new one.</p>
+          <p>
+            This reset link is missing its token. Open the link from your recovery email again, or
+            request a new one.
+          </p>
         ) : done ? (
           <p>Password changed, and all devices signed out. Log in with your new password.</p>
         ) : (

@@ -1,15 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  useParams,
-  useLocation,
-  useSearchParams,
-  Link,
-} from 'react-router-dom';
-import {
-  factions as factionsApi,
-  operators as operatorsApi,
-  stages as stagesApi,
-} from '../api';
+import { useParams, useLocation, useSearchParams, Link } from 'react-router-dom';
+import { factions as factionsApi, operators as operatorsApi, stages as stagesApi } from '../api';
 import {
   addLocalSolution,
   updateLocalSolution,
@@ -21,13 +12,7 @@ import {
   decodeChallengeUrl,
   challengeUrlId,
 } from '../lib/localSquads';
-import type {
-  ChallengeContent,
-  ChallengeSlot,
-  Operator,
-  OperatorFilters,
-  Stage,
-} from '../types';
+import type { ChallengeContent, ChallengeSlot, Operator, OperatorFilters, Stage } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
 import OperatorCard from '../components/OperatorCard';
@@ -51,9 +36,7 @@ const MAX_SQUAD_SIZE = 12;
 function slotName(slot: ChallengeSlot): string {
   if (slot.subclass) {
     const subclassName = SUBCLASS_DISPLAY_NAMES[slot.subclass] ?? slot.subclass;
-    return slot.operatorClass
-      ? `${subclassName} ${slot.operatorClass}`
-      : subclassName;
+    return slot.operatorClass ? `${subclassName} ${slot.operatorClass}` : subclassName;
   }
   if (slot.operatorClass) return slot.operatorClass;
   return 'Any Operator';
@@ -67,8 +50,7 @@ function slotRarityText(
   fallbackRarityMode?: 'exact' | 'atMost',
 ): string {
   const rarity = slot.rarity ?? fallbackRarity;
-  const rarityMode =
-    slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
+  const rarityMode = slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
   if (rarity === undefined) return '';
   return rarityMode === 'atMost' ? `≤${rarity}*` : `${rarity}*`;
 }
@@ -89,12 +71,10 @@ function matchesSlot(
   fallbackRarity?: number,
   fallbackRarityMode?: 'exact' | 'atMost',
 ): boolean {
-  if (slot.operatorClass && op.operatorClass !== slot.operatorClass)
-    return false;
+  if (slot.operatorClass && op.operatorClass !== slot.operatorClass) return false;
   if (slot.subclass && op.subclass !== slot.subclass) return false;
   const rarity = slot.rarity ?? fallbackRarity;
-  const rarityMode =
-    slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
+  const rarityMode = slot.rarity !== undefined ? slot.rarityMode : fallbackRarityMode;
   if (rarity !== undefined) {
     if (rarityMode === 'atMost') {
       if (op.rarity > rarity) return false;
@@ -132,9 +112,7 @@ export default function ChallengeReceivedPage() {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
-  const [allFactions, setAllFactions] = useState<
-    { id: string; name: string }[]
-  >([]);
+  const [allFactions, setAllFactions] = useState<{ id: string; name: string }[]>([]);
   const [notFound, setNotFound] = useState(false);
 
   useEffect(() => {
@@ -180,9 +158,7 @@ export default function ChallengeReceivedPage() {
   // rename can come back from the API with those slots cast to `null` — treat
   // them as unconstrained ("Any Operator") slots rather than crashing, and keep them
   // in place so later slots don't shift position.
-  const requiredSlots = (challenge?.constraints.slots ?? []).map(
-    (s) => s ?? {},
-  );
+  const requiredSlots = (challenge?.constraints.slots ?? []).map((s) => s ?? {});
   const globalFaction = challenge?.constraints.faction;
   const globalArtist = challenge?.constraints.artist;
   const globalRarity = challenge?.constraints.teamRarity;
@@ -190,10 +166,7 @@ export default function ChallengeReceivedPage() {
 
   const totalSlots = useMemo(() => {
     if (!challenge) return 0;
-    return Math.max(
-      challenge.constraints.teamSize ?? MAX_SQUAD_SIZE,
-      requiredSlots.length,
-    );
+    return Math.max(challenge.constraints.teamSize ?? MAX_SQUAD_SIZE, requiredSlots.length);
   }, [challenge, requiredSlots]);
 
   // A slot is always selected: the leftmost open slot, or — once the squad is
@@ -202,17 +175,13 @@ export default function ChallengeReceivedPage() {
   const getDefaultActiveSlot = (fillsArr: (string | null)[]): number => {
     const firstEmpty = fillsArr.findIndex((f) => f === null);
     if (firstEmpty >= 0) return firstEmpty;
-    const firstUnpinned = fillsArr.findIndex(
-      (_, i) => !requiredSlots[i]?.requiredGameId,
-    );
+    const firstUnpinned = fillsArr.findIndex((_, i) => !requiredSlots[i]?.requiredGameId);
     return firstUnpinned >= 0 ? firstUnpinned : 0;
   };
 
   useEffect(() => {
     if (!challenge || !allOperators.length || !totalSlots) return;
-    const initial: (string | null)[] = requiredSlots.map(
-      (s) => s.requiredGameId ?? null,
-    );
+    const initial: (string | null)[] = requiredSlots.map((s) => s.requiredGameId ?? null);
     while (initial.length < totalSlots) initial.push(null);
 
     if (state?.editing) {
@@ -233,7 +202,10 @@ export default function ChallengeReceivedPage() {
       // A shared solution link (buildSolutionUrl) opens as a new, unsaved
       // solution — saving adds a copy to the recipient's own solutions.
       const byNum = new Map(allOperators.map((op) => [gameIdToNum(op.gameId), op.gameId]));
-      const shared = searchParams.get('ops')!.split(',').map((n) => byNum.get(Number(n)));
+      const shared = searchParams
+        .get('ops')!
+        .split(',')
+        .map((n) => byNum.get(Number(n)));
       placeOperators(initial, shared.filter(Boolean) as string[]);
       setSquadName(searchParams.get('name') ?? 'My Solution');
     }
@@ -266,8 +238,7 @@ export default function ChallengeReceivedPage() {
   // picked — otherwise swapping a slot's operator for an equally-costed one
   // while already at the limit would look unaffordable when the net change
   // is actually zero.
-  const activeSlotRarity =
-    activeSlot !== null ? (filledOps[activeSlot]?.rarity ?? 0) : 0;
+  const activeSlotRarity = activeSlot !== null ? (filledOps[activeSlot]?.rarity ?? 0) : 0;
   const effectiveStarBudget = starBudget + activeSlotRarity;
 
   // Shared by the squad-grid render and the save validation below, so the two
@@ -283,8 +254,7 @@ export default function ChallengeReceivedPage() {
         const isPinned = !!slot.requiredGameId;
         const displayName = slotName(slot);
         const rarityText = slotRarityText(slot, globalRarity, globalRarityMode);
-        const isConstrained =
-          !isPinned && (displayName !== 'Any Operator' || !!rarityText);
+        const isConstrained = !isPinned && (displayName !== 'Any Operator' || !!rarityText);
         const iconSlug = slotIconSlug(slot);
         return {
           reqSlot,
@@ -331,29 +301,16 @@ export default function ChallengeReceivedPage() {
         }
       }
       if (meta.isPinned) return;
-      if (
-        op &&
-        !matchesSlot(op, meta.reqSlot ?? {}, globalRarity, globalRarityMode)
-      ) {
-        const requirement = slotLabel(
-          meta.reqSlot ?? {},
-          globalRarity,
-          globalRarityMode,
-        );
-        warnings.set(
-          i,
-          `${op.name} doesn't satisfy this slot's ${requirement} requirement.`,
-        );
+      if (op && !matchesSlot(op, meta.reqSlot ?? {}, globalRarity, globalRarityMode)) {
+        const requirement = slotLabel(meta.reqSlot ?? {}, globalRarity, globalRarityMode);
+        warnings.set(i, `${op.name} doesn't satisfy this slot's ${requirement} requirement.`);
       }
     });
     return warnings;
   }, [slotMeta, filledOps, globalRarity, globalRarityMode]);
 
   const artistOptions = useMemo(
-    () =>
-      [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) =>
-        a.localeCompare(b),
-      ),
+    () => [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) => a.localeCompare(b)),
     [allOperators],
   );
 
@@ -372,24 +329,16 @@ export default function ChallengeReceivedPage() {
         : {};
 
     return allOperators.filter((op) => {
-      if (filters.operatorClass && op.operatorClass !== filters.operatorClass)
-        return false;
+      if (filters.operatorClass && op.operatorClass !== filters.operatorClass) return false;
       if (filters.rarity && op.rarity !== filters.rarity) return false;
-      if (filters.faction && !op.factions.includes(filters.faction))
-        return false;
+      if (filters.faction && !op.factions.includes(filters.faction)) return false;
       if (filters.artist && !op.artists.includes(filters.artist)) return false;
       if (filters.search) {
         const q = filters.search.toLowerCase();
-        if (
-          !op.name.toLowerCase().includes(q) &&
-          !op.operatorClass.toLowerCase().includes(q)
-        )
+        if (!op.name.toLowerCase().includes(q) && !op.operatorClass.toLowerCase().includes(q))
           return false;
       }
-      if (
-        activeSlot !== null &&
-        !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode)
-      )
+      if (activeSlot !== null && !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode))
         return false;
       if (fills.includes(op.gameId)) return false;
       if (globalFaction && !op.factions.includes(globalFaction)) return false;
@@ -409,10 +358,7 @@ export default function ChallengeReceivedPage() {
   ]);
 
   const filteredOperators = useMemo(
-    () =>
-      filteredOperatorsBeforeBudget.filter(
-        (op) => effectiveStarBudget >= op.rarity,
-      ),
+    () => filteredOperatorsBeforeBudget.filter((op) => effectiveStarBudget >= op.rarity),
     [filteredOperatorsBeforeBudget, effectiveStarBudget],
   );
 
@@ -434,14 +380,7 @@ export default function ChallengeReceivedPage() {
       return 'No operators match your search filters — clear a filter to see more options.';
     }
     return "No operators satisfy this slot's requirements.";
-  }, [
-    activeSlot,
-    filteredOperators,
-    filteredOperatorsBeforeBudget,
-    filters,
-    usedStars,
-    starLimit,
-  ]);
+  }, [activeSlot, filteredOperators, filteredOperatorsBeforeBudget, filters, usedStars, starLimit]);
 
   // SquadStrip mirrors the grid in miniature: a placed operator's avatar,
   // else the slot's requirement (class/subclass icon or rarity), else empty.
@@ -490,9 +429,7 @@ export default function ChallengeReceivedPage() {
     const existing =
       state?.editing && state.solutionId
         ? getLocalSolutions().find((r) => r.id === state.solutionId)
-        : getLocalSolutions().find(
-            (r) => r.challengeId === challengeId && r.name === squadName,
-          );
+        : getLocalSolutions().find((r) => r.challengeId === challengeId && r.name === squadName);
     const data = {
       challengeId: challengeId!,
       challenge: challenge ?? undefined,
@@ -514,7 +451,9 @@ export default function ChallengeReceivedPage() {
       ? `${window.location.origin}/challenge/view?d=${encodeURIComponent(encodedData)}`
       : buildChallengeUrl(challenge);
     const ops = fills.filter(Boolean) as string[];
-    copyText(buildSolutionUrl(challengeUrl, { name: squadName, operators: ops }), () => setCopied(true));
+    copyText(buildSolutionUrl(challengeUrl, { name: squadName, operators: ops }), () =>
+      setCopied(true),
+    );
   };
 
   if (notFound) {
@@ -542,9 +481,7 @@ export default function ChallengeReceivedPage() {
       <div className="builder-top">
         <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
-            eyebrowText={
-              isEditingExisting ? 'Editing Solution' : 'New Solution'
-            }
+            eyebrowText={isEditingExisting ? 'Editing Solution' : 'New Solution'}
             tooltipLabel={
               isEditingExisting
                 ? 'Saving will overwrite this solution’s existing save.'
@@ -560,9 +497,7 @@ export default function ChallengeReceivedPage() {
             saveLabel={saved ? 'Saved!' : 'Save'}
             saveGhostLabel="Saved!"
             onSave={handleSave}
-            saveDisabled={
-              filledCount === 0 || slotWarnings.size > 0 || starLimitExceeded
-            }
+            saveDisabled={filledCount === 0 || slotWarnings.size > 0 || starLimitExceeded}
             copyLabel={copied ? 'Copied!' : 'Copy Link'}
             copyGhostLabel="Copy Link"
             onCopyLink={handleCopyLink}
@@ -575,13 +510,7 @@ export default function ChallengeReceivedPage() {
                 return <SquadSlot key={i} index={i} disabled />;
               }
 
-              const {
-                isPinned,
-                isConstrained,
-                displayName,
-                rarityText,
-                iconSlug,
-              } = slotMeta[i];
+              const { isPinned, isConstrained, displayName, rarityText, iconSlug } = slotMeta[i];
               const filledOp = filledOps[i];
               const isActive = i === activeSlot;
 
@@ -601,9 +530,7 @@ export default function ChallengeReceivedPage() {
                   onRemove={
                     filledOp && !isPinned
                       ? () => {
-                          setFills((prev) =>
-                            prev.map((f, idx) => (idx === i ? null : f)),
-                          );
+                          setFills((prev) => prev.map((f, idx) => (idx === i ? null : f)));
                           setSaved(false);
                         }
                       : undefined
@@ -625,9 +552,7 @@ export default function ChallengeReceivedPage() {
           <div className="challenge-constraints-readout">
             <div className="challenge-constraint-row">
               <div className="slot-field">
-                <label
-                  className={starLimitExceeded ? 'label-with-info' : undefined}
-                >
+                <label className={starLimitExceeded ? 'label-with-info' : undefined}>
                   Star Total
                   {starLimitExceeded && (
                     <InfoTooltip
@@ -681,9 +606,7 @@ export default function ChallengeReceivedPage() {
             </div>
             <div className="slot-field">
               <label>Team artist</label>
-              <span className="slot-value-text">
-                {constraints.artist ?? 'No restriction'}
-              </span>
+              <span className="slot-value-text">{constraints.artist ?? 'No restriction'}</span>
             </div>
           </div>
         </div>
@@ -720,9 +643,7 @@ export default function ChallengeReceivedPage() {
                   onClick={() => handleOperatorClick(op)}
                 />
               ))}
-              {filteredOperators.length === 0 && (
-                <p className="no-results">{noMatchReason}</p>
-              )}
+              {filteredOperators.length === 0 && <p className="no-results">{noMatchReason}</p>}
             </>
           )}
         </div>

@@ -37,12 +37,20 @@ function findEnvProblems(): string[] {
   // printed to the console) that would be broken or leak live reset links in prod.
   const secret = process.env.JWT_SECRET ?? '';
   if (secret === EXAMPLE_JWT_SECRET || (secret && secret.length < MIN_PROD_JWT_SECRET_LENGTH)) {
-    problems.push(`JWT_SECRET must be a fresh random value of at least ${MIN_PROD_JWT_SECRET_LENGTH} characters.`);
+    problems.push(
+      `JWT_SECRET must be a fresh random value of at least ${MIN_PROD_JWT_SECRET_LENGTH} characters.`,
+    );
   }
-  if (!process.env.APP_URL) problems.push('APP_URL is not set (password reset links would point at localhost).');
-  if (!process.env.RESEND_API_KEY) problems.push('RESEND_API_KEY is not set (recovery emails, with live reset links, would be printed to the log).');
-  if (!process.env.MAIL_FROM) problems.push('MAIL_FROM is not set (Resend rejects email without a sender).');
-  if (process.env.ENABLE_DEV_ROUTES === 'true') problems.push('ENABLE_DEV_ROUTES must not be enabled in production.');
+  if (!process.env.APP_URL)
+    problems.push('APP_URL is not set (password reset links would point at localhost).');
+  if (!process.env.RESEND_API_KEY)
+    problems.push(
+      'RESEND_API_KEY is not set (recovery emails, with live reset links, would be printed to the log).',
+    );
+  if (!process.env.MAIL_FROM)
+    problems.push('MAIL_FROM is not set (Resend rejects email without a sender).');
+  if (process.env.ENABLE_DEV_ROUTES === 'true')
+    problems.push('ENABLE_DEV_ROUTES must not be enabled in production.');
   return problems;
 }
 

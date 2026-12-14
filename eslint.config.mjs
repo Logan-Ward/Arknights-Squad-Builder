@@ -29,12 +29,19 @@ export default tseslint.config(
       // which this app doesn't use.
       '@typescript-eslint/no-floating-promises': [
         'error',
-        { allowForKnownSafeCalls: [{ from: 'package', package: 'react-router', name: 'NavigateFunction' }] },
+        {
+          allowForKnownSafeCalls: [
+            { from: 'package', package: 'react-router', name: 'NavigateFunction' },
+          ],
+        },
       ],
       // Catches an async function passed where a void callback is expected,
       // e.g. as Express middleware. JSX event handlers are exempt: React ignores
       // their return value, and each async handler here catches its own errors.
-      '@typescript-eslint/no-misused-promises': ['error', { checksVoidReturn: { attributes: false } }],
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
       // Matches tsconfig's noUnusedParameters convention: a leading _ opts out.
       '@typescript-eslint/no-unused-vars': [
         'error',

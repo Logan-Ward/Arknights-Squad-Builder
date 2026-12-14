@@ -11,5 +11,7 @@ export function errorStatus(err: unknown): number | undefined {
 /** The server's "wait and try again" message if the call was rate limited, else undefined. */
 export function rateLimitMessage(err: unknown): string | undefined {
   if (errorStatus(err) !== 429) return undefined;
-  return (err as ApiFailure).response?.data?.error ?? 'Too many requests. Wait a while and try again.';
+  return (
+    (err as ApiFailure).response?.data?.error ?? 'Too many requests. Wait a while and try again.'
+  );
 }

@@ -53,17 +53,32 @@ export default function BuilderHeader({
           <h2>
             {countLabel}
             {count !== undefined && maxCount !== undefined && (
-              <> (<span className="data-value">{count}/{maxCount}</span>)</>
+              <>
+                {' '}
+                (
+                <span className="data-value">
+                  {count}/{maxCount}
+                </span>
+                )
+              </>
             )}
           </h2>
         </div>
         <div className="squad-action-btns">
           <button className="btn btn-primary btn-stable" onClick={onSave} disabled={saveDisabled}>
-            <span className="btn-stable-ghost" aria-hidden="true">{saveGhostLabel}</span>
+            <span className="btn-stable-ghost" aria-hidden="true">
+              {saveGhostLabel}
+            </span>
             <span>{saveLabel}</span>
           </button>
-          <button className="btn btn-secondary btn-stable" onClick={onCopyLink} disabled={copyDisabled}>
-            <span className="btn-stable-ghost" aria-hidden="true">{copyGhostLabel}</span>
+          <button
+            className="btn btn-secondary btn-stable"
+            onClick={onCopyLink}
+            disabled={copyDisabled}
+          >
+            <span className="btn-stable-ghost" aria-hidden="true">
+              {copyGhostLabel}
+            </span>
             <span>{copyLabel}</span>
           </button>
         </div>

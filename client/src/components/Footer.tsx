@@ -13,7 +13,9 @@ export default function Footer() {
       <footer className="site-footer">
         <div className="site-footer-inner">
           {/* A button, since it opens a dialog rather than navigating. */}
-          <button type="button" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>Credits</button>
+          <button type="button" aria-haspopup="dialog" onClick={() => setCreditsOpen(true)}>
+            Credits
+          </button>
         </div>
       </footer>
       {creditsOpen && <CreditsModal onClose={() => setCreditsOpen(false)} />}

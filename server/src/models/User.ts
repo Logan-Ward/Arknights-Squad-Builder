@@ -22,7 +22,7 @@ const userSchema = new Schema<IUser>(
     resetTokenHash: { type: String, index: { sparse: true } },
     resetTokenExpires: { type: Date },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 export default model<IUser>('User', userSchema);

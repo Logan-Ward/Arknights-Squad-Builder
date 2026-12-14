@@ -1,7 +1,8 @@
 import type { ChallengeSlot } from '../types';
 import Icon from './Icon';
 
-const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
+const AVATAR_BASE =
+  'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 export const CLASS_ICONS: Record<string, string> = {
   Vanguard: 'vanguard',
@@ -15,21 +16,38 @@ export const CLASS_ICONS: Record<string, string> = {
 };
 
 export const SLUG_OVERRIDES: Record<string, string> = {
-  'blast-caster': 'blast', 'chain-caster': 'chain', 'core-caster': 'core',
-  'mech-accord-caster': 'mech-accord', 'mystic-caster': 'mystic', 'phalanx-caster': 'phalanx',
-  'primal-caster': 'primal', 'shaper-caster': 'shaper', 'splash-caster': 'splash',
-  'chain-medic': 'chain-healer', 'incantation-medic': 'incantation',
-  'multi-target-medic': 'multi-target', 'wandering-medic': 'wandering',
-  'medic': 'physician',
+  'blast-caster': 'blast',
+  'chain-caster': 'chain',
+  'core-caster': 'core',
+  'mech-accord-caster': 'mech-accord',
+  'mystic-caster': 'mystic',
+  'phalanx-caster': 'phalanx',
+  'primal-caster': 'primal',
+  'shaper-caster': 'shaper',
+  'splash-caster': 'splash',
+  'chain-medic': 'chain-healer',
+  'incantation-medic': 'incantation',
+  'multi-target-medic': 'multi-target',
+  'wandering-medic': 'wandering',
+  medic: 'physician',
   'primal-guard': 'primal-fighter',
 };
 
 export const SUBCLASS_DISPLAY_NAMES: Record<string, string> = {
-  'Blast Caster': 'Blast', 'Chain Caster': 'Chain', 'Core Caster': 'Core',
-  'Mech-accord Caster': 'Mech-accord', 'Mystic Caster': 'Mystic', 'Phalanx Caster': 'Phalanx',
-  'Primal Caster': 'Primal', 'Shaper Caster': 'Shaper', 'Splash Caster': 'Splash',
-  'Medic': 'Single-target', 'Chain Medic': 'Chain', 'Incantation Medic': 'Incantation',
-  'Multi-target Medic': 'Multi-target', 'Wandering Medic': 'Wandering',
+  'Blast Caster': 'Blast',
+  'Chain Caster': 'Chain',
+  'Core Caster': 'Core',
+  'Mech-accord Caster': 'Mech-accord',
+  'Mystic Caster': 'Mystic',
+  'Phalanx Caster': 'Phalanx',
+  'Primal Caster': 'Primal',
+  'Shaper Caster': 'Shaper',
+  'Splash Caster': 'Splash',
+  Medic: 'Single-target',
+  'Chain Medic': 'Chain',
+  'Incantation Medic': 'Incantation',
+  'Multi-target Medic': 'Multi-target',
+  'Wandering Medic': 'Wandering',
   'Primal Guard': 'Primal',
 };
 
@@ -71,10 +89,15 @@ export default function SlotCard({ slot }: SlotCardProps) {
             src={`${AVATAR_BASE}/${slot.requiredGameId}.png`}
             alt={slot.requiredGameId.replace(/^char_\d+_/, '')}
             loading="lazy"
-            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+            onError={(e) => {
+              (e.currentTarget as HTMLImageElement).style.display = 'none';
+            }}
           />
         </div>
-        <span className="slot-rarity-label data-value" style={{ visibility: rarity ? 'visible' : 'hidden' }}>
+        <span
+          className="slot-rarity-label data-value"
+          style={{ visibility: rarity ? 'visible' : 'hidden' }}
+        >
           {rarity || '6*'}
         </span>
       </div>
@@ -92,7 +115,10 @@ export default function SlotCard({ slot }: SlotCardProps) {
           <Icon name="man_3" />
         )}
       </div>
-      <span className="slot-rarity-label data-value" style={{ visibility: rarity ? 'visible' : 'hidden' }}>
+      <span
+        className="slot-rarity-label data-value"
+        style={{ visibility: rarity ? 'visible' : 'hidden' }}
+      >
         {rarity || '6*'}
       </span>
     </div>

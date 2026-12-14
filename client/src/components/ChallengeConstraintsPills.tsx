@@ -13,23 +13,36 @@ interface ChallengeConstraintsPillsProps {
 export function ConstraintsRowSpacer() {
   return (
     <div className="challenge-constraints-row" aria-hidden="true">
-      <span className="challenge-constraint-pill" style={{ visibility: 'hidden' }}>—</span>
+      <span className="challenge-constraint-pill" style={{ visibility: 'hidden' }}>
+        —
+      </span>
     </div>
   );
 }
 
-export default function ChallengeConstraintsPills({ constraints, factionNames }: ChallengeConstraintsPillsProps) {
-  const hasConstraints = !!constraints.teamSize || constraints.starLimit !== undefined ||
-    !!constraints.faction || !!constraints.artist || constraints.teamRarity !== undefined;
+export default function ChallengeConstraintsPills({
+  constraints,
+  factionNames,
+}: ChallengeConstraintsPillsProps) {
+  const hasConstraints =
+    !!constraints.teamSize ||
+    constraints.starLimit !== undefined ||
+    !!constraints.faction ||
+    !!constraints.artist ||
+    constraints.teamRarity !== undefined;
   if (!hasConstraints) return <ConstraintsRowSpacer />;
 
   return (
     <div className="challenge-constraints-row">
       {constraints.teamSize && (
-        <span className="challenge-constraint-pill">Squad Limit: <span className="data-value">{constraints.teamSize}</span></span>
+        <span className="challenge-constraint-pill">
+          Squad Limit: <span className="data-value">{constraints.teamSize}</span>
+        </span>
       )}
       {constraints.starLimit !== undefined && (
-        <span className="challenge-constraint-pill">Star Limit: <span className="data-value">{constraints.starLimit}</span></span>
+        <span className="challenge-constraint-pill">
+          Star Limit: <span className="data-value">{constraints.starLimit}</span>
+        </span>
       )}
       {constraints.faction && (
         <span className="challenge-constraint-pill">
@@ -37,13 +50,17 @@ export default function ChallengeConstraintsPills({ constraints, factionNames }:
         </span>
       )}
       {constraints.artist && (
-        <span className="challenge-constraint-pill">
-          Artist: {constraints.artist}
-        </span>
+        <span className="challenge-constraint-pill">Artist: {constraints.artist}</span>
       )}
       {constraints.teamRarity !== undefined && (
         <span className="challenge-constraint-pill">
-          Team Rarity: <span className="data-value">{constraints.teamRarityMode === 'atMost' ? `≤${constraints.teamRarity}` : constraints.teamRarity}*</span>
+          Team Rarity:{' '}
+          <span className="data-value">
+            {constraints.teamRarityMode === 'atMost'
+              ? `≤${constraints.teamRarity}`
+              : constraints.teamRarity}
+            *
+          </span>
         </span>
       )}
     </div>

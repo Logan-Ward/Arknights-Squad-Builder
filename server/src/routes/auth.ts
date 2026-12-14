@@ -40,137 +40,169 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const MIN_PASSWORD_LENGTH = 8;
 
 function signToken(user: IUser, sessionDuration: unknown): string {
-  const key = typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY ? sessionDuration : '30d';
+  const key =
+    typeof sessionDuration === 'string' && sessionDuration in SESSION_EXPIRY
+      ? sessionDuration
+      : '30d';
   const expiresIn = SESSION_EXPIRY[key];
   const options = expiresIn ? { expiresIn } : {};
-  return jwt.sign({ userId: user._id, tokenVersion: user.tokenVersion }, jwtSecret(), options as jwt.SignOptions);
+  return jwt.sign(
+    { userId: user._id, tokenVersion: user.tokenVersion },
+    jwtSecret(),
+    options as jwt.SignOptions,
+  );
 }
 
-router.post('/register', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
-  const { username, email, password, sessionDuration } = req.body;
-  if (!isText(username) || !isText(email) || !isText(password)) {
-    res.status(400).json({ error: 'Username, email, and password are required' });
-    return;
-  }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
-    return;
-  }
-
-  try {
-    const [emailTaken, usernameTaken] = await Promise.all([
-      User.exists({ email }),
-      User.exists({ username }),
-    ]);
-    if (emailTaken || usernameTaken) {
-      const which = emailTaken && usernameTaken ? 'Username and email' : emailTaken ? 'Email' : 'Username';
-      const fields = [...(usernameTaken ? ['username'] : []), ...(emailTaken ? ['email'] : [])];
-      res.status(409).json({ error: `${which} already in use`, fields });
+router.post(
+  '/register',
+  accountLimiter,
+  asyncRoute(async (req: Request, res: Response) => {
+    const { username, email, password, sessionDuration } = req.body;
+    if (!isText(username) || !isText(email) || !isText(password)) {
+      res.status(400).json({ error: 'Username, email, and password are required' });
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      res
+        .status(400)
+        .json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
       return;
     }
 
-    const passwordHash = await bcrypt.hash(password, 12);
-    const user = await User.create({ username, email, passwordHash });
+    try {
+      const [emailTaken, usernameTaken] = await Promise.all([
+        User.exists({ email }),
+        User.exists({ username }),
+      ]);
+      if (emailTaken || usernameTaken) {
+        const which =
+          emailTaken && usernameTaken ? 'Username and email' : emailTaken ? 'Email' : 'Username';
+        const fields = [...(usernameTaken ? ['username'] : []), ...(emailTaken ? ['email'] : [])];
+        res.status(409).json({ error: `${which} already in use`, fields });
+        return;
+      }
 
-    const token = signToken(user, sessionDuration);
-    res.status(201).json({ token, user: { id: user._id, username: user.username, email: user.email } });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+      const passwordHash = await bcrypt.hash(password, 12);
+      const user = await User.create({ username, email, passwordHash });
 
-router.post('/login', loginLimiter, asyncRoute(async (req: Request, res: Response) => {
-  const { username, password, sessionDuration } = req.body;
-  if (!isText(username) || !isText(password)) {
-    res.status(400).json({ error: 'Username and password are required' });
-    return;
-  }
+      const token = signToken(user, sessionDuration);
+      res
+        .status(201)
+        .json({ token, user: { id: user._id, username: user.username, email: user.email } });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
 
-  try {
-    const user = await User.findOne({ username });
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
-      res.status(401).json({ error: 'Invalid credentials' });
+router.post(
+  '/login',
+  loginLimiter,
+  asyncRoute(async (req: Request, res: Response) => {
+    const { username, password, sessionDuration } = req.body;
+    if (!isText(username) || !isText(password)) {
+      res.status(400).json({ error: 'Username and password are required' });
       return;
     }
 
-    const token = signToken(user, sessionDuration);
-    res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+    try {
+      const user = await User.findOne({ username });
+      if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+        res.status(401).json({ error: 'Invalid credentials' });
+        return;
+      }
+
+      const token = signToken(user, sessionDuration);
+      res.json({ token, user: { id: user._id, username: user.username, email: user.email } });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
 
 // Emails the account's username plus a one-time password reset link. The
 // response is identical whether or not the email matches an account, and the
 // mail is sent after responding, so neither the body nor the response time
 // reveals which emails are registered.
-router.post('/recover', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
-  const { email } = req.body;
-  if (!isText(email)) {
-    res.status(400).json({ error: 'Email is required' });
-    return;
-  }
-
-  try {
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
-    res.json({ ok: true });
-    if (!user) return;
-
-    const token = crypto.randomBytes(32).toString('hex');
-    user.resetTokenHash = hashResetToken(token);
-    user.resetTokenExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
-    await user.save();
-
-    await sendMail({
-      to: user.email,
-      ...recoveryEmail({
-        username: user.username,
-        resetUrl: resetUrl(token),
-        validMinutes: RESET_TOKEN_TTL_MS / 60_000,
-      }),
-    });
-  } catch (err) {
-    console.error(err);
-    if (!res.headersSent) res.status(500).json({ error: 'Server error' });
-  }
-}));
-
-// Sets a new password using a token from a /recover email. The token is
-// single-use: it's cleared on success. Every existing session is signed out.
-router.post('/reset-password', accountLimiter, asyncRoute(async (req: Request, res: Response) => {
-  const { token, password } = req.body;
-  if (typeof token !== 'string' || !token || typeof password !== 'string') {
-    res.status(400).json({ error: 'Reset token and new password are required' });
-    return;
-  }
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    res.status(400).json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
-    return;
-  }
-
-  try {
-    const user = await User.findOne({
-      resetTokenHash: hashResetToken(token),
-      resetTokenExpires: { $gt: new Date() },
-    });
-    if (!user) {
-      res.status(400).json({ error: 'This reset link is invalid or has expired. Request a new one.' });
+router.post(
+  '/recover',
+  accountLimiter,
+  asyncRoute(async (req: Request, res: Response) => {
+    const { email } = req.body;
+    if (!isText(email)) {
+      res.status(400).json({ error: 'Email is required' });
       return;
     }
 
-    user.passwordHash = await bcrypt.hash(password, 12);
-    user.tokenVersion += 1;
-    user.resetTokenHash = undefined;
-    user.resetTokenExpires = undefined;
-    await user.save();
-    res.json({ ok: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+    try {
+      const user = await User.findOne({ email: email.trim().toLowerCase() });
+      res.json({ ok: true });
+      if (!user) return;
+
+      const token = crypto.randomBytes(32).toString('hex');
+      user.resetTokenHash = hashResetToken(token);
+      user.resetTokenExpires = new Date(Date.now() + RESET_TOKEN_TTL_MS);
+      await user.save();
+
+      await sendMail({
+        to: user.email,
+        ...recoveryEmail({
+          username: user.username,
+          resetUrl: resetUrl(token),
+          validMinutes: RESET_TOKEN_TTL_MS / 60_000,
+        }),
+      });
+    } catch (err) {
+      console.error(err);
+      if (!res.headersSent) res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
+
+// Sets a new password using a token from a /recover email. The token is
+// single-use: it's cleared on success. Every existing session is signed out.
+router.post(
+  '/reset-password',
+  accountLimiter,
+  asyncRoute(async (req: Request, res: Response) => {
+    const { token, password } = req.body;
+    if (typeof token !== 'string' || !token || typeof password !== 'string') {
+      res.status(400).json({ error: 'Reset token and new password are required' });
+      return;
+    }
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      res
+        .status(400)
+        .json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+      return;
+    }
+
+    try {
+      const user = await User.findOne({
+        resetTokenHash: hashResetToken(token),
+        resetTokenExpires: { $gt: new Date() },
+      });
+      if (!user) {
+        res
+          .status(400)
+          .json({ error: 'This reset link is invalid or has expired. Request a new one.' });
+        return;
+      }
+
+      user.passwordHash = await bcrypt.hash(password, 12);
+      user.tokenVersion += 1;
+      user.resetTokenHash = undefined;
+      user.resetTokenExpires = undefined;
+      await user.save();
+      res.json({ ok: true });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
 
 function hashResetToken(token: string): string {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -183,19 +215,23 @@ function resetUrl(token: string): string {
   return `${appUrl}/reset-password?token=${token}`;
 }
 
-router.get('/me', requireAuth, asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
-  try {
-    const user = await User.findById(req.userId).select(PRIVATE_FIELDS);
-    if (!user) {
-      res.status(404).json({ error: 'User not found' });
-      return;
+router.get(
+  '/me',
+  requireAuth,
+  asyncRoute<AuthRequest>(async (req: AuthRequest, res: Response) => {
+    try {
+      const user = await User.findById(req.userId).select(PRIVATE_FIELDS);
+      if (!user) {
+        res.status(404).json({ error: 'User not found' });
+        return;
+      }
+      res.json(user);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
     }
-    res.json(user);
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+  }),
+);
 
 /**
  * Gate for the dev-only routes below: they 404 unless ENABLE_DEV_ROUTES=true.
@@ -210,34 +246,42 @@ function devRoutesOnly(_req: Request, res: Response, next: NextFunction) {
 
 // Dev-only: upsert the fixed DEV_SEED_USERS roster (see DEV_USERS.md). No
 // auth beyond the devRoutesOnly gate; this app has no admin accounts.
-router.post('/dev-seed', devRoutesOnly, asyncRoute(async (_req: Request, res: Response) => {
-  try {
-    const passwordHash = await bcrypt.hash(DEV_SEED_PASSWORD, 12);
-    const users = await Promise.all(
-      DEV_SEED_USERS.map(({ username, email }) =>
-        User.findOneAndUpdate(
-          { username },
-          { username, email, passwordHash },
-          { upsert: true, returnDocument: 'after', select: PRIVATE_FIELDS }
-        )
-      )
-    );
-    res.json({ upserted: users.length, users });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+router.post(
+  '/dev-seed',
+  devRoutesOnly,
+  asyncRoute(async (_req: Request, res: Response) => {
+    try {
+      const passwordHash = await bcrypt.hash(DEV_SEED_PASSWORD, 12);
+      const users = await Promise.all(
+        DEV_SEED_USERS.map(({ username, email }) =>
+          User.findOneAndUpdate(
+            { username },
+            { username, email, passwordHash },
+            { upsert: true, returnDocument: 'after', select: PRIVATE_FIELDS },
+          ),
+        ),
+      );
+      res.json({ upserted: users.length, users });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
 
 // Dev-only: delete every user in the database, seeded or not.
-router.delete('/dev-clear', devRoutesOnly, asyncRoute(async (_req: Request, res: Response) => {
-  try {
-    const result = await User.deleteMany({});
-    res.json({ deleted: result.deletedCount });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Server error' });
-  }
-}));
+router.delete(
+  '/dev-clear',
+  devRoutesOnly,
+  asyncRoute(async (_req: Request, res: Response) => {
+    try {
+      const result = await User.deleteMany({});
+      res.json({ deleted: result.deletedCount });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: 'Server error' });
+    }
+  }),
+);
 
 export default router;

@@ -77,7 +77,7 @@ async function main() {
       stages.map((stage) => ({
         updateOne: { filter: { stageId: stage.stageId }, update: { $set: stage }, upsert: true },
       })),
-      { ordered: false }
+      { ordered: false },
     );
     console.log(describeUpsert('Stages', result));
   } finally {
@@ -85,4 +85,7 @@ async function main() {
   }
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

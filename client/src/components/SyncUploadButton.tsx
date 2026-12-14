@@ -22,7 +22,9 @@ export default function SyncUploadButton({ synced, uploading, itemLabel, onUploa
   const [hovering, setHovering] = useState(false);
   const [focused, setFocused] = useState(false);
   const visible = hovering || focused;
-  const label = synced ? 'Synced — no local changes to upload' : `Upload this ${itemLabel} to your account`;
+  const label = synced
+    ? 'Synced — no local changes to upload'
+    : `Upload this ${itemLabel} to your account`;
   const { triggerRef, bubble } = useTooltipBubble<HTMLSpanElement>(label, visible);
 
   return (
