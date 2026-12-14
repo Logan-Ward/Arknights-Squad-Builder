@@ -8,6 +8,7 @@ import {
 import { mergeSquadsFromAccount } from '../lib/squadSync';
 import { useAuth } from '../context/AuthContext';
 import SyncUploadButton from '../components/SyncUploadButton';
+import { copyText } from '../lib/clipboard';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
@@ -40,8 +41,7 @@ export default function MySquadsPage() {
   };
 
   const handleCopy = (squad: LocalSquad) => {
-    navigator.clipboard.writeText(buildShareUrl(squad));
-    setCopied(squad.id);
+    copyText(buildShareUrl(squad), () => setCopied(squad.id));
   };
 
   const handleUpload = async (squad: LocalSquad) => {

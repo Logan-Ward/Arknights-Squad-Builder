@@ -27,7 +27,8 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
   // A caller that already has a resolved Stage (e.g. read-only display) skips this fetch entirely.
   useEffect(() => {
     if (stage !== undefined) return;
-    stagesApi.list().then(setAllStages);
+    // On failure the list stays empty and the search finds nothing.
+    stagesApi.list().then(setAllStages, () => {});
   }, [stage]);
 
   useEffect(() => {

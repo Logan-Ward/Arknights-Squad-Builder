@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import SlotCard from '../components/SlotCard';
 import SyncUploadButton from '../components/SyncUploadButton';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
+import { copyText } from '../lib/clipboard';
 
 export default function MyChallengesPage() {
   const { user } = useAuth();
@@ -40,8 +41,7 @@ export default function MyChallengesPage() {
   };
 
   const handleCopy = (c: LocalChallenge) => {
-    navigator.clipboard.writeText(buildChallengeUrl(c));
-    setCopied(c.id);
+    copyText(buildChallengeUrl(c), () => setCopied(c.id));
   };
 
   const handleUpload = async (challenge: LocalChallenge) => {

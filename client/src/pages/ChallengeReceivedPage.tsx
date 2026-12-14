@@ -36,6 +36,7 @@ import SquadSlot from '../components/SquadSlot';
 import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import StageSelector from '../components/StageSelector';
 import { SUBCLASS_DISPLAY_NAMES, slotIconSlug } from '../components/SlotCard';
+import { copyText } from '../lib/clipboard';
 
 const MAX_SQUAD_SIZE = 12;
 
@@ -510,8 +511,7 @@ export default function ChallengeReceivedPage() {
       ? `${window.location.origin}/challenge/view?d=${encodeURIComponent(encodedData)}`
       : buildChallengeUrl(challenge);
     const ops = fills.filter(Boolean) as string[];
-    navigator.clipboard.writeText(buildSolutionUrl(challengeUrl, { name: squadName, operators: ops }));
-    setCopied(true);
+    copyText(buildSolutionUrl(challengeUrl, { name: squadName, operators: ops }), () => setCopied(true));
   };
 
   if (notFound) {

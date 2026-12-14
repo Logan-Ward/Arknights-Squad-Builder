@@ -9,6 +9,7 @@ import OperatorFilter from '../components/OperatorFilter';
 import SquadSlot from '../components/SquadSlot';
 import StageSelector from '../components/StageSelector';
 import SquadStrip from '../components/SquadStrip';
+import { copyText } from '../lib/clipboard';
 
 const MAX_SQUAD_SIZE = 12;
 const DEFAULT_SQUAD_NAME = 'My Squad';
@@ -142,8 +143,7 @@ export default function SquadBuilderPage() {
   };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(buildShareUrl(currentSquad()));
-    setCopied(true);
+    copyText(buildShareUrl(currentSquad()), () => setCopied(true));
   };
 
   // SquadStrip's tap target: back up to the full squad grid.

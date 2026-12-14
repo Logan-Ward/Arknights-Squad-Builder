@@ -9,6 +9,7 @@ import { mergeSolutionsFromAccount } from '../lib/solutionSync';
 import { useAuth } from '../context/AuthContext';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 import SyncUploadButton from '../components/SyncUploadButton';
+import { copyText } from '../lib/clipboard';
 
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
@@ -37,8 +38,7 @@ export default function MySolutionsPage() {
   const handleCopy = (solution: LocalSolution) => {
     const challenge = challengesBySolution.get(solution.id);
     if (!challenge) return;
-    navigator.clipboard.writeText(buildSolutionUrl(buildChallengeUrl(challenge), solution));
-    setCopied(solution.id);
+    copyText(buildSolutionUrl(buildChallengeUrl(challenge), solution), () => setCopied(solution.id));
   };
 
   const handleDelete = (solution: LocalSolution) => {

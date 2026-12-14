@@ -12,6 +12,7 @@ import StageSelector from '../components/StageSelector';
 import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import { CLASS_ICONS, SUBCLASS_DISPLAY_NAMES, subclassToSlug, slotIconSlug, rarityLabel } from '../components/SlotCard';
 import Icon from '../components/Icon';
+import { copyText } from '../lib/clipboard';
 
 const MAX_CHALLENGE_SLOTS = 12;
 const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
@@ -408,8 +409,7 @@ export default function ChallengeBuilderPage() {
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(buildChallengeUrl(currentChallenge()));
-    setCopied(true);
+    copyText(buildChallengeUrl(currentChallenge()), () => setCopied(true));
   };
 
   // ── filtered picker items ───────────────────────────────────────────────────
