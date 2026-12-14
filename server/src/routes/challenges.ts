@@ -33,7 +33,7 @@ router.put('/my/by-client/:clientId', requireAuth, asyncRoute<AuthRequest>(async
       { userId: req.userId, clientId: req.params.clientId },
       // null, because Mongoose skips undefined and a cleared stage would survive.
       { $set: { name: name.trim(), stage: stage ?? null, constraints } },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
     res.json(challenge);
   } catch (err) {
