@@ -204,6 +204,9 @@ export default function ChallengeBuilderPage() {
       teamRarity !== '' ? `the ${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}-Star rarity` : '',
     ].filter(Boolean);
     return `No operator satisfies ${parts.join(' and ')} constraint${parts.length > 1 ? 's' : ''} together — this challenge can never be solved.`;
+    // matchesTeamConstraints is rebuilt every render but reads only the team
+    // values listed here, so listing it too would just defeat the memo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allOperators, teamFaction, teamArtist, teamRarity, teamRarityMode, allFactions]);
 
   // ── feasibility check ───────────────────────────────────────────────────────

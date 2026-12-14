@@ -240,6 +240,9 @@ export default function ChallengeReceivedPage() {
 
     setFills(initial);
     setActiveSlot(getDefaultActiveSlot(initial));
+    // Seeds the squad once its data has loaded. Re-running on the other values
+    // it reads (search params, edit state) would wipe the user's picks.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [challenge, allOperators, totalSlots]);
 
   const opById = useMemo(() => {

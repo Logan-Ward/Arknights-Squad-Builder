@@ -1,0 +1,5 @@
+# Prettier also skips everything in .gitignore.
+package-lock.json
+**/dist
+# Prose is wrapped by hand; reflowing it would only add noise.
+*.md

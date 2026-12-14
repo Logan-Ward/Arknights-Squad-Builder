@@ -2,7 +2,10 @@
   "name": "arknights-squad-builder",
   "version": "1.0.0",
   "private": true,
-  "workspaces": ["client", "server"],
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "engines": {
     "node": "24.x"
   },
@@ -14,9 +17,21 @@
     "seed:operators": "npm run seed:operators --workspace=server",
     "seed:stages": "npm run seed:stages --workspace=server",
     "seed:factions": "npm run seed:factions --workspace=server",
-    "mongo:start": "mkdir -p /tmp/mongodb-data && mongod --dbpath /tmp/mongodb-data --fork --logpath /tmp/mongod.log"
+    "mongo:start": "mkdir -p /tmp/mongodb-data && mongod --dbpath /tmp/mongodb-data --fork --logpath /tmp/mongod.log",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
-    "concurrently": "^8.2.2"
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^8.2.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.3",
+    "typescript-eslint": "^8.76.0"
   }
 }
