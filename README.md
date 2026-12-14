@@ -44,8 +44,10 @@ Open <http://localhost:3000>. The API runs on port 5000, and Vite forwards `/api
 | `npm run seed:operators`, `seed:stages`, `seed:factions` | Loads or updates one of them |
 | `npx tsc -p server/tsconfig.json --noEmit` | Type-checks the server |
 | `npx tsc -p client/tsconfig.json --noEmit` | Type-checks the client |
+| `npm run lint` | Checks both packages with ESLint |
+| `npm run format` / `format:check` | Formats the code with Prettier, or only checks it |
 
-There are no automated tests yet.
+There are no automated tests yet. Each commit runs ESLint and Prettier on the files it changes (set up by `npm install`), and CI runs the type checks, lint, format check and build on every pull request.
 
 ### Test data
 
