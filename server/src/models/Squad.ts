@@ -33,7 +33,7 @@ const squadSchema = new Schema<ISquad>(
     // Optional + sparse-unique: squads written before this field existed have none.
     clientId: { type: String, trim: true },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 squadSchema.index({ userId: 1 });

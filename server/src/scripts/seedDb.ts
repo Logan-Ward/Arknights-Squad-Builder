@@ -14,7 +14,9 @@ import dotenv from 'dotenv';
  */
 export async function connectSeedDb(): Promise<void> {
   dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
-  await mongoose.connect(process.env.MONGO_URI ?? 'mongodb://localhost:27017/arknights-squad-builder');
+  await mongoose.connect(
+    process.env.MONGO_URI ?? 'mongodb://localhost:27017/arknights-squad-builder',
+  );
   // Name the target (host and db, never the credentials) so a seed run can't
   // silently land in the wrong database.
   const { host, name } = mongoose.connection;

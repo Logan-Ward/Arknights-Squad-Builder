@@ -10,7 +10,7 @@ import { Request, Response, NextFunction, RequestHandler } from 'express';
  *   router.get('/', asyncRoute(async (req, res) => { ... }));
  */
 export function asyncRoute<Req extends Request = Request>(
-  handler: (req: Req, res: Response, next: NextFunction) => Promise<void>
+  handler: (req: Req, res: Response, next: NextFunction) => Promise<void>,
 ): RequestHandler {
   return (req, res, next) => {
     handler(req as Req, res, next).catch(next);

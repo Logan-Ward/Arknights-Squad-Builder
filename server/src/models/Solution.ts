@@ -36,7 +36,7 @@ const solutionSchema = new Schema<ISolution>(
     clientId: { type: String, trim: true },
   },
   // Keeps a challenge's unconstrained slots (see Challenge.ts's slotSchema).
-  { timestamps: true, minimize: false }
+  { timestamps: true, minimize: false },
 );
 
 solutionSchema.index({ userId: 1 });

@@ -25,7 +25,8 @@ export default function RegisterPage() {
       await register(username, email, password, sessionDuration);
       navigate('/builder');
     } catch (err: unknown) {
-      const data = (err as { response?: { data?: { error?: string; fields?: string[] } } })?.response?.data;
+      const data = (err as { response?: { data?: { error?: string; fields?: string[] } } })
+        ?.response?.data;
       setError(data?.error ?? 'Registration failed.');
       setErrorFields(data?.fields ?? []);
     } finally {
@@ -78,11 +79,20 @@ export default function RegisterPage() {
           </div>
           <label>
             Password
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={8} />
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+            />
           </label>
           <label>
             Stay logged in
-            <select value={sessionDuration} onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}>
+            <select
+              value={sessionDuration}
+              onChange={(e) => setSessionDuration(e.target.value as SessionDuration)}
+            >
               <option value="30d">30 days</option>
               <option value="90d">90 days</option>
               <option value="forever">Indefinitely</option>
@@ -92,7 +102,9 @@ export default function RegisterPage() {
             {submitting ? 'Creating account...' : 'Register'}
           </button>
         </form>
-        <p>Already have an account? <Link to="/login">Log in</Link></p>
+        <p>
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
       </div>
     </div>
   );

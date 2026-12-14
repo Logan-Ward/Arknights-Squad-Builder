@@ -7,24 +7,29 @@ export default function CreditsModal({ onClose }: { onClose: () => void }) {
     <Modal title="Credits" onClose={onClose}>
       <dl className="credits-list">
         <Credit label="Class and branch icons">
-          <Source href="https://github.com/tohmatosauce/ak-branch-icons">ak-branch-icons</Source> by tohmatosauce
+          <Source href="https://github.com/tohmatosauce/ak-branch-icons">ak-branch-icons</Source> by
+          tohmatosauce
         </Credit>
         <Credit label="Operator and stage images">
-          <Source href="https://github.com/yuanyan3060/ArknightsGameResource">ArknightsGameResource</Source> by yuanyan3060
+          <Source href="https://github.com/yuanyan3060/ArknightsGameResource">
+            ArknightsGameResource
+          </Source>{' '}
+          by yuanyan3060
         </Credit>
         <Credit label="Operator, stage and faction data">
           <Source href="https://github.com/HellaOrg/HellaAPI">HellaAPI</Source> by HellaOrg
         </Credit>
         <Credit label="Fonts">
-          Chakra Petch, Inter and Azeret Mono, via <Source href="https://fonts.google.com">Google Fonts</Source>
+          Chakra Petch, Inter and Azeret Mono, via{' '}
+          <Source href="https://fonts.google.com">Google Fonts</Source>
         </Credit>
         <Credit label="Interface icons">
-          <Source href="https://github.com/google/material-design-icons">Material Symbols</Source> Sharp by Google
-          (Apache 2.0)
+          <Source href="https://github.com/google/material-design-icons">Material Symbols</Source>{' '}
+          Sharp by Google (Apache 2.0)
         </Credit>
         <Credit label="Arknights">
-          This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or Yostar. Arknights and its
-          artwork belong to their respective owners.
+          This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or
+          Yostar. Arknights and its artwork belong to their respective owners.
         </Credit>
       </dl>
     </Modal>
@@ -41,5 +46,9 @@ function Credit({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Source({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} target="_blank" rel="noreferrer">{children}</a>;
+  return (
+    <a href={href} target="_blank" rel="noreferrer">
+      {children}
+    </a>
+  );
 }

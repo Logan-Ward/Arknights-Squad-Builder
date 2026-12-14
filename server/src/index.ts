@@ -78,7 +78,14 @@ function serveClient(server: express.Express): void {
   // Vite content-hashes everything in assets/, so it can be cached forever.
   // fallthrough: false makes a missing asset (e.g. an old tab requesting a
   // chunk from a previous deploy) a real 404, not index.html served as JS.
-  server.use('/assets', express.static(path.join(clientDist, 'assets'), { immutable: true, maxAge: '1y', fallthrough: false }));
+  server.use(
+    '/assets',
+    express.static(path.join(clientDist, 'assets'), {
+      immutable: true,
+      maxAge: '1y',
+      fallthrough: false,
+    }),
+  );
   server.use(express.static(clientDist));
   server.get('*', (_req, res) => {
     res.sendFile(path.join(clientDist, 'index.html'));

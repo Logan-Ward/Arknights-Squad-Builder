@@ -25,21 +25,42 @@ interface Props {
   hideClass?: boolean;
 }
 
-export default function SquadSlot({ index, operator, onRemove, onClick, active, pinned, constrained, requirementLabel, requirementRarity, requirementIconSlug, disabled, warning, hideClass }: Props) {
+export default function SquadSlot({
+  index,
+  operator,
+  onRemove,
+  onClick,
+  active,
+  pinned,
+  constrained,
+  requirementLabel,
+  requirementRarity,
+  requirementIconSlug,
+  disabled,
+  warning,
+  hideClass,
+}: Props) {
   // Beyond the max team size, a slot can never be filled while solving — show
   // it as disabled rather than hiding it, so the grid stays a stable
   // reference point regardless of the team size constraint (matches the
   // challenge builder's own disabled-slot treatment).
   if (disabled) {
     return (
-      <div className="operator-card squad-slot squad-slot-empty squad-slot-disabled" aria-disabled="true">
+      <div
+        className="operator-card squad-slot squad-slot-empty squad-slot-disabled"
+        aria-disabled="true"
+      >
         <div className="operator-avatar-placeholder">
           <Icon name="block" />
         </div>
         <div className="operator-info">
           <span className="operator-name">Disabled</span>
-          <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
-          <span className="operator-rarity" style={{ visibility: 'hidden' }}>6*</span>
+          <span className="operator-class" style={{ visibility: 'hidden' }}>
+            x
+          </span>
+          <span className="operator-rarity" style={{ visibility: 'hidden' }}>
+            6*
+          </span>
         </div>
       </div>
     );
@@ -67,7 +88,11 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
     // Operator" slots) until an operator gives it a real rarity color. A
     // warning (unmet challenge requirement) overrides both, matching the
     // challenge builder's infeasible-slot treatment.
-    borderColor = warning ? 'var(--alert)' : operator ? (RARITY_COLORS[operator.rarity] ?? 'var(--edge)') : 'var(--ink-dim)';
+    borderColor = warning
+      ? 'var(--alert)'
+      : operator
+        ? (RARITY_COLORS[operator.rarity] ?? 'var(--edge)')
+        : 'var(--ink-dim)';
     borderStyle = active ? 'solid' : 'dashed';
   } else {
     // Plain display (e.g. Squad Builder grid): solid rarity border, no
@@ -83,7 +108,9 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
     constrained ? 'squad-slot-constrained' : '',
     active ? 'squad-slot-active' : '',
     clickable ? 'squad-slot-clickable' : '',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <div
@@ -92,21 +119,32 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
       onClick={clickable ? onClick : undefined}
       role={clickable ? 'button' : undefined}
       tabIndex={clickable ? 0 : undefined}
-      onKeyDown={clickable ? (e) => {
-        // Enter/Space on a nested control (remove button, etc.) bubbles up
-        // here too — only treat it as "select this slot" when it originated
-        // on the container itself, so the nested control's own action wins.
-        if (e.target !== e.currentTarget) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onClick!();
-        }
-      } : undefined}
+      onKeyDown={
+        clickable
+          ? (e) => {
+              // Enter/Space on a nested control (remove button, etc.) bubbles up
+              // here too — only treat it as "select this slot" when it originated
+              // on the container itself, so the nested control's own action wins.
+              if (e.target !== e.currentTarget) return;
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onClick!();
+              }
+            }
+          : undefined
+      }
     >
       {warning && <InfoTooltip className="slot-warning" icon="warning" label={warning} />}
       {operator ? (
         operator.imageUrl ? (
-          <img src={operator.imageUrl} alt={operator.name} className="operator-avatar" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          <img
+            src={operator.imageUrl}
+            alt={operator.name}
+            className="operator-avatar"
+            onError={(e) => {
+              (e.target as HTMLImageElement).style.display = 'none';
+            }}
+          />
         ) : (
           <div className="operator-avatar-placeholder">{operator.name[0]}</div>
         )
@@ -122,7 +160,9 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
         </div>
       )}
       <div className="operator-info">
-        <span className="operator-name">{operator ? operator.name : (requirementLabel ?? `Slot ${index + 1}`)}</span>
+        <span className="operator-name">
+          {operator ? operator.name : (requirementLabel ?? `Slot ${index + 1}`)}
+        </span>
         <span
           className={`operator-class${operator && !hideClass ? '' : ' operator-class-hidden'}`}
           style={operator && !hideClass ? undefined : { visibility: 'hidden' }}
@@ -134,7 +174,7 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
           style={operator || requirementRarity ? undefined : { visibility: 'hidden' }}
           aria-label={operator ? `${operator.rarity}-star rarity` : undefined}
         >
-          {operator ? <RarityStars rarity={operator.rarity} /> : (requirementRarity || '6*')}
+          {operator ? <RarityStars rarity={operator.rarity} /> : requirementRarity || '6*'}
         </span>
       </div>
       {/* Pinned indicator (top-left) and remove action (top-right) are
@@ -150,7 +190,10 @@ export default function SquadSlot({ index, operator, onRemove, onClick, active, 
       {onRemove && (
         <button
           className="slot-remove"
-          onClick={(e) => { e.stopPropagation(); onRemove(); }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onRemove();
+          }}
           aria-label="Remove operator"
         >
           <Icon name="dangerous" />

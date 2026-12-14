@@ -31,9 +31,13 @@ async function main() {
   try {
     const result = await Faction.bulkWrite(
       factions.map((faction) => ({
-        updateOne: { filter: { factionId: faction.factionId }, update: { $set: faction }, upsert: true },
+        updateOne: {
+          filter: { factionId: faction.factionId },
+          update: { $set: faction },
+          upsert: true,
+        },
       })),
-      { ordered: false }
+      { ordered: false },
     );
     console.log(describeUpsert('Factions', result));
   } finally {

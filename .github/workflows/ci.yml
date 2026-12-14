@@ -1,7 +1,7 @@
 # Checks that every push to main and every pull request compiles and builds,
-# then deploys main to Fly once both checks pass. There's no test suite or
-# linter, so type checks and builds are the whole signal. The Docker image is
-# built here because it can't be built locally.
+# then deploys main to Fly once both checks pass. There's no test suite, so
+# type checks, ESLint, Prettier and the builds are the whole signal. The
+# Docker image is built here because it can't be built locally.
 name: CI
 
 on:
@@ -36,6 +36,12 @@ jobs:
       - name: Type check client
         run: npx tsc --noEmit
         working-directory: client
+      # Same checks as the pre-commit hook, for commits that skipped it
+      # (--no-verify, Dependabot, edits made on GitHub).
+      - name: Lint
+        run: npm run lint
+      - name: Check formatting
+        run: npm run format:check
       - run: npm run build
 
   docker:

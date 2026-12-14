@@ -1,14 +1,7 @@
 import { Schema, model, Document } from 'mongoose';
 
 export type OperatorClass =
-  | 'Vanguard'
-  | 'Guard'
-  | 'Defender'
-  | 'Sniper'
-  | 'Caster'
-  | 'Medic'
-  | 'Supporter'
-  | 'Specialist';
+  'Vanguard' | 'Guard' | 'Defender' | 'Sniper' | 'Caster' | 'Medic' | 'Supporter' | 'Specialist';
 
 export interface IOperator extends Document {
   gameId: string;

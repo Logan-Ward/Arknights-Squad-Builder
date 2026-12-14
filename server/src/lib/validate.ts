@@ -18,13 +18,21 @@ export function isOptionalText(value: unknown): value is string | null | undefin
 
 /** An array of strings, or absent. */
 export function isOptionalTextList(value: unknown): value is string[] | null | undefined {
-  return value === undefined || value === null || (Array.isArray(value) && value.every((v) => typeof v === 'string'));
+  return (
+    value === undefined ||
+    value === null ||
+    (Array.isArray(value) && value.every((v) => typeof v === 'string'))
+  );
 }
 
 /** A whole challenge (see IChallengeContent), or absent. */
 export function isOptionalChallenge(value: unknown): value is IChallengeContent | null | undefined {
   if (value === undefined || value === null) return true;
-  const { name, stage, constraints } = value as { name?: unknown; stage?: unknown; constraints?: unknown };
+  const { name, stage, constraints } = value as {
+    name?: unknown;
+    stage?: unknown;
+    constraints?: unknown;
+  };
   return isText(name) && isOptionalText(stage) && isConstraints(constraints);
 }
 

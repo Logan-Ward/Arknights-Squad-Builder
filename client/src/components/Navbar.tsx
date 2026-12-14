@@ -68,7 +68,9 @@ export default function Navbar() {
       {/* Full title on wide screens, home icon on narrow ones (toggled in CSS).
           The aria-label matches the visible title so both widths share one name. */}
       <Link to="/" className="navbar-brand" aria-label="Arknights Squad Builder">
-        <span className="navbar-brand-title" aria-hidden="true">Arknights Squad Builder</span>
+        <span className="navbar-brand-title" aria-hidden="true">
+          Arknights Squad Builder
+        </span>
         <Icon name="home" className="navbar-brand-icon" />
       </Link>
       <button
@@ -97,13 +99,17 @@ export default function Navbar() {
           {challengeOpen && (
             <div className="nav-dropdown-menu">
               {CHALLENGE_LINKS.map(({ to, label }) => (
-                <Link key={to} to={to} onClick={() => setChallengeOpen(false)}>{label}</Link>
+                <Link key={to} to={to} onClick={() => setChallengeOpen(false)}>
+                  {label}
+                </Link>
               ))}
             </div>
           )}
         </div>
         {CHALLENGE_LINKS.map(({ to, flatLabel }) => (
-          <Link key={to} to={to} className="navbar-panel-only">{flatLabel}</Link>
+          <Link key={to} to={to} className="navbar-panel-only">
+            {flatLabel}
+          </Link>
         ))}
 
         {user ? (

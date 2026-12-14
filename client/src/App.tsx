@@ -50,7 +50,11 @@ export default function App() {
               {DevSeedPage && (
                 <Route
                   path="/dev/seed"
-                  element={<Suspense fallback={null}><DevSeedPage /></Suspense>}
+                  element={
+                    <Suspense fallback={null}>
+                      <DevSeedPage />
+                    </Suspense>
+                  }
                 />
               )}
               <Route path="*" element={<NotFoundPage />} />

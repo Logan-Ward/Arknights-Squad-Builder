@@ -1,8 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { factions as factionsApi, operators as operatorsApi } from '../api';
-import { addLocalChallenge, updateLocalChallenge, getLocalChallenges, buildChallengeUrl } from '../lib/localSquads';
-import type { ChallengeContent, ChallengeSlot, Operator, OperatorClass, OperatorFilters } from '../types';
+import {
+  addLocalChallenge,
+  updateLocalChallenge,
+  getLocalChallenges,
+  buildChallengeUrl,
+} from '../lib/localSquads';
+import type {
+  ChallengeContent,
+  ChallengeSlot,
+  Operator,
+  OperatorClass,
+  OperatorFilters,
+} from '../types';
 import BuilderHeader from '../components/BuilderHeader';
 import InfoTooltip from '../components/InfoTooltip';
 import Modal from '../components/Modal';
@@ -10,18 +21,38 @@ import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/Operator
 import OperatorFilter from '../components/OperatorFilter';
 import StageSelector from '../components/StageSelector';
 import SquadStrip, { type StripCell } from '../components/SquadStrip';
-import { CLASS_ICONS, SUBCLASS_DISPLAY_NAMES, subclassToSlug, slotIconSlug, rarityLabel } from '../components/SlotCard';
+import {
+  CLASS_ICONS,
+  SUBCLASS_DISPLAY_NAMES,
+  subclassToSlug,
+  slotIconSlug,
+  rarityLabel,
+} from '../components/SlotCard';
 import Icon from '../components/Icon';
+import { copyText } from '../lib/clipboard';
 
 const MAX_CHALLENGE_SLOTS = 12;
-const AVATAR_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
+const AVATAR_BASE =
+  'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
 
 const CLASSES: OperatorClass[] = [
-  'Vanguard', 'Guard', 'Defender', 'Sniper', 'Caster', 'Medic', 'Supporter', 'Specialist',
+  'Vanguard',
+  'Guard',
+  'Defender',
+  'Sniper',
+  'Caster',
+  'Medic',
+  'Supporter',
+  'Specialist',
 ];
 
 function hasConstraint(slot: ChallengeSlot): boolean {
-  return !!(slot.operatorClass || slot.subclass || slot.requiredGameId || slot.rarity !== undefined);
+  return !!(
+    slot.operatorClass ||
+    slot.subclass ||
+    slot.requiredGameId ||
+    slot.rarity !== undefined
+  );
 }
 
 // ── ConstraintCard (class / subclass — branch icon font) ─────────────────────
@@ -50,7 +81,9 @@ function ConstraintCard({ iconSlug, name, selected, onClick }: ConstraintCardPro
         {/* No subline text — class/subclass is already the card's identity,
             not a separate attribute — but the line stays reserved so card
             heights match the operator cards alongside them in the grid. */}
-        <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
+        <span className="operator-class" style={{ visibility: 'hidden' }}>
+          x
+        </span>
         <span className="operator-rarity">—</span>
       </div>
       {selected && <div className="selected-badge">✓</div>}
@@ -92,8 +125,14 @@ export default function ChallengeBuilderPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    operatorsApi.list().then(setAllOperators).catch(() => {});
-    factionsApi.list().then(setAllFactions).catch(() => {});
+    operatorsApi
+      .list()
+      .then(setAllOperators)
+      .catch(() => {});
+    factionsApi
+      .list()
+      .then(setAllFactions)
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -108,7 +147,10 @@ export default function ChallengeBuilderPage() {
     setEditingSlotIndex(null);
 
     if (!savedChallenge) {
-      if (editId) setError('This challenge is not saved in this browser. Saving will create a new challenge.');
+      if (editId)
+        setError(
+          'This challenge is not saved in this browser. Saving will create a new challenge.',
+        );
       setChallengeName('');
       setStage('');
       setStarLimit('');
@@ -144,11 +186,12 @@ export default function ChallengeBuilderPage() {
     return map;
   }, [allOperators]);
 
-  const allSubclasses = useMemo(() =>
-    CLASSES.flatMap((cls) =>
-      (subclassesByClass[cls] ?? []).map((sub) => ({ operatorClass: cls, subclass: sub }))
-    ),
-    [subclassesByClass]
+  const allSubclasses = useMemo(
+    () =>
+      CLASSES.flatMap((cls) =>
+        (subclassesByClass[cls] ?? []).map((sub) => ({ operatorClass: cls, subclass: sub })),
+      ),
+    [subclassesByClass],
   );
 
   const opById = useMemo(() => {
@@ -164,8 +207,12 @@ export default function ChallengeBuilderPage() {
   // it against the operators actually placed.
 
   const usedStars = useMemo(
-    () => slots.reduce((sum, s) => sum + (s.requiredGameId ? (opById[s.requiredGameId]?.rarity ?? 0) : 0), 0),
-    [slots, opById]
+    () =>
+      slots.reduce(
+        (sum, s) => sum + (s.requiredGameId ? (opById[s.requiredGameId]?.rarity ?? 0) : 0),
+        0,
+      ),
+    [slots, opById],
   );
   const starBudget = starLimit !== '' ? Number(starLimit) - usedStars : Infinity;
   const starLimitExceeded = starLimit !== '' && usedStars > Number(starLimit);
@@ -177,11 +224,15 @@ export default function ChallengeBuilderPage() {
   // `rarityOverride` is a slot's own rarity/rarityMode, when one is set — it
   // always wins over the squad-wide Team Rarity, same override order used
   // everywhere else a slot's rarity is resolved.
-  const matchesTeamConstraints = (op: Operator, rarityOverride?: Pick<ChallengeSlot, 'rarity' | 'rarityMode'>) => {
+  const matchesTeamConstraints = (
+    op: Operator,
+    rarityOverride?: Pick<ChallengeSlot, 'rarity' | 'rarityMode'>,
+  ) => {
     if (teamFaction && !op.factions.includes(teamFaction)) return false;
     if (teamArtist && !op.artists.includes(teamArtist)) return false;
     const rarity = rarityOverride?.rarity ?? (teamRarity !== '' ? teamRarity : undefined);
-    const rarityMode = rarityOverride?.rarity !== undefined ? rarityOverride.rarityMode : teamRarityMode;
+    const rarityMode =
+      rarityOverride?.rarity !== undefined ? rarityOverride.rarityMode : teamRarityMode;
     if (rarity === undefined) return true;
     return rarityMode === 'atMost' ? op.rarity <= rarity : op.rarity === rarity;
   };
@@ -196,13 +247,20 @@ export default function ChallengeBuilderPage() {
     if (!allOperators.length) return '';
     if (!teamFaction && !teamArtist && teamRarity === '') return '';
     if (allOperators.some((op) => matchesTeamConstraints(op))) return '';
-    const factionName = teamFaction ? (allFactions.find((f) => f.id === teamFaction)?.name ?? teamFaction) : '';
+    const factionName = teamFaction
+      ? (allFactions.find((f) => f.id === teamFaction)?.name ?? teamFaction)
+      : '';
     const parts = [
       teamFaction ? `the ${factionName} faction` : '',
       teamArtist ? `the ${teamArtist} artist` : '',
-      teamRarity !== '' ? `the ${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}-Star rarity` : '',
+      teamRarity !== ''
+        ? `the ${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}-Star rarity`
+        : '',
     ].filter(Boolean);
     return `No operator satisfies ${parts.join(' and ')} constraint${parts.length > 1 ? 's' : ''} together — this challenge can never be solved.`;
+    // matchesTeamConstraints is rebuilt every render but reads only the team
+    // values listed here, so listing it too would just defeat the memo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allOperators, teamFaction, teamArtist, teamRarity, teamRarityMode, allFactions]);
 
   // ── feasibility check ───────────────────────────────────────────────────────
@@ -232,17 +290,26 @@ export default function ChallengeBuilderPage() {
   const infeasibleSlots = useMemo(() => {
     if (!allOperators.length) return new Map<number, string>();
     const reasons = new Map<number, string>();
-    const factionName = teamFaction ? (allFactions.find((f) => f.id === teamFaction)?.name ?? teamFaction) : '';
-    const pinnedElsewhere = new Set(slots.map((s) => s.requiredGameId).filter((id): id is string => !!id));
+    const factionName = teamFaction
+      ? (allFactions.find((f) => f.id === teamFaction)?.name ?? teamFaction)
+      : '';
+    const pinnedElsewhere = new Set(
+      slots.map((s) => s.requiredGameId).filter((id): id is string => !!id),
+    );
 
     slots.forEach((slot, i) => {
       if (slot.requiredGameId) {
         // Same operator pinned to more than one slot — that's unsolvable,
         // since only one of the pins could ever actually be filled.
-        const duplicateIndex = slots.findIndex((s, j) => j !== i && s.requiredGameId === slot.requiredGameId);
+        const duplicateIndex = slots.findIndex(
+          (s, j) => j !== i && s.requiredGameId === slot.requiredGameId,
+        );
         if (duplicateIndex !== -1) {
           const opName = opById[slot.requiredGameId]?.name ?? 'This operator';
-          reasons.set(i, `${opName} is already pinned to slot ${duplicateIndex + 1} — an operator can only fill one slot.`);
+          reasons.set(
+            i,
+            `${opName} is already pinned to slot ${duplicateIndex + 1} — an operator can only fill one slot.`,
+          );
         }
         return;
       }
@@ -257,8 +324,9 @@ export default function ChallengeBuilderPage() {
         if (slot.operatorClass && op.operatorClass !== slot.operatorClass) return false;
         if (slot.subclass && op.subclass !== slot.subclass) return false;
         if (effectiveRarity !== undefined) {
-          if (effectiveRarityMode === 'atMost') { if (op.rarity > effectiveRarity) return false; }
-          else if (op.rarity !== effectiveRarity) return false;
+          if (effectiveRarityMode === 'atMost') {
+            if (op.rarity > effectiveRarity) return false;
+          } else if (op.rarity !== effectiveRarity) return false;
         }
         if (teamFaction && !op.factions.includes(teamFaction)) return false;
         if (teamArtist && !op.artists.includes(teamArtist)) return false;
@@ -269,29 +337,48 @@ export default function ChallengeBuilderPage() {
         const constraintDesc = [
           teamFaction ? `the ${factionName} faction constraint` : '',
           teamArtist ? `the ${teamArtist} artist constraint` : '',
-          usesTeamRarity ? `the ${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}-Star squad constraint` : '',
-        ].filter(Boolean).join(' and ');
-        reasons.set(i, `No operators match ${describeSlotConstraint(slot)}${constraintDesc ? ` with ${constraintDesc}` : ''}.`);
+          usesTeamRarity
+            ? `the ${teamRarityMode === 'atMost' ? `≤${teamRarity}` : `=${teamRarity}`}-Star squad constraint`
+            : '',
+        ]
+          .filter(Boolean)
+          .join(' and ');
+        reasons.set(
+          i,
+          `No operators match ${describeSlotConstraint(slot)}${constraintDesc ? ` with ${constraintDesc}` : ''}.`,
+        );
       }
     });
 
     return reasons;
-  }, [slots, allOperators, teamFaction, teamArtist, teamRarity, teamRarityMode, allFactions, opById]);
+  }, [
+    slots,
+    allOperators,
+    teamFaction,
+    teamArtist,
+    teamRarity,
+    teamRarityMode,
+    allFactions,
+    opById,
+  ]);
 
   // ── selection queries ───────────────────────────────────────────────────────
 
-  const isOperatorSelected = (gameId: string) =>
-    slots.some((s) => s.requiredGameId === gameId);
+  const isOperatorSelected = (gameId: string) => slots.some((s) => s.requiredGameId === gameId);
 
   // ── toggle handlers ─────────────────────────────────────────────────────────
 
-  const resetLink = () => { setCopied(false); setSaved(false); };
+  const resetLink = () => {
+    setCopied(false);
+    setSaved(false);
+  };
 
   // A max team size caps how many slots can ever be filled — adding more
   // constraints than that just creates dead entries no solver could ever
   // reach, so it's the effective ceiling whenever it's set and tighter than
   // the absolute grid size.
-  const slotCap = teamSize !== '' ? Math.min(Number(teamSize), MAX_CHALLENGE_SLOTS) : MAX_CHALLENGE_SLOTS;
+  const slotCap =
+    teamSize !== '' ? Math.min(Number(teamSize), MAX_CHALLENGE_SLOTS) : MAX_CHALLENGE_SLOTS;
 
   // Writes a slot at `index`, padding with empty ("Any Operator") slots up to
   // it rather than leaving a hole — a hole would serialize to `null` and
@@ -321,7 +408,11 @@ export default function ChallengeBuilderPage() {
   const toggleClass = (cls: string) => {
     if (selectedSlotIndex !== null) {
       const existing = slots[selectedSlotIndex];
-      setSlotAt(selectedSlotIndex, { operatorClass: cls as OperatorClass, rarity: existing?.rarity, rarityMode: existing?.rarityMode });
+      setSlotAt(selectedSlotIndex, {
+        operatorClass: cls as OperatorClass,
+        rarity: existing?.rarity,
+        rarityMode: existing?.rarityMode,
+      });
       return;
     }
     const openIndex = findOpenSlotIndex();
@@ -332,7 +423,12 @@ export default function ChallengeBuilderPage() {
   const toggleSubclass = (cls: string, sub: string) => {
     if (selectedSlotIndex !== null) {
       const existing = slots[selectedSlotIndex];
-      setSlotAt(selectedSlotIndex, { operatorClass: cls as OperatorClass, subclass: sub, rarity: existing?.rarity, rarityMode: existing?.rarityMode });
+      setSlotAt(selectedSlotIndex, {
+        operatorClass: cls as OperatorClass,
+        subclass: sub,
+        rarity: existing?.rarity,
+        rarityMode: existing?.rarityMode,
+      });
       return;
     }
     const openIndex = findOpenSlotIndex();
@@ -408,8 +504,7 @@ export default function ChallengeBuilderPage() {
   };
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(buildChallengeUrl(currentChallenge()));
-    setCopied(true);
+    copyText(buildChallengeUrl(currentChallenge()), () => setCopied(true));
   };
 
   // ── filtered picker items ───────────────────────────────────────────────────
@@ -449,15 +544,38 @@ export default function ChallengeBuilderPage() {
     // Re-picking the exact class this slot already has (with no subclass)
     // would just reassign the same value — not a real change.
     if (selectedSlot && selectedSlot.operatorClass === cls && !selectedSlot.subclass) return false;
-    if (!allOperators.some((op) => op.operatorClass === cls && matchesTeamConstraints(op, selectedSlot) && matchesSearchFilters(op))) return false;
+    if (
+      !allOperators.some(
+        (op) =>
+          op.operatorClass === cls &&
+          matchesTeamConstraints(op, selectedSlot) &&
+          matchesSearchFilters(op),
+      )
+    )
+      return false;
     return true;
   });
 
   const filteredSubclasses = allSubclasses.filter(({ operatorClass, subclass }) => {
     if (filters.operatorClass && filters.operatorClass !== operatorClass) return false;
-    if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q)) return false;
-    if (selectedSlot && selectedSlot.operatorClass === operatorClass && selectedSlot.subclass === subclass) return false;
-    if (!allOperators.some((op) => op.operatorClass === operatorClass && op.subclass === subclass && matchesTeamConstraints(op, selectedSlot) && matchesSearchFilters(op))) return false;
+    if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q))
+      return false;
+    if (
+      selectedSlot &&
+      selectedSlot.operatorClass === operatorClass &&
+      selectedSlot.subclass === subclass
+    )
+      return false;
+    if (
+      !allOperators.some(
+        (op) =>
+          op.operatorClass === operatorClass &&
+          op.subclass === subclass &&
+          matchesTeamConstraints(op, selectedSlot) &&
+          matchesSearchFilters(op),
+      )
+    )
+      return false;
     return true;
   });
 
@@ -473,7 +591,10 @@ export default function ChallengeBuilderPage() {
     if (filters.artist && !op.artists.includes(filters.artist)) return false;
     if (q) {
       const wordStarts = (text: string) =>
-        text.toLowerCase().split(/\W+/).some((word) => word.startsWith(q));
+        text
+          .toLowerCase()
+          .split(/\W+/)
+          .some((word) => word.startsWith(q));
       if (!op.name.toLowerCase().includes(q) && !wordStarts(op.operatorClass)) return false;
     }
     if (isOperatorSelected(op.gameId)) return false;
@@ -481,9 +602,9 @@ export default function ChallengeBuilderPage() {
     return true;
   });
 
-  const artistOptions = useMemo(() =>
-    [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) => a.localeCompare(b)),
-    [allOperators]
+  const artistOptions = useMemo(
+    () => [...new Set(allOperators.flatMap((op) => op.artists))].sort((a, b) => a.localeCompare(b)),
+    [allOperators],
   );
 
   // ── slot grid ───────────────────────────────────────────────────────────────
@@ -495,7 +616,8 @@ export default function ChallengeBuilderPage() {
   // class/subclass icon, a rarity-only slot's label, or empty for an "Any
   // Operator" slot.
   const squadPanelRef = useRef<HTMLDivElement>(null);
-  const usableSlotCount = numTeamSize > 0 ? Math.min(numTeamSize, MAX_CHALLENGE_SLOTS) : MAX_CHALLENGE_SLOTS;
+  const usableSlotCount =
+    numTeamSize > 0 ? Math.min(numTeamSize, MAX_CHALLENGE_SLOTS) : MAX_CHALLENGE_SLOTS;
   const stripCells: StripCell[] = Array.from({ length: displaySlotCount }, (_, i) => {
     if (i >= usableSlotCount) return { disabled: true };
     const slot = slots[i];
@@ -521,9 +643,11 @@ export default function ChallengeBuilderPage() {
         <div className="builder-panel" ref={squadPanelRef}>
           <BuilderHeader
             eyebrowText={isEditing ? 'Editing Challenge' : 'New Challenge'}
-            tooltipLabel={isEditing
-              ? 'Saving will overwrite this challenge’s existing save.'
-              : 'Saving will create a new challenge.'}
+            tooltipLabel={
+              isEditing
+                ? 'Saving will overwrite this challenge’s existing save.'
+                : 'Saving will create a new challenge.'
+            }
             countLabel="Challenge Squad"
             nameValue={challengeName}
             onNameChange={setChallengeName}
@@ -539,123 +663,35 @@ export default function ChallengeBuilderPage() {
           />
 
           <div className="squad-grid">
-              {Array.from({ length: displaySlotCount }).map((_, i) => {
-                const slot = slots[i];
+            {Array.from({ length: displaySlotCount }).map((_, i) => {
+              const slot = slots[i];
 
-                if (slot?.requiredGameId) {
-                  const op = opById[slot.requiredGameId];
-                  const displayName = op?.name ?? slot.requiredGameId.replace(/^char_\d+_/, '');
-                  const avatarUrl = `${AVATAR_BASE}/${slot.requiredGameId}.png`;
-                  const infeasible = infeasibleSlots.get(i);
-                  const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
-                  return (
-                    <div
-                      key={i}
-                      className="operator-card squad-slot squad-slot-clickable"
-                      style={{
-                        borderColor: infeasible ? 'var(--alert)' : op ? (RARITY_COLORS[op.rarity] ?? 'var(--edge)') : 'var(--amber)',
-                        borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
-                      }}
-                      onClick={selectThisSlot}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        // A keydown on the nested remove button bubbles up here too —
-                        // only select the slot when it originated on the container
-                        // itself, so the remove button's own action wins instead.
-                        if (e.target !== e.currentTarget) return;
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          selectThisSlot();
-                        }
-                      }}
-                    >
-                      {infeasible && <InfoTooltip className="slot-warning" icon="warning" label={infeasible} />}
-                      <img
-                        src={avatarUrl}
-                        alt={displayName}
-                        className="operator-avatar"
-                        loading="lazy"
-                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                      />
-                      <div className="operator-info">
-                        <span className="operator-name">{displayName}</span>
-                        <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
-                        <span
-                          className="operator-rarity"
-                          style={op ? undefined : { visibility: 'hidden' }}
-                          aria-label={op ? `${op.rarity}-star rarity` : undefined}
-                        >
-                          {op ? <RarityStars rarity={op.rarity} /> : '6*'}
-                        </span>
-                      </div>
-                      {/* Pinned indicator (top-left) and remove action (top-right) are
-                          independent badges — a pin here is still removable, unlike the
-                          solution builder's locked pin, so both show at once. */}
-                      <InfoTooltip
-                        className="slot-remove slot-locked"
-                        icon="lock"
-                        label="Pinned operator — not subject to this challenge's team-wide constraints"
-                      />
-                      <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
-                        <Icon name="dangerous" />
-                      </button>
-                    </div>
-                  );
-                }
-
-                // Beyond the max team size, a slot can never be filled while solving —
-                // show it as disabled rather than hiding it, so the 12-slot grid stays
-                // a stable reference point regardless of the team size constraint.
-                const isDisabled = numTeamSize > 0 && i >= numTeamSize;
-                if (isDisabled) {
-                  return (
-                    <div key={i} className="operator-card squad-slot squad-slot-empty squad-slot-disabled" aria-disabled="true">
-                      <div className="operator-avatar-placeholder">
-                        <Icon name="block" />
-                      </div>
-                      <div className="operator-info">
-                        <span className="operator-name">Disabled</span>
-                        <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
-                        <span className="operator-rarity" style={{ visibility: 'hidden' }}>6*</span>
-                      </div>
-                    </div>
-                  );
-                }
-
-                // Class/subclass-constrained slot, or a not-yet-materialized "Any
-                // Operator" slot — every non-disabled cell presents as a real,
-                // editable slot by default and only enters `slots[]` once a rarity
-                // is actually set on it (see updateSlot).
-                const effectiveSlot = slot ?? {};
-                const label = SUBCLASS_DISPLAY_NAMES[effectiveSlot.subclass ?? ''] ?? effectiveSlot.subclass ?? effectiveSlot.operatorClass ?? 'Any Operator';
-                const infeasibleConstraint = infeasibleSlots.get(i);
-                const rarity = rarityLabel(effectiveSlot);
-                const iconSlug = slotIconSlug(effectiveSlot);
-                // A slot can be materialized as an empty `{}` just by padding past it
-                // to reach a later slot (see setSlotAt/updateSlot) — that's an
-                // implementation detail, not something the user set, so it must stay
-                // visually identical to an untouched "Any Operator" placeholder: no
-                // remove button, since removing it would just shift every slot after
-                // it left with nothing to show for it.
-                const slotHasConstraint = hasConstraint(effectiveSlot);
-                const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
+              if (slot?.requiredGameId) {
+                const op = opById[slot.requiredGameId];
+                const displayName = op?.name ?? slot.requiredGameId.replace(/^char_\d+_/, '');
+                const avatarUrl = `${AVATAR_BASE}/${slot.requiredGameId}.png`;
+                const infeasible = infeasibleSlots.get(i);
+                const selectThisSlot = () =>
+                  setSelectedSlotIndex((prev) => (prev === i ? null : i));
                 return (
                   <div
                     key={i}
                     className="operator-card squad-slot squad-slot-clickable"
                     style={{
-                      borderColor: infeasibleConstraint ? 'var(--alert)' : 'var(--ink-dim)',
+                      borderColor: infeasible
+                        ? 'var(--alert)'
+                        : op
+                          ? (RARITY_COLORS[op.rarity] ?? 'var(--edge)')
+                          : 'var(--amber)',
                       borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
                     }}
                     onClick={selectThisSlot}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
-                      // A keydown on a nested control (remove/edit-rarity buttons)
-                      // bubbles up here too — only select the slot when it
-                      // originated on the container itself, so the nested
-                      // control's own action wins instead.
+                      // A keydown on the nested remove button bubbles up here too —
+                      // only select the slot when it originated on the container
+                      // itself, so the remove button's own action wins instead.
                       if (e.target !== e.currentTarget) return;
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -663,39 +699,183 @@ export default function ChallengeBuilderPage() {
                       }
                     }}
                   >
-                    {infeasibleConstraint && <InfoTooltip className="slot-warning" icon="warning" label={infeasibleConstraint} />}
-                    <div className="constraint-icon">
-                      {iconSlug ? (
-                        <span className={`ak ak-regular ak-${iconSlug}`}></span>
-                      ) : (
-                        // Any Operator — same generic icon the solution builder uses
-                        // for an unfilled/unconstrained slot.
-                        <Icon name="man_3" />
-                      )}
+                    {infeasible && (
+                      <InfoTooltip className="slot-warning" icon="warning" label={infeasible} />
+                    )}
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="operator-avatar"
+                      loading="lazy"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
+                    />
+                    <div className="operator-info">
+                      <span className="operator-name">{displayName}</span>
+                      <span className="operator-class" style={{ visibility: 'hidden' }}>
+                        x
+                      </span>
+                      <span
+                        className="operator-rarity"
+                        style={op ? undefined : { visibility: 'hidden' }}
+                        aria-label={op ? `${op.rarity}-star rarity` : undefined}
+                      >
+                        {op ? <RarityStars rarity={op.rarity} /> : '6*'}
+                      </span>
+                    </div>
+                    {/* Pinned indicator (top-left) and remove action (top-right) are
+                          independent badges — a pin here is still removable, unlike the
+                          solution builder's locked pin, so both show at once. */}
+                    <InfoTooltip
+                      className="slot-remove slot-locked"
+                      icon="lock"
+                      label="Pinned operator — not subject to this challenge's team-wide constraints"
+                    />
+                    <button
+                      className="slot-remove"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeSlot(i);
+                      }}
+                      aria-label="Remove"
+                    >
+                      <Icon name="dangerous" />
+                    </button>
+                  </div>
+                );
+              }
+
+              // Beyond the max team size, a slot can never be filled while solving —
+              // show it as disabled rather than hiding it, so the 12-slot grid stays
+              // a stable reference point regardless of the team size constraint.
+              const isDisabled = numTeamSize > 0 && i >= numTeamSize;
+              if (isDisabled) {
+                return (
+                  <div
+                    key={i}
+                    className="operator-card squad-slot squad-slot-empty squad-slot-disabled"
+                    aria-disabled="true"
+                  >
+                    <div className="operator-avatar-placeholder">
+                      <Icon name="block" />
                     </div>
                     <div className="operator-info">
-                      <span className="operator-name">{label}</span>
-                      {/* No subline text — class/subclass is already the card's name, not a
+                      <span className="operator-name">Disabled</span>
+                      <span className="operator-class" style={{ visibility: 'hidden' }}>
+                        x
+                      </span>
+                      <span className="operator-rarity" style={{ visibility: 'hidden' }}>
+                        6*
+                      </span>
+                    </div>
+                  </div>
+                );
+              }
+
+              // Class/subclass-constrained slot, or a not-yet-materialized "Any
+              // Operator" slot — every non-disabled cell presents as a real,
+              // editable slot by default and only enters `slots[]` once a rarity
+              // is actually set on it (see updateSlot).
+              const effectiveSlot = slot ?? {};
+              const label =
+                SUBCLASS_DISPLAY_NAMES[effectiveSlot.subclass ?? ''] ??
+                effectiveSlot.subclass ??
+                effectiveSlot.operatorClass ??
+                'Any Operator';
+              const infeasibleConstraint = infeasibleSlots.get(i);
+              const rarity = rarityLabel(effectiveSlot);
+              const iconSlug = slotIconSlug(effectiveSlot);
+              // A slot can be materialized as an empty `{}` just by padding past it
+              // to reach a later slot (see setSlotAt/updateSlot) — that's an
+              // implementation detail, not something the user set, so it must stay
+              // visually identical to an untouched "Any Operator" placeholder: no
+              // remove button, since removing it would just shift every slot after
+              // it left with nothing to show for it.
+              const slotHasConstraint = hasConstraint(effectiveSlot);
+              const selectThisSlot = () => setSelectedSlotIndex((prev) => (prev === i ? null : i));
+              return (
+                <div
+                  key={i}
+                  className="operator-card squad-slot squad-slot-clickable"
+                  style={{
+                    borderColor: infeasibleConstraint ? 'var(--alert)' : 'var(--ink-dim)',
+                    borderStyle: selectedSlotIndex === i ? 'solid' : 'dashed',
+                  }}
+                  onClick={selectThisSlot}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    // A keydown on a nested control (remove/edit-rarity buttons)
+                    // bubbles up here too — only select the slot when it
+                    // originated on the container itself, so the nested
+                    // control's own action wins instead.
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      selectThisSlot();
+                    }
+                  }}
+                >
+                  {infeasibleConstraint && (
+                    <InfoTooltip
+                      className="slot-warning"
+                      icon="warning"
+                      label={infeasibleConstraint}
+                    />
+                  )}
+                  <div className="constraint-icon">
+                    {iconSlug ? (
+                      <span className={`ak ak-regular ak-${iconSlug}`}></span>
+                    ) : (
+                      // Any Operator — same generic icon the solution builder uses
+                      // for an unfilled/unconstrained slot.
+                      <Icon name="man_3" />
+                    )}
+                  </div>
+                  <div className="operator-info">
+                    <span className="operator-name">{label}</span>
+                    {/* No subline text — class/subclass is already the card's name, not a
                           separate attribute. An empty <span> would collapse to 0 height
                           (unlike visibility:hidden with text), shrinking the whole grid row,
                           so a hidden placeholder still reserves the line. */}
-                      <span className="operator-class" style={{ visibility: 'hidden' }}>x</span>
-                      <span className="operator-rarity" style={rarity ? undefined : { visibility: 'hidden' }}>{rarity || '6*'}</span>
-                    </div>
-                    {slotHasConstraint && (
-                      <button className="slot-remove" onClick={(e) => { e.stopPropagation(); removeSlot(i); }} aria-label="Remove">
-                        <Icon name="dangerous" />
-                      </button>
-                    )}
-                    <button
-                      className="slot-edit-rarity"
-                      onClick={(e) => { e.stopPropagation(); setSelectedSlotIndex(i); setEditingSlotIndex(i); }}
-                      aria-label="Edit rarity"
-                    >✎</button>
+                    <span className="operator-class" style={{ visibility: 'hidden' }}>
+                      x
+                    </span>
+                    <span
+                      className="operator-rarity"
+                      style={rarity ? undefined : { visibility: 'hidden' }}
+                    >
+                      {rarity || '6*'}
+                    </span>
                   </div>
-                );
-              })}
-            </div>
+                  {slotHasConstraint && (
+                    <button
+                      className="slot-remove"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removeSlot(i);
+                      }}
+                      aria-label="Remove"
+                    >
+                      <Icon name="dangerous" />
+                    </button>
+                  )}
+                  <button
+                    className="slot-edit-rarity"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedSlotIndex(i);
+                      setEditingSlotIndex(i);
+                    }}
+                    aria-label="Edit rarity"
+                  >
+                    ✎
+                  </button>
+                </div>
+              );
+            })}
+          </div>
 
           {error && <p className="error-msg">{error}</p>}
         </div>
@@ -703,7 +883,10 @@ export default function ChallengeBuilderPage() {
         <div className="stage-panel">
           <StageSelector
             value={stage}
-            onChange={(code) => { setStage(code); resetLink(); }}
+            onChange={(code) => {
+              setStage(code);
+              resetLink();
+            }}
           />
           <div className="challenge-constraints-inputs">
             <div className="challenge-constraint-row">
@@ -721,7 +904,10 @@ export default function ChallengeBuilderPage() {
                 <input
                   type="number"
                   value={starLimit}
-                  onChange={(e) => { setStarLimit(e.target.value ? Number(e.target.value) : ''); resetLink(); }}
+                  onChange={(e) => {
+                    setStarLimit(e.target.value ? Number(e.target.value) : '');
+                    resetLink();
+                  }}
                   min={1}
                   max={72}
                   placeholder="No limit"
@@ -733,7 +919,10 @@ export default function ChallengeBuilderPage() {
                 <input
                   type="number"
                   value={teamSize}
-                  onChange={(e) => { setTeamSize(e.target.value ? Number(e.target.value) : ''); resetLink(); }}
+                  onChange={(e) => {
+                    setTeamSize(e.target.value ? Number(e.target.value) : '');
+                    resetLink();
+                  }}
                   min={1}
                   max={12}
                   placeholder="No limit"
@@ -743,10 +932,18 @@ export default function ChallengeBuilderPage() {
             </div>
             <div className="challenge-constraint-row">
               <div className="slot-field">
-                <label className={teamConstraintsError && teamRarity !== '' ? 'label-with-info' : undefined}>
+                <label
+                  className={
+                    teamConstraintsError && teamRarity !== '' ? 'label-with-info' : undefined
+                  }
+                >
                   Team rarity
                   {teamConstraintsError && teamRarity !== '' && (
-                    <InfoTooltip icon="warning" className="label-warning" label={teamConstraintsError} />
+                    <InfoTooltip
+                      icon="warning"
+                      className="label-warning"
+                      label={teamConstraintsError}
+                    />
                   )}
                 </label>
                 <select
@@ -759,14 +956,21 @@ export default function ChallengeBuilderPage() {
                   className="slot-number-input"
                 >
                   <option value="">No restriction</option>
-                  {[1, 2, 3, 4, 5, 6].map((r) => <option key={r} value={r}>{r}*</option>)}
+                  {[1, 2, 3, 4, 5, 6].map((r) => (
+                    <option key={r} value={r}>
+                      {r}*
+                    </option>
+                  ))}
                 </select>
               </div>
               <div className="slot-field">
                 <label>Specificity</label>
                 <select
                   value={teamRarityMode}
-                  onChange={(e) => { setTeamRarityMode(e.target.value as 'exact' | 'atMost'); resetLink(); }}
+                  onChange={(e) => {
+                    setTeamRarityMode(e.target.value as 'exact' | 'atMost');
+                    resetLink();
+                  }}
                   className="slot-number-input"
                   disabled={teamRarity === ''}
                 >
@@ -776,20 +980,31 @@ export default function ChallengeBuilderPage() {
               </div>
             </div>
             <div className="slot-field">
-              <label className={teamConstraintsError && teamFaction ? 'label-with-info' : undefined}>
+              <label
+                className={teamConstraintsError && teamFaction ? 'label-with-info' : undefined}
+              >
                 Team faction
                 {teamConstraintsError && teamFaction && (
-                  <InfoTooltip icon="warning" className="label-warning" label={teamConstraintsError} />
+                  <InfoTooltip
+                    icon="warning"
+                    className="label-warning"
+                    label={teamConstraintsError}
+                  />
                 )}
               </label>
               <select
                 value={teamFaction}
-                onChange={(e) => { setTeamFaction(e.target.value); resetLink(); }}
+                onChange={(e) => {
+                  setTeamFaction(e.target.value);
+                  resetLink();
+                }}
                 className="slot-number-input"
               >
                 <option value="">No restriction</option>
                 {allFactions.map((f) => (
-                  <option key={f.id} value={f.id}>{f.name}</option>
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
                 ))}
               </select>
             </div>
@@ -797,17 +1012,26 @@ export default function ChallengeBuilderPage() {
               <label className={teamConstraintsError && teamArtist ? 'label-with-info' : undefined}>
                 Team artist
                 {teamConstraintsError && teamArtist && (
-                  <InfoTooltip icon="warning" className="label-warning" label={teamConstraintsError} />
+                  <InfoTooltip
+                    icon="warning"
+                    className="label-warning"
+                    label={teamConstraintsError}
+                  />
                 )}
               </label>
               <select
                 value={teamArtist}
-                onChange={(e) => { setTeamArtist(e.target.value); resetLink(); }}
+                onChange={(e) => {
+                  setTeamArtist(e.target.value);
+                  resetLink();
+                }}
                 className="slot-number-input"
               >
                 <option value="">No restriction</option>
                 {artistOptions.map((a) => (
-                  <option key={a} value={a}>{a}</option>
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
                 ))}
               </select>
             </div>
@@ -824,30 +1048,41 @@ export default function ChallengeBuilderPage() {
           activeIndex={selectedSlotIndex}
           onClick={() => squadPanelRef.current?.scrollIntoView({ block: 'start' })}
         />
-        <OperatorFilter filters={filters} onChange={setFilters} factionOptions={allFactions} artistOptions={artistOptions} showClasses={showClasses} onShowClassesChange={setShowClasses} />
+        <OperatorFilter
+          filters={filters}
+          onChange={setFilters}
+          factionOptions={allFactions}
+          artistOptions={artistOptions}
+          showClasses={showClasses}
+          onShowClassesChange={setShowClasses}
+        />
         <div className="operator-grid">
           {noSlotToFill ? (
-            <p className="no-results select-slot-tip">Every slot has a constraint — select one to change it.</p>
+            <p className="no-results select-slot-tip">
+              Every slot has a constraint — select one to change it.
+            </p>
           ) : (
             <>
-              {showClasses && filteredClasses.map((cls) => (
-                <ConstraintCard
-                  key={`class-${cls}`}
-                  iconSlug={CLASS_ICONS[cls]}
-                  name={cls}
-                  selected={false}
-                  onClick={() => toggleClass(cls)}
-                />
-              ))}
-              {showClasses && filteredSubclasses.map(({ operatorClass, subclass }) => (
-                <ConstraintCard
-                  key={`sub-${operatorClass}-${subclass}`}
-                  iconSlug={subclassToSlug(subclass)}
-                  name={SUBCLASS_DISPLAY_NAMES[subclass] ?? subclass}
-                  selected={false}
-                  onClick={() => toggleSubclass(operatorClass, subclass)}
-                />
-              ))}
+              {showClasses &&
+                filteredClasses.map((cls) => (
+                  <ConstraintCard
+                    key={`class-${cls}`}
+                    iconSlug={CLASS_ICONS[cls]}
+                    name={cls}
+                    selected={false}
+                    onClick={() => toggleClass(cls)}
+                  />
+                ))}
+              {showClasses &&
+                filteredSubclasses.map(({ operatorClass, subclass }) => (
+                  <ConstraintCard
+                    key={`sub-${operatorClass}-${subclass}`}
+                    iconSlug={subclassToSlug(subclass)}
+                    name={SUBCLASS_DISPLAY_NAMES[subclass] ?? subclass}
+                    selected={false}
+                    onClick={() => toggleSubclass(operatorClass, subclass)}
+                  />
+                ))}
               {filteredOperators.map((op) => (
                 <OperatorCard
                   key={op.gameId}
@@ -856,9 +1091,9 @@ export default function ChallengeBuilderPage() {
                   hideClass
                 />
               ))}
-              {(!showClasses || (filteredClasses.length === 0 && filteredSubclasses.length === 0)) && filteredOperators.length === 0 && (
-                <p className="no-results">No results.</p>
-              )}
+              {(!showClasses ||
+                (filteredClasses.length === 0 && filteredSubclasses.length === 0)) &&
+                filteredOperators.length === 0 && <p className="no-results">No results.</p>}
             </>
           )}
         </div>
@@ -875,20 +1110,29 @@ export default function ChallengeBuilderPage() {
                 const rarity = e.target.value ? Number(e.target.value) : undefined;
                 updateSlot(editingSlotIndex, {
                   rarity,
-                  rarityMode: rarity === undefined ? undefined : (editingSlot.rarityMode ?? 'exact'),
+                  rarityMode:
+                    rarity === undefined ? undefined : (editingSlot.rarityMode ?? 'exact'),
                 });
               }}
               className="filter-select"
             >
               <option value="">—</option>
-              {[1, 2, 3, 4, 5, 6].map((r) => <option key={r} value={r}>{r}*</option>)}
+              {[1, 2, 3, 4, 5, 6].map((r) => (
+                <option key={r} value={r}>
+                  {r}*
+                </option>
+              ))}
             </select>
           </div>
-          <div className={`slot-field${editingSlot.rarity === undefined ? ' slot-pin-disabled' : ''}`}>
+          <div
+            className={`slot-field${editingSlot.rarity === undefined ? ' slot-pin-disabled' : ''}`}
+          >
             <label>Specificity</label>
             <select
               value={editingSlot.rarityMode ?? 'exact'}
-              onChange={(e) => updateSlot(editingSlotIndex, { rarityMode: e.target.value as 'exact' | 'atMost' })}
+              onChange={(e) =>
+                updateSlot(editingSlotIndex, { rarityMode: e.target.value as 'exact' | 'atMost' })
+              }
               className="filter-select"
               disabled={editingSlot.rarity === undefined}
             >

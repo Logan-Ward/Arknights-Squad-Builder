@@ -17,7 +17,7 @@ updates:
       # audit can raise a dozen at once that all touch package-lock.json.
       npm-security:
         applies-to: security-updates
-        patterns: ["*"]
+        patterns: ['*']
     commit-message:
       prefix: chore(deps)
 
