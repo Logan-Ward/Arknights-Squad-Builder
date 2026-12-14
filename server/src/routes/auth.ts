@@ -218,7 +218,7 @@ router.post('/dev-seed', devRoutesOnly, asyncRoute(async (_req: Request, res: Re
         User.findOneAndUpdate(
           { username },
           { username, email, passwordHash },
-          { upsert: true, new: true, select: PRIVATE_FIELDS }
+          { upsert: true, returnDocument: 'after', select: PRIVATE_FIELDS }
         )
       )
     );

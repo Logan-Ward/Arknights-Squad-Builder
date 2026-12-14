@@ -34,7 +34,7 @@ router.put('/my/by-client/:clientId', requireAuth, asyncRoute<AuthRequest>(async
       { userId: req.userId, clientId: req.params.clientId },
       // null, because Mongoose skips undefined and a cleared field would survive.
       { $set: { name, operators: operators ?? [], stage: stage ?? null, notes: notes ?? null } },
-      { upsert: true, new: true, runValidators: true }
+      { upsert: true, returnDocument: 'after', runValidators: true }
     );
     res.json(squad);
   } catch (err) {
