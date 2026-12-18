@@ -1317,6 +1317,64 @@ button.btn::-moz-focus-inner {
   outline: none;
   border-color: var(--amber);
 }
+/* Typeable dropdown (FilterCombobox): a text input styled as .filter-select
+   (filter bar) or .slot-select (form field), plus a drawn arrow standing in
+   for the one a native select provides. */
+.filter-combobox {
+  position: relative;
+}
+.filter-combobox-filter {
+  flex-shrink: 0;
+  width: 160px;
+}
+.filter-combobox input {
+  width: 100%;
+  padding-right: 24px;
+  text-overflow: ellipsis;
+}
+/* "All Classes" etc. is the control's current state, not a hint, so it reads
+   at full strength like a native select's value. */
+.filter-combobox input::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+.filter-combobox::after {
+  content: '';
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  width: 8px;
+  height: 4px;
+  transform: translateY(-50%);
+  background: var(--ink-dim);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  pointer-events: none;
+}
+.filter-dropdown {
+  position: fixed;
+  z-index: 100;
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  list-style: none;
+}
+.filter-dropdown li {
+  padding: 8px;
+  border-left: 2px solid transparent;
+  font-size: var(--text-13);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.filter-dropdown li.active {
+  background: var(--raised);
+}
+.filter-dropdown li[aria-selected='true'] {
+  border-left-color: var(--amber);
+}
+.filter-dropdown .filter-dropdown-empty {
+  color: var(--ink-dim);
+  cursor: default;
+}
 .filter-search-wrap {
   position: relative;
   flex: 1;
@@ -2333,6 +2391,7 @@ button.btn::-moz-focus-inner {
     grid-column: 1 / -1;
     min-width: 0;
   }
+  .operator-filter .filter-combobox,
   .operator-filter .filter-select {
     width: 100%;
     min-width: 0;
@@ -2348,6 +2407,11 @@ button.btn::-moz-focus-inner {
   .filter-search,
   .filter-select {
     height: 44px;
+  }
+  .filter-dropdown li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
   }
   .stage-search-input {
     min-height: 44px;

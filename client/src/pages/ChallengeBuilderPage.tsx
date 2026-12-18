@@ -15,6 +15,7 @@ import type {
   OperatorFilters,
 } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
+import FilterCombobox from '../components/FilterCombobox';
 import InfoTooltip from '../components/InfoTooltip';
 import Modal from '../components/Modal';
 import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
@@ -995,21 +996,17 @@ export default function ChallengeBuilderPage() {
                   />
                 )}
               </label>
-              <select
+              <FilterCombobox
+                variant="field"
+                label="Team faction"
+                allLabel="No restriction"
                 value={teamFaction}
-                onChange={(e) => {
-                  setTeamFaction(e.target.value);
+                onChange={(v) => {
+                  setTeamFaction(v);
                   resetLink();
                 }}
-                className="slot-number-input"
-              >
-                <option value="">No restriction</option>
-                {allFactions.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
+                options={allFactions.map((f) => ({ value: f.id, label: f.name }))}
+              />
             </div>
             <div className="slot-field">
               <label className={teamConstraintsError && teamArtist ? 'label-with-info' : undefined}>
@@ -1022,21 +1019,17 @@ export default function ChallengeBuilderPage() {
                   />
                 )}
               </label>
-              <select
+              <FilterCombobox
+                variant="field"
+                label="Team artist"
+                allLabel="No restriction"
                 value={teamArtist}
-                onChange={(e) => {
-                  setTeamArtist(e.target.value);
+                onChange={(v) => {
+                  setTeamArtist(v);
                   resetLink();
                 }}
-                className="slot-number-input"
-              >
-                <option value="">No restriction</option>
-                {artistOptions.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
+                options={artistOptions.map((a) => ({ value: a, label: a }))}
+              />
             </div>
           </div>
         </div>
