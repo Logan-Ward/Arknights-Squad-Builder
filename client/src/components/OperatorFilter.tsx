@@ -1,4 +1,5 @@
 import type { OperatorClass, OperatorFilters } from '../types';
+import FilterCombobox from './FilterCombobox';
 import Icon from './Icon';
 
 const CLASSES: OperatorClass[] = [
@@ -55,20 +56,13 @@ export default function OperatorFilter({
         </button>
       </div>
 
-      <select
+      <FilterCombobox
+        label="Class"
+        allLabel="All Classes"
         value={filters.operatorClass ?? ''}
-        onChange={(e) =>
-          onChange({ ...filters, operatorClass: e.target.value as OperatorClass | '' })
-        }
-        className="filter-select"
-      >
-        <option value="">All Classes</option>
-        {CLASSES.map((c) => (
-          <option key={c} value={c}>
-            {c}
-          </option>
-        ))}
-      </select>
+        onChange={(v) => onChange({ ...filters, operatorClass: v as OperatorClass | '' })}
+        options={CLASSES.map((c) => ({ value: c, label: c }))}
+      />
 
       <select
         value={filters.rarity ?? ''}
@@ -86,33 +80,23 @@ export default function OperatorFilter({
       </select>
 
       {factionOptions && factionOptions.length > 0 && (
-        <select
+        <FilterCombobox
+          label="Faction"
+          allLabel="All Factions"
           value={filters.faction ?? ''}
-          onChange={(e) => onChange({ ...filters, faction: e.target.value })}
-          className="filter-select"
-        >
-          <option value="">All Factions</option>
-          {factionOptions.map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onChange({ ...filters, faction: v })}
+          options={factionOptions.map((f) => ({ value: f.id, label: f.name }))}
+        />
       )}
 
       {artistOptions && artistOptions.length > 0 && (
-        <select
+        <FilterCombobox
+          label="Artist"
+          allLabel="All Artists"
           value={filters.artist ?? ''}
-          onChange={(e) => onChange({ ...filters, artist: e.target.value })}
-          className="filter-select"
-        >
-          <option value="">All Artists</option>
-          {artistOptions.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => onChange({ ...filters, artist: v })}
+          options={artistOptions.map((a) => ({ value: a, label: a }))}
+        />
       )}
 
       {onShowClassesChange && (
