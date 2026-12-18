@@ -30,6 +30,7 @@ import {
 } from '../components/SlotCard';
 import Icon from '../components/Icon';
 import { copyText } from '../lib/clipboard';
+import { matchesOperatorSearch, matchesSubclass } from '../lib/operatorSearch';
 
 const MAX_CHALLENGE_SLOTS = 12;
 const AVATAR_BASE =
@@ -509,6 +510,10 @@ export default function ChallengeBuilderPage() {
 
   // ── filtered picker items ───────────────────────────────────────────────────
 
+  const factionNames = useMemo(
+    () => Object.fromEntries(allFactions.map((f) => [f.id, f.name])),
+    [allFactions],
+  );
   const q = (filters.search ?? '').toLowerCase();
 
   // Only an explicitly selected slot's own rarity pre-filters the picker (an
@@ -558,7 +563,12 @@ export default function ChallengeBuilderPage() {
 
   const filteredSubclasses = allSubclasses.filter(({ operatorClass, subclass }) => {
     if (filters.operatorClass && filters.operatorClass !== operatorClass) return false;
-    if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q))
+    if (
+      q &&
+      !subclass.toLowerCase().includes(q) &&
+      !matchesSubclass(subclass, q) &&
+      !operatorClass.toLowerCase().includes(q)
+    )
       return false;
     if (
       selectedSlot &&
@@ -589,14 +599,7 @@ export default function ChallengeBuilderPage() {
     if (filters.rarity && op.rarity !== filters.rarity) return false;
     if (filters.faction && !op.factions.includes(filters.faction)) return false;
     if (filters.artist && !op.artists.includes(filters.artist)) return false;
-    if (q) {
-      const wordStarts = (text: string) =>
-        text
-          .toLowerCase()
-          .split(/\W+/)
-          .some((word) => word.startsWith(q));
-      if (!op.name.toLowerCase().includes(q) && !wordStarts(op.operatorClass)) return false;
-    }
+    if (q && !matchesOperatorSearch(op, q, factionNames)) return false;
     if (isOperatorSelected(op.gameId)) return false;
     if (starBudget < op.rarity) return false;
     return true;

@@ -16,6 +16,7 @@ import SquadSlot from '../components/SquadSlot';
 import StageSelector from '../components/StageSelector';
 import SquadStrip from '../components/SquadStrip';
 import { copyText } from '../lib/clipboard';
+import { matchesOperatorSearch } from '../lib/operatorSearch';
 
 const MAX_SQUAD_SIZE = 12;
 const DEFAULT_SQUAD_NAME = 'My Squad';
@@ -98,21 +99,7 @@ export default function SquadBuilderPage() {
     if (filters.rarity && op.rarity !== filters.rarity) return false;
     if (filters.faction && !op.factions.includes(filters.faction)) return false;
     if (filters.artist && !op.artists.includes(filters.artist)) return false;
-    if (filters.search) {
-      const q = filters.search.toLowerCase();
-      const wordStarts = (text: string) =>
-        text
-          .toLowerCase()
-          .split(/\W+/)
-          .some((word) => word.startsWith(q));
-      const matchesName = op.name.toLowerCase().includes(q);
-      const matchesClass = wordStarts(op.operatorClass);
-      const matchesFaction = op.factions.some(
-        (f) => f.toLowerCase().includes(q) || wordStarts(factionNames[f] ?? ''),
-      );
-      const matchesArtist = op.artists.some((a) => wordStarts(a));
-      if (!matchesName && !matchesClass && !matchesFaction && !matchesArtist) return false;
-    }
+    if (filters.search && !matchesOperatorSearch(op, filters.search, factionNames)) return false;
     if (squadIds.includes(op.gameId)) return false;
     return true;
   });
