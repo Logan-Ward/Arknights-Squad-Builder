@@ -22,6 +22,7 @@ import SquadStrip, { type StripCell } from '../components/SquadStrip';
 import StageSelector from '../components/StageSelector';
 import { SUBCLASS_DISPLAY_NAMES, slotIconSlug } from '../components/SlotCard';
 import { copyText } from '../lib/clipboard';
+import { matchesOperatorSearch } from '../lib/operatorSearch';
 
 const MAX_SQUAD_SIZE = 12;
 
@@ -333,11 +334,7 @@ export default function ChallengeReceivedPage() {
       if (filters.rarity && op.rarity !== filters.rarity) return false;
       if (filters.faction && !op.factions.includes(filters.faction)) return false;
       if (filters.artist && !op.artists.includes(filters.artist)) return false;
-      if (filters.search) {
-        const q = filters.search.toLowerCase();
-        if (!op.name.toLowerCase().includes(q) && !op.operatorClass.toLowerCase().includes(q))
-          return false;
-      }
+      if (filters.search && !matchesOperatorSearch(op, filters.search, factionNames)) return false;
       if (activeSlot !== null && !matchesSlot(op, activeReqSlot, globalRarity, globalRarityMode))
         return false;
       if (fills.includes(op.gameId)) return false;
@@ -348,6 +345,7 @@ export default function ChallengeReceivedPage() {
   }, [
     allOperators,
     filters,
+    factionNames,
     activeSlot,
     requiredSlots,
     fills,
