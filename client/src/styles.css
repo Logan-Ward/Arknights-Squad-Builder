@@ -731,7 +731,15 @@ button.btn::-moz-focus-inner {
 .home-page h1 {
   font-size: var(--text-40);
   color: var(--amber);
-  margin-bottom: 40px;
+  margin-bottom: 24px;
+}
+/* Says what the tool does in the words people search for. */
+.home-intro {
+  max-width: 640px;
+  margin: 0 auto 40px;
+  color: var(--ink-dim);
+  font-size: var(--text-16);
+  line-height: 1.6;
 }
 .home-actions {
   display: flex;
