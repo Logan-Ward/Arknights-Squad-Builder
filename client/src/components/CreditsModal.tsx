@@ -27,6 +27,10 @@ export default function CreditsModal({ onClose }: { onClose: () => void }) {
           <Source href="https://github.com/google/material-design-icons">Material Symbols</Source>{' '}
           Sharp by Google (Apache 2.0)
         </Credit>
+        <Credit label="Visitor statistics">
+          <Source href="https://www.goatcounter.com">GoatCounter</Source>, which counts page views
+          without cookies or personal data
+        </Credit>
         <Credit label="Arknights">
           This is an unofficial fan project, not affiliated with or endorsed by Hypergryph or
           Yostar. Arknights and its artwork belong to their respective owners.
