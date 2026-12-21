@@ -31,6 +31,12 @@ app.use(securityHeaders);
 // Express's default 100kb cap; every request body is a single small squad,
 // challenge or solution.
 app.use(express.json());
+// Express 5 leaves req.body undefined when a request has no JSON body, and the
+// routes destructure it before validating; {} lets them answer 400, not 500.
+app.use((req, _res, next) => {
+  req.body ??= {};
+  next();
+});
 
 app.use('/api/auth', authRoutes);
 app.use('/api/operators', operatorRoutes);
@@ -87,7 +93,9 @@ function serveClient(server: express.Express): void {
     }),
   );
   server.use(express.static(clientDist));
-  server.get('*', (_req, res) => {
-    res.sendFile(path.join(clientDist, 'index.html'));
+  server.get('/{*splat}', (_req, res) => {
+    // root keeps send's dotfile check to paths inside client/dist; an absolute
+    // path would 404 whenever the app is installed under a dot-directory.
+    res.sendFile('index.html', { root: clientDist });
   });
 }

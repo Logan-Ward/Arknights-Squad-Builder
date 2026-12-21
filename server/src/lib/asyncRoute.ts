@@ -2,9 +2,9 @@ import { Request, Response, NextFunction, RequestHandler } from 'express';
 
 /**
  * Wraps an async route handler so anything it throws reaches Express's error
- * handler (see middleware/errors.ts). Express 4 ignores a handler's promise,
- * so without this an error outside the handler's own try/catch becomes an
- * unhandled rejection, which stops the whole server.
+ * handler (see middleware/errors.ts), and lets the handler declare a narrower
+ * request type such as AuthRequest. Express 5 forwards a rejected promise to
+ * next() on its own; this makes that explicit rather than relying on it.
  *
  * @example
  *   router.get('/', asyncRoute(async (req, res) => { ... }));
