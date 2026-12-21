@@ -16,6 +16,7 @@ import MyChallengesPage from './pages/MyChallengesPage';
 import MySolutionsPage from './pages/MySolutionsPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { usePageViews } from './lib/analytics';
+import { usePageMeta } from './lib/pageMeta';
 import './styles.css';
 
 // Dev-only test-data tool. Lazy so production builds, where the route below
@@ -26,7 +27,7 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <PageViews />
+        <RouteEffects />
         <Navbar />
         {/* tabIndex=-1: without it, Chromium/Firefox add this to the Tab
             order on their own because it's a scroll container (overflow-y:
@@ -69,8 +70,9 @@ export default function App() {
   );
 }
 
-/** Renders nothing; exists so the page-view hook runs inside the router. */
-function PageViews() {
+/** Renders nothing; exists so the page-view and page-meta hooks run inside the router. */
+function RouteEffects() {
   usePageViews();
+  usePageMeta();
   return null;
 }
