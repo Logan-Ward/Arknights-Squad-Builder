@@ -77,7 +77,9 @@ mongoose
  * only: in dev the Vite server serves the client and proxies /api here.
  * Every non-API GET that isn't a file returns index.html so client-side
  * routes (/challenge/view, /my-squads, ...) survive a refresh or a
- * pasted link; React Router then renders the page, or NotFoundPage.
+ * pasted link; React Router then renders the page, or NotFoundPage. Paths
+ * that aren't client routes get the same page with a 404 status, so search
+ * engines don't index them.
  */
 function serveClient(server: express.Express): void {
   const clientDist = path.resolve(__dirname, '../../client/dist');
@@ -93,9 +95,34 @@ function serveClient(server: express.Express): void {
     }),
   );
   server.use(express.static(clientDist));
-  server.get('/{*splat}', (_req, res) => {
+  server.get('/{*splat}', (req, res) => {
+    if (!isClientRoute(req.path)) res.status(404);
     // root keeps send's dotfile check to paths inside client/dist; an absolute
     // path would 404 whenever the app is installed under a dot-directory.
     res.sendFile('index.html', { root: clientDist });
   });
+}
+
+// The <Route> paths in client/src/App.tsx, which this list must match. A
+// route missing here still works in the browser, but answers with a 404
+// status that tells search engines it doesn't exist.
+const CLIENT_ROUTES = new Set([
+  '/',
+  '/login',
+  '/register',
+  '/recover',
+  '/reset-password',
+  '/builder',
+  '/my-squads',
+  '/challenge/create',
+  '/challenge/view',
+  '/challenges/my',
+  '/challenges/solutions',
+]);
+const CHALLENGE_ID_ROUTE = /^\/challenge\/[^/]+$/; // /challenge/:id
+
+/** Matches the way React Router does: case-insensitive, trailing slash ignored. */
+function isClientRoute(pathname: string): boolean {
+  const normalized = pathname.toLowerCase().replace(/(.)\/+$/, '$1');
+  return CLIENT_ROUTES.has(normalized) || CHALLENGE_ID_ROUTE.test(normalized);
 }
