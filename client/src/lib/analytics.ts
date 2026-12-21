@@ -10,7 +10,12 @@ import { useLocation } from 'react-router-dom';
  * Both origins below are also allowlisted in the server's CSP
  * (server/src/middleware/security.ts); change them together.
  */
-const SCRIPT_URL = 'https://gc.zgo.at/count.js';
+const SCRIPT_URL = 'https://gc.zgo.at/count.v5.js';
+// count.js runs with this origin's access, including the login token in
+// localStorage. The versioned file never changes, so the browser refuses it
+// if its contents ever differ from this hash. To upgrade, take the new file
+// name and hash from https://www.goatcounter.com/code/countjs-versions.
+const SCRIPT_INTEGRITY = 'sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ';
 const COUNT_URL = 'https://wardlogan.goatcounter.com/count';
 
 declare global {
@@ -52,6 +57,8 @@ function loadScript(): void {
   const script = document.createElement('script');
   script.async = true;
   script.src = SCRIPT_URL;
+  script.integrity = SCRIPT_INTEGRITY;
+  script.crossOrigin = 'anonymous'; // the browser checks integrity only on CORS requests
   // count.js finds its settings by looking for this attribute on a script tag.
   script.dataset.goatcounter = COUNT_URL;
   script.dataset.goatcounterSettings = JSON.stringify({ no_onload: true });
