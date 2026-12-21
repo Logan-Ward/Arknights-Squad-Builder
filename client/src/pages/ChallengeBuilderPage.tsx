@@ -15,6 +15,7 @@ import type {
   OperatorFilters,
 } from '../types';
 import BuilderHeader from '../components/BuilderHeader';
+import FilterCombobox from '../components/FilterCombobox';
 import InfoTooltip from '../components/InfoTooltip';
 import Modal from '../components/Modal';
 import OperatorCard, { RarityStars, RARITY_COLORS } from '../components/OperatorCard';
@@ -30,6 +31,7 @@ import {
 } from '../components/SlotCard';
 import Icon from '../components/Icon';
 import { copyText } from '../lib/clipboard';
+import { matchesOperatorSearch, matchesSubclass } from '../lib/operatorSearch';
 
 const MAX_CHALLENGE_SLOTS = 12;
 const AVATAR_BASE =
@@ -509,6 +511,10 @@ export default function ChallengeBuilderPage() {
 
   // ── filtered picker items ───────────────────────────────────────────────────
 
+  const factionNames = useMemo(
+    () => Object.fromEntries(allFactions.map((f) => [f.id, f.name])),
+    [allFactions],
+  );
   const q = (filters.search ?? '').toLowerCase();
 
   // Only an explicitly selected slot's own rarity pre-filters the picker (an
@@ -558,7 +564,12 @@ export default function ChallengeBuilderPage() {
 
   const filteredSubclasses = allSubclasses.filter(({ operatorClass, subclass }) => {
     if (filters.operatorClass && filters.operatorClass !== operatorClass) return false;
-    if (q && !subclass.toLowerCase().includes(q) && !operatorClass.toLowerCase().includes(q))
+    if (
+      q &&
+      !subclass.toLowerCase().includes(q) &&
+      !matchesSubclass(subclass, q) &&
+      !operatorClass.toLowerCase().includes(q)
+    )
       return false;
     if (
       selectedSlot &&
@@ -589,14 +600,7 @@ export default function ChallengeBuilderPage() {
     if (filters.rarity && op.rarity !== filters.rarity) return false;
     if (filters.faction && !op.factions.includes(filters.faction)) return false;
     if (filters.artist && !op.artists.includes(filters.artist)) return false;
-    if (q) {
-      const wordStarts = (text: string) =>
-        text
-          .toLowerCase()
-          .split(/\W+/)
-          .some((word) => word.startsWith(q));
-      if (!op.name.toLowerCase().includes(q) && !wordStarts(op.operatorClass)) return false;
-    }
+    if (q && !matchesOperatorSearch(op, q, factionNames)) return false;
     if (isOperatorSelected(op.gameId)) return false;
     if (starBudget < op.rarity) return false;
     return true;
@@ -992,21 +996,17 @@ export default function ChallengeBuilderPage() {
                   />
                 )}
               </label>
-              <select
+              <FilterCombobox
+                variant="field"
+                label="Team faction"
+                allLabel="No restriction"
                 value={teamFaction}
-                onChange={(e) => {
-                  setTeamFaction(e.target.value);
+                onChange={(v) => {
+                  setTeamFaction(v);
                   resetLink();
                 }}
-                className="slot-number-input"
-              >
-                <option value="">No restriction</option>
-                {allFactions.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name}
-                  </option>
-                ))}
-              </select>
+                options={allFactions.map((f) => ({ value: f.id, label: f.name }))}
+              />
             </div>
             <div className="slot-field">
               <label className={teamConstraintsError && teamArtist ? 'label-with-info' : undefined}>
@@ -1019,21 +1019,17 @@ export default function ChallengeBuilderPage() {
                   />
                 )}
               </label>
-              <select
+              <FilterCombobox
+                variant="field"
+                label="Team artist"
+                allLabel="No restriction"
                 value={teamArtist}
-                onChange={(e) => {
-                  setTeamArtist(e.target.value);
+                onChange={(v) => {
+                  setTeamArtist(v);
                   resetLink();
                 }}
-                className="slot-number-input"
-              >
-                <option value="">No restriction</option>
-                {artistOptions.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
+                options={artistOptions.map((a) => ({ value: a, label: a }))}
+              />
             </div>
           </div>
         </div>
