@@ -9,8 +9,7 @@ router.get(
   '/',
   asyncRoute(async (req: Request, res: Response) => {
     const { class: operatorClass, rarity, tag, search, gameIds, nums } = req.query;
-    // A repeated or bracketed parameter (?tag=a&tag=b, ?tag[$ne]=a) parses to an
-    // array or object rather than a string.
+    // A repeated parameter (?tag=a&tag=b) parses to an array rather than a string.
     if (
       !isOptionalText(operatorClass) ||
       !isOptionalText(rarity) ||
