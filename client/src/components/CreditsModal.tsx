@@ -20,7 +20,7 @@ export default function CreditsModal({ onClose }: { onClose: () => void }) {
           <Source href="https://github.com/HellaOrg/HellaAPI">HellaAPI</Source> by HellaOrg
         </Credit>
         <Credit label="Fonts">
-          Chakra Petch, Inter and Azeret Mono, via{' '}
+          Chakra Petch, Inter and Azeret Mono (SIL Open Font License), from{' '}
           <Source href="https://fonts.google.com">Google Fonts</Source>
         </Credit>
         <Credit label="Interface icons">

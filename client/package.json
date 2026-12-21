@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/azeret-mono": "^5.3.1",
+    "@fontsource/chakra-petch": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
     "axios": "^1.7.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -4,9 +4,8 @@ import { rateLimit, ipKeyGenerator } from 'express-rate-limit';
 
 /**
  * Security headers. The CSP allowlists exactly the third-party origins the
- * client loads from: Google Fonts (CSS + font files), the ak-branch-icons
- * font on jsDelivr (client/index.html), and operator/stage art hotlinked
- * from raw.githubusercontent.com, plus GoatCounter's script and its count
+ * client loads from: operator/stage art hotlinked from
+ * raw.githubusercontent.com, plus GoatCounter's script and its count
  * endpoint (client/src/lib/analytics.ts; it sends by beacon, or by image as
  * a fallback). Adding a new external asset means adding
  * its origin here, or the browser will block it.
@@ -15,8 +14,9 @@ export const securityHeaders = helmet({
   contentSecurityPolicy: {
     directives: {
       scriptSrc: ["'self'", 'https://gc.zgo.at'],
-      styleSrc: ["'self'", 'https://fonts.googleapis.com', 'https://cdn.jsdelivr.net'],
-      fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
+      // Every font and stylesheet is bundled into the client build.
+      styleSrc: ["'self'"],
+      fontSrc: ["'self'"],
       imgSrc: [
         "'self'",
         'data:',
