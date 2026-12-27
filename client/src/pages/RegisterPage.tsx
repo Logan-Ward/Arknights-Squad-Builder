@@ -99,7 +99,7 @@ export default function RegisterPage() {
             </select>
           </label>
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {submitting ? 'Creating account...' : 'Register'}
+            {submitting ? 'Creating account...' : 'Create Account'}
           </button>
         </form>
         <p>

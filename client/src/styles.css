@@ -284,7 +284,7 @@ h3 {
   background: var(--panel);
   border-bottom: 1px solid var(--raised);
 }
-/* Home link: full title on wide screens, swapped for an icon at ≤768px
+/* Home link: full title on wide screens, swapped for an icon at ≤840px
    (see the media query below). Sized to the 44px touch-target minimum. */
 .navbar-brand {
   display: inline-flex;
@@ -311,7 +311,9 @@ h3 {
   display: none;
   font-size: var(--text-28);
 }
-@media (max-width: 768px) {
+/* Wider than the 768px menu breakpoint: just above it, the title and the full
+   row of links don't both fit, and the links would wrap. */
+@media (max-width: 840px) {
   .navbar-brand .navbar-brand-title {
     display: none;
   }
@@ -462,7 +464,7 @@ h3 {
     border-top: 1px solid var(--hairline);
     margin-top: 8px;
   }
-  /* The chamfered Logout button keeps its natural width so its outline
+  /* The chamfered Log Out button keeps its natural width so its outline
      doesn't stretch across the whole panel. */
   .navbar-links.is-open button {
     align-self: flex-start;

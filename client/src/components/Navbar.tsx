@@ -115,12 +115,12 @@ export default function Navbar() {
         {user ? (
           <>
             <span className="navbar-user">{user.username}</span>
-            <button onClick={handleLogout}>Logout</button>
+            <button onClick={handleLogout}>Log Out</button>
           </>
         ) : (
           <>
-            <Link to="/login">Login</Link>
-            <Link to="/register">Register</Link>
+            <Link to="/login">Log In</Link>
+            <Link to="/register">Create Account</Link>
           </>
         )}
       </div>
