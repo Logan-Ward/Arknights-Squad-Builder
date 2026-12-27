@@ -22,6 +22,7 @@ export interface IChallengeConstraints {
 /** Everything needed to show, solve or share a challenge. */
 export interface IChallengeContent {
   name: string;
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   constraints: IChallengeConstraints;
 }

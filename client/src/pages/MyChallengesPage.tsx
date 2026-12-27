@@ -15,6 +15,7 @@ import SlotCard from '../components/SlotCard';
 import SyncUploadButton from '../components/SyncUploadButton';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 import { copyText } from '../lib/clipboard';
+import { useStageCodes } from '../lib/stageCodes';
 
 export default function MyChallengesPage() {
   const { user } = useAuth();
@@ -22,6 +23,7 @@ export default function MyChallengesPage() {
   const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
+  const stageCodes = useStageCodes();
 
   useEffect(() => {
     setChallenges(getLocalChallenges());
@@ -99,7 +101,9 @@ export default function MyChallengesPage() {
                     <strong className="squad-card-name" title={c.name}>
                       {c.name}
                     </strong>
-                    {c.stage && <span className="squad-stage">{c.stage}</span>}
+                    {c.stage && stageCodes[c.stage] && (
+                      <span className="squad-stage">{stageCodes[c.stage]}</span>
+                    )}
                   </div>
                   <div className="squad-row-actions">
                     {user && (

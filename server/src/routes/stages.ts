@@ -18,10 +18,10 @@ router.get(
 );
 
 router.get(
-  '/:code',
+  '/:stageId',
   asyncRoute(async (req: Request, res: Response) => {
     try {
-      const stage = await Stage.findOne({ code: req.params.code }, '-_id -__v');
+      const stage = await Stage.findOne({ stageId: req.params.stageId }, '-_id -__v');
       if (!stage) {
         res.status(404).json({ error: 'Stage not found' });
         return;

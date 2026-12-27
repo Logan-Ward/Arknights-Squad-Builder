@@ -20,6 +20,7 @@ export interface Squad {
   name: string;
   operators: string[];
   userId: string;
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   notes?: string;
   createdAt: string;
@@ -79,6 +80,7 @@ export interface ChallengeConstraints {
 /** Everything needed to show, solve or share a challenge; what a challenge link carries. */
 export interface ChallengeContent {
   name: string;
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   constraints: ChallengeConstraints;
 }
@@ -98,6 +100,7 @@ export interface Solution {
   challengeId: string;
   challenge?: ChallengeContent;
   operators: string[];
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   createdAt: string;
   updatedAt: string;

@@ -10,7 +10,7 @@ export interface IStage extends Document {
 }
 
 const stageSchema = new Schema<IStage>({
-  // Indexed for lookups but not unique: different stage types share codes
+  // Indexed for sorting the stage list but not unique: different stage types share codes
   // (e.g. "TR-1"), so stageId is the real key.
   code: { type: String, required: true, index: true },
   name: { type: String, required: true },

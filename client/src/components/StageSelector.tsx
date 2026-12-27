@@ -7,8 +7,10 @@ import Icon from './Icon';
 const MAP_BASE = 'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/map';
 
 interface Props {
+  /** The chosen stage's stageId; codes are shared between stages. */
   value?: string;
-  onChange?: (code: string) => void;
+  /** Called with the new stageId, or '' when cleared. */
+  onChange?: (stageId: string) => void;
   stage?: Stage | null;
   readOnly?: boolean;
 }
@@ -41,7 +43,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
       return;
     }
     if (value && allStages.length) {
-      setSelected(allStages.find((s) => s.code === value) ?? null);
+      setSelected(allStages.find((s) => s.stageId === value) ?? null);
     } else if (!value) {
       setSelected(null);
     }
@@ -107,7 +109,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
     setMapImgFailed(false);
     setQuery('');
     setOpen(false);
-    onChange?.(stage.code);
+    onChange?.(stage.stageId);
   };
 
   const handleClear = () => {
@@ -187,7 +189,7 @@ export default function StageSelector({ value, onChange, stage, readOnly }: Prop
                 style={{ top: dropdownPos.top, left: dropdownPos.left, width: dropdownPos.width }}
               >
                 {filtered.map((s) => (
-                  <li key={s.code} onMouseDown={() => handleSelect(s)}>
+                  <li key={s.stageId} onMouseDown={() => handleSelect(s)}>
                     <span className="stage-dd-code data-value">{s.code}</span>
                     <span className="stage-dd-name">{s.name}</span>
                   </li>

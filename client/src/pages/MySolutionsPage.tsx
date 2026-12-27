@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import ChallengeConstraintsPills from '../components/ChallengeConstraintsPills';
 import SyncUploadButton from '../components/SyncUploadButton';
 import { copyText } from '../lib/clipboard';
+import { useStageCodes } from '../lib/stageCodes';
 
 const AVATAR_BASE =
   'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
@@ -26,6 +27,7 @@ export default function MySolutionsPage() {
   const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
   const [factionNames, setFactionNames] = useState<Record<string, string>>({});
+  const stageCodes = useStageCodes();
 
   useEffect(() => {
     const loaded = getLocalSolutions();
@@ -105,7 +107,9 @@ export default function MySolutionsPage() {
                     <strong className="squad-card-name" title={solution.name}>
                       {solution.name}
                     </strong>
-                    {solution.stage && <span className="squad-stage">{solution.stage}</span>}
+                    {solution.stage && stageCodes[solution.stage] && (
+                      <span className="squad-stage">{stageCodes[solution.stage]}</span>
+                    )}
                   </div>
                   <div className="squad-row-actions">
                     {user && (

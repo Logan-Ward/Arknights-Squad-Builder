@@ -245,7 +245,7 @@ export default function DevSeedPage() {
       const [ops, stages] = await Promise.all([operatorsApi.list(), stagesApi.list()]);
       addLog(`  ${ops.length} operators, ${stages.length} stages loaded`);
 
-      const stageCode = (n: number) => stages[n]?.code;
+      const stageId = (n: number) => stages[n]?.stageId;
 
       // Derived dynamically so faction/artist/subclass constraints are
       // actually solvable against whatever this database currently has,
@@ -261,7 +261,7 @@ export default function DevSeedPage() {
 
       addLocalSquad({
         name: 'Anti-Air Specialists',
-        stage: stageCode(6),
+        stage: stageId(6),
         operators: [
           ...pickByClass(ops, 'Sniper', 4),
           ...pickByClass(ops, 'Defender', 2),
@@ -273,7 +273,7 @@ export default function DevSeedPage() {
 
       addLocalSquad({
         name: 'Arts Rush',
-        stage: stageCode(20),
+        stage: stageId(20),
         operators: [
           ...pickByClass(ops, 'Caster', 3),
           ...pickByClass(ops, 'Guard', 2),
@@ -286,7 +286,7 @@ export default function DevSeedPage() {
 
       addLocalSquad({
         name: 'Fortress Defense',
-        stage: stageCode(35),
+        stage: stageId(35),
         operators: [
           ...pickByClass(ops, 'Defender', 3),
           ...pickByClass(ops, 'Medic', 2),
@@ -304,7 +304,7 @@ export default function DevSeedPage() {
 
       addLocalSquad({
         name: 'Full Twelve',
-        stage: stageCode(50),
+        stage: stageId(50),
         operators: [
           ...pickByClass(ops, 'Vanguard', 2),
           ...pickByClass(ops, 'Guard', 2),
@@ -323,7 +323,7 @@ export default function DevSeedPage() {
       const seedChallenges: ChallengeContent[] = [
         {
           name: 'Stage Clear Challenge',
-          stage: stageCode(6),
+          stage: stageId(6),
           constraints: {
             slots: [
               { operatorClass: 'Defender' },
@@ -335,7 +335,7 @@ export default function DevSeedPage() {
         },
         {
           name: 'Budget Run',
-          stage: stageCode(10),
+          stage: stageId(10),
           constraints: {
             slots: [
               { rarity: 4, rarityMode: 'atMost' },
@@ -346,7 +346,7 @@ export default function DevSeedPage() {
         },
         {
           name: 'Vanguard Rush',
-          stage: stageCode(20),
+          stage: stageId(20),
           constraints: {
             slots: [
               { operatorClass: 'Vanguard' },
@@ -361,7 +361,7 @@ export default function DevSeedPage() {
         // Global faction constraint + a subclass-specific slot.
         {
           name: 'Faction Lockdown',
-          stage: stageCode(15),
+          stage: stageId(15),
           constraints: {
             slots: [
               { operatorClass: 'Defender' },
@@ -377,7 +377,7 @@ export default function DevSeedPage() {
         // Global artist constraint.
         {
           name: 'Master Artisan',
-          stage: stageCode(25),
+          stage: stageId(25),
           constraints: {
             slots: [{ operatorClass: 'Guard' }, { operatorClass: 'Sniper' }],
             teamSize: 5,
@@ -387,7 +387,7 @@ export default function DevSeedPage() {
         // Pinned operator + exact rarity match.
         {
           name: 'VIP Escort',
-          stage: stageCode(30),
+          stage: stageId(30),
           constraints: {
             slots: [
               ...(vipOperator ? [{ requiredGameId: vipOperator }] : []),
