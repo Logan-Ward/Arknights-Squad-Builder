@@ -6,6 +6,7 @@ export interface LocalSquad {
   id: string;
   name: string;
   operators: string[];
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   notes?: string;
   createdAt: string;
@@ -26,6 +27,7 @@ export interface LocalSolution {
   challenge?: ChallengeContent;
   name: string;
   operators: string[];
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   createdAt: string;
   updatedAt: string;

@@ -4,6 +4,7 @@ export interface ISquad extends Document {
   name: string;
   operators: string[];
   userId: Types.ObjectId;
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   notes?: string;
   challengeId?: string;

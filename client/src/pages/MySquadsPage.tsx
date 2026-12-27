@@ -13,6 +13,7 @@ import { mergeSquadsFromAccount } from '../lib/squadSync';
 import { useAuth } from '../context/AuthContext';
 import SyncUploadButton from '../components/SyncUploadButton';
 import { copyText } from '../lib/clipboard';
+import { useStageCodes } from '../lib/stageCodes';
 
 const AVATAR_BASE =
   'https://raw.githubusercontent.com/yuanyan3060/ArknightsGameResource/main/avatar';
@@ -23,6 +24,7 @@ export default function MySquadsPage() {
   const [squads, setSquads] = useState<LocalSquad[]>([]);
   const [uploading, setUploading] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState<string | null>(null);
+  const stageCodes = useStageCodes();
 
   useEffect(() => {
     setSquads(getLocalSquads());
@@ -92,7 +94,9 @@ export default function MySquadsPage() {
                   <strong className="squad-card-name" title={squad.name}>
                     {squad.name}
                   </strong>
-                  {squad.stage && <span className="squad-stage">{squad.stage}</span>}
+                  {squad.stage && stageCodes[squad.stage] && (
+                    <span className="squad-stage">{stageCodes[squad.stage]}</span>
+                  )}
                 </div>
                 <div className="squad-row-actions">
                   {user && (

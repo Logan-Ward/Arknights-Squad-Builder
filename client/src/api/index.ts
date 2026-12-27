@@ -72,7 +72,8 @@ export const factions = {
 export const stages = {
   list: () => api.get<Stage[]>('/stages').then((r) => r.data),
 
-  get: (code: string) => api.get<Stage>(`/stages/${code}`).then((r) => r.data),
+  get: (stageId: string) =>
+    api.get<Stage>(`/stages/${encodeURIComponent(stageId)}`).then((r) => r.data),
 };
 
 export const squads = {

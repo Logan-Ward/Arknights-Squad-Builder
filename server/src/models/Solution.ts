@@ -7,6 +7,7 @@ export interface ISolution extends Document {
   challenge?: IChallengeContent;
   operators: string[];
   userId: Types.ObjectId;
+  /** A Stage's stageId, not its code, which several stages can share. */
   stage?: string;
   clientId?: string;
   createdAt: Date;

@@ -887,8 +887,8 @@ export default function ChallengeBuilderPage() {
         <div className="stage-panel">
           <StageSelector
             value={stage}
-            onChange={(code) => {
-              setStage(code);
+            onChange={(stageId) => {
+              setStage(stageId);
               resetLink();
             }}
           />
