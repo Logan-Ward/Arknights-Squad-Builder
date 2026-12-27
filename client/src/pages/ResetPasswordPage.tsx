@@ -46,7 +46,7 @@ export default function ResetPasswordPage() {
     <div className="auth-page">
       <div className="auth-card">
         <p className="eyebrow">Account</p>
-        <h2>Set New Password</h2>
+        <h2>Reset Password</h2>
         {!token ? (
           <p>
             This reset link is missing its token. Open the link from your recovery email again, or

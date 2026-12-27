@@ -24,7 +24,7 @@ interface PageMeta {
 const PAGES: Record<string, PageMeta> = {
   '/': {},
   '/builder': { title: 'Squad Builder' },
-  '/challenge/create': { title: 'Create a Challenge' },
+  '/challenge/create': { title: 'Create Challenge' },
   '/challenge/view': { title: 'Challenge', noindex: true },
   '/challenge/:id': { title: 'Challenge', noindex: true },
   '/my-squads': { title: 'My Squads', noindex: true },
