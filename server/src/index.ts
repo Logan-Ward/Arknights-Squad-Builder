@@ -51,7 +51,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // Unmatched /api paths get a JSON 404 rather than falling through to the
-// client app below, so API callers never receive index.html.
+// client app below, so API callers never receive its HTML.
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
@@ -75,7 +75,9 @@ mongoose
 /**
  * Serves the built client (client/dist) from this same origin. Production
  * only: in dev the Vite server serves the client and proxies /api here.
- * Every non-API GET that isn't a file returns index.html so client-side
+ * / gets index.html, which has the homepage already rendered in it. Every
+ * other non-API GET that isn't a file returns app.html, the same page with an
+ * empty root (client/scripts/prerender.mjs writes both), so client-side
  * routes (/challenge/view, /my-squads, ...) survive a refresh or a
  * pasted link; React Router then renders the page, or NotFoundPage. Paths
  * that aren't client routes get the same page with a 404 status, so search
@@ -85,7 +87,7 @@ function serveClient(server: express.Express): void {
   const clientDist = path.resolve(__dirname, '../../client/dist');
   // Vite content-hashes everything in assets/, so it can be cached forever.
   // fallthrough: false makes a missing asset (e.g. an old tab requesting a
-  // chunk from a previous deploy) a real 404, not index.html served as JS.
+  // chunk from a previous deploy) a real 404, not app.html served as JS.
   server.use(
     '/assets',
     express.static(path.join(clientDist, 'assets'), {
@@ -99,7 +101,7 @@ function serveClient(server: express.Express): void {
     if (!isClientRoute(req.path)) res.status(404);
     // root keeps send's dotfile check to paths inside client/dist; an absolute
     // path would 404 whenever the app is installed under a dot-directory.
-    res.sendFile('index.html', { root: clientDist });
+    res.sendFile('app.html', { root: clientDist });
   });
 }
 
