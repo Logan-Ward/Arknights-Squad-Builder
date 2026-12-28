@@ -25,47 +25,54 @@ const DevSeedPage = import.meta.env.DEV ? lazy(() => import('./pages/DevSeedPage
 
 export default function App() {
   return (
+    <BrowserRouter>
+      <AppShell />
+    </BrowserRouter>
+  );
+}
+
+/** The whole app minus its router, which differs for the build-time render (prerender.tsx). */
+export function AppShell() {
+  return (
     <AuthProvider>
-      <BrowserRouter>
-        <RouteEffects />
-        <Navbar />
-        {/* tabIndex=-1: without it, Chromium/Firefox add this to the Tab
-            order on their own because it's a scroll container (overflow-y:
-            auto below) — a real, empty tab stop with no visible content of
-            its own, which reads as a stray focus ring spanning the page. -1
-            keeps it out of Tab while leaving it focusable programmatically
-            if that's ever needed (e.g. focus-on-route-change). */}
-        <div className="main-content" tabIndex={-1}>
-          <main className="main-content-inner">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/recover" element={<RecoverPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/builder" element={<SquadBuilderPage />} />
-              <Route path="/my-squads" element={<MySquadsPage />} />
-              <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
-              <Route path="/challenge/view" element={<ChallengeReceivedPage />} />
-              <Route path="/challenge/:id" element={<ChallengeReceivedPage />} />
-              <Route path="/challenges/my" element={<MyChallengesPage />} />
-              <Route path="/challenges/solutions" element={<MySolutionsPage />} />
-              {DevSeedPage && (
-                <Route
-                  path="/dev/seed"
-                  element={
-                    <Suspense fallback={null}>
-                      <DevSeedPage />
-                    </Suspense>
-                  }
-                />
-              )}
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </main>
-          <Footer />
-        </div>
-      </BrowserRouter>
+      <RouteEffects />
+      <Navbar />
+      {/* tabIndex=-1: without it, Chromium/Firefox add this to the Tab
+          order on their own because it's a scroll container (overflow-y:
+          auto below) — a real, empty tab stop with no visible content of
+          its own, which reads as a stray focus ring spanning the page. -1
+          keeps it out of Tab while leaving it focusable programmatically
+          if that's ever needed (e.g. focus-on-route-change). */}
+      <div className="main-content" tabIndex={-1}>
+        <main className="main-content-inner">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/recover" element={<RecoverPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/builder" element={<SquadBuilderPage />} />
+            <Route path="/my-squads" element={<MySquadsPage />} />
+            <Route path="/challenge/create" element={<ChallengeBuilderPage />} />
+            <Route path="/challenge/view" element={<ChallengeReceivedPage />} />
+            <Route path="/challenge/:id" element={<ChallengeReceivedPage />} />
+            <Route path="/challenges/my" element={<MyChallengesPage />} />
+            <Route path="/challenges/solutions" element={<MySolutionsPage />} />
+            {DevSeedPage && (
+              <Route
+                path="/dev/seed"
+                element={
+                  <Suspense fallback={null}>
+                    <DevSeedPage />
+                  </Suspense>
+                }
+              />
+            )}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </AuthProvider>
   );
 }
